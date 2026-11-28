@@ -54,7 +54,7 @@ function sideBlock(label, v, b) {
 }
 
 function card(I, live) {
-  const LV = live && live.cds ? liveIndex(I, live.cds) : null;
+  const LV = live && live.cds ? liveIndex(I, live.cds, live.trace) : null;
   const logo = h('svg', { width: 24, height: 24 }, { type: 'path', props: { d: 'M5 22 L12 15 L17 18.5 L27 8', stroke: C.green, strokeWidth: 3, fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } });
   logo.props.viewBox = '0 0 32 32';
   const stateCol = I.state === 'Aligned' || I.G === null ? C.muted : C.orange;
