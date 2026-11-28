@@ -21,8 +21,29 @@
   const heldInputsOk = (E, d) => E.inputs
     .filter(r => (r.side === 'asset' && r.raw != null) || (E.fin.some(f => f.id === r.id) && !['F1','F2'].includes(r.id)))
     .every(r => { const obs = r.id === 'F3' ? E.loanDate : r.obs_date; return !!obs && age(d,obs) >= 0 && age(d,obs) <= Number(r.window_days); });
+  // Explain unavailable research readings. This is a data-quality gate, not a new
+  // scoring method or a certification that a reading is suitable for settlement.
+  function availability(I, cds, now) {
+    const today = (now || new Date()).toISOString().slice(0,10), reasons = [];
+    const add = (code, message, input) => reasons.push({code,message,...(input ? {input} : {})});
+    if (!validEdition(I)) add('invalid_edition','The weekly input edition is invalid.');
+    else if (!heldInputsOk(I,today)) add('held_inputs_expired','The loan or GPU inputs need a new dated observation.');
+    if (!cds || !Array.isArray(cds.entities)) add('source_unavailable','The CDS source is unavailable.');
+    else {
+      const q = cds.source_quality;
+      if (q && (q.calculation_eligible === false || ['partial','invalid','unavailable'].includes(q.status)))
+        add('source_incomplete','The CDS source did not pass its completeness and integrity checks.');
+      for (const id of ['CRWV','ORCL']) {
+        const entity = cds.entities.find(e=>e.id===id), p = at(entity,today);
+        if (!p) add('no_unambiguous_price',id+' has no accepted, unambiguous CDS price in the available history.',id);
+        else if (age(today,p.date)>CDS_CARRY_DAYS) add('stale_cds',id+' has exceeded its '+CDS_CARRY_DAYS+'-day carry window.',id);
+      }
+    }
+    return {status:reasons.length?'unavailable':'research',calculation_eligible:!reasons.length,
+      settlement_eligible:false,institutional_use_eligible:false,reasons};
+  }
   function timeline(I, cds, now) {
-    if (!validEdition(I) || !cds || !Array.isArray(cds.entities)) return [];
+    if (!availability(I,cds,now).calculation_eligible) return [];
     const o = cds.entities.find(e => e.id === 'ORCL'), c = cds.entities.find(e => e.id === 'CRWV');
     if (!o || !c) return [];
     const today = (now || new Date()).toISOString().slice(0,10);
@@ -63,7 +84,7 @@
     const L=pts[pts.length-1], ref=pts.reference;
     const one=v=>(v>=0.05?'+':v<=-0.05?'\u2212':'')+Math.abs(v).toFixed(1);
     const band=s=>s<25?'Calm':s<50?'Elevated':s<75?'Stressed':'Distressed';
-    return {...L, method:'v0.2', A:I.A, pts, gapText:one(L.G),v01G:L.G1,v01Text:one(L.G1),refG:ref?ref.G:null,refText:ref?one(ref.G):'—',closeText:one(I.G),Fb:band(L.F),state:L.G>=I.dead?'Stress sits in the debt':L.G<=-I.dead?'Stress sits in the GPUs':'Aligned',source_dates:{ORCL:L.o.date,CRWV:L.c.date},freshness:age((now||new Date()).toISOString().slice(0,10),L.date)>0?'dated':'today'};
+    return {...L, method:'v0.2', decoder_version:cds.decoder_version||null, A:I.A, pts, gapText:one(L.G),v01G:L.G1,v01Text:one(L.G1),refG:ref?ref.G:null,refText:ref?one(ref.G):'—',closeText:one(I.G),Fb:band(L.F),state:L.G>=I.dead?'Stress sits in the debt':L.G<=-I.dead?'Stress sits in the GPUs':'Aligned',source_dates:{ORCL:L.o.date,CRWV:L.c.date},freshness:age((now||new Date()).toISOString().slice(0,10),L.date)>0?'dated':'today',status:'research',settlement_eligible:false,institutional_use_eligible:false};
   }
-  return {timeline,liveIndex,CDS_CARRY_DAYS};
+  return {timeline,liveIndex,availability,CDS_CARRY_DAYS};
 });
