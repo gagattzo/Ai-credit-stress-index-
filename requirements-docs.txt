@@ -1,0 +1,4 @@
+# Optional local dependencies for build/build_manual.py (not the website runtime).
+Markdown==3.11.4
+reportlab==4.4.9
+# The PDF renderer also requires the OS DejaVu Sans font family.

@@ -741,8 +741,8 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
           <li><div><b>A rating from the swap is a price, not a forecast.</b>Next to each CDS level is the rating the swap market is pricing: the rating whose median 5-year CDS sits closest, on the grid Groundbreaker published in <a href="https://www.groundbrkr.com/p/mark-to-swap-how-the-market-is-mispricing" target="_blank" rel="noopener">Mark to Swap</a> (after Moody's Market Implied Ratings), set against S&amp;P's rating. The gap says the swap market and the agency disagree; it does not say when or whether a default comes. The grid ends at CCC-, so wider levels read "CCC- or lower".</div></li>
           <li><div><b>Rents are not the loans' collateral.</b>Construction loans are secured on campuses and leases. GPU rents measure what the hardware earns, not what a lender would recover.</div></li>
           <li><div><b>The main judgment calls are tested.</b>Anchors are frozen in method v0.1 and change only with a new method version. The sensitivity table re-runs the gap with each call changed: the 80% utilization behind the GPU anchors, the choice of GPU index, and the two inputs at their limits (CoreWeave past the distress line, Blackwell rents rising).</div></li>
-          <li><div><b>Live means the CDS inputs.</b>ACSI Live re-prices Oracle and CoreWeave 5-year CDS with every trade DTCC publishes. CoreWeave CDS trades on upfront terms only, so its spread is computed from the upfront with the standard model (flat hazard, 40% recovery). Loans and GPU rents move with each weekly edition.</div></li>
-          <li><div><b>No ceiling since 27 Nov.</b>Method v0.2: an input scores 0 at its calm level and 100 at its distress line, and keeps rising past it. Under v0.1 it stopped at 100, so CoreWeave, past its line since mid-October, could no longer move the index. The 24 Nov close (+42.6) was v0.1 and stays as published.</div></li>
+          <li><div><b>Current research depends on accepted CDS inputs.</b>The current headline uses accepted Oracle and CoreWeave five-year CDS observations. Ambiguous upfront prices are excluded; the simplified pricing model and source checks can leave the headline unavailable. Loans and GPU rents are held at the dated edition within their age limits. The <a href="/manual.html">current index manual</a> explains the exact rules.</div></li>
+          <li><div><b>Financing scores have no upper ceiling.</b>The current v0.2 headline lets financing scores rise beyond their distress anchors, with a floor at zero. The GPU score remains the capped weekly-edition value. The 24 November v0.1 edition (+42.6) stays as originally published and is shown with its date when the current calculation is unavailable.</div></li>
           <li><div><b>History is reconstructed; the official series is not.</b>The flip chart rebuilds earlier months from dated prints with a subset of inputs. The official weekly series starts on 24 Nov 2026 and is never back-filled.</div></li>
         </ol>
       </div>
@@ -750,12 +750,12 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
   </section>
 
   <section class="board" id="method" aria-labelledby="b5">
-    <div class="board-head"><span class="tag">METHOD</span><h2 id="b5">v0.1 · anchors, formulas, rules</h2></div>
+    <div class="board-head"><span class="tag">METHOD</span><h2 id="b5">Current manual and historical methodology</h2></div>
     <div class="board-body">
       <div class="card">
-        <p class="note" style="margin:0 0 12px">The whole method as one document: <a href="/methodology-v0.1.pdf">Methodology v0.1 (PDF, 8 pages)</a>.</p>
+        <p class="note" style="margin:0 0 12px">Read the <a href="/manual.html">current index manual</a> or <a href="/current-index-manual.pdf">download the current manual (PDF)</a>. It covers the deployed headline, separate bond research, data controls and remaining release gates. The <a href="/methodology-v0.1.pdf">v0.1 methodology PDF</a> and details below describe the historical 24 November edition.</p>
         <details>
-          <summary>Show the method and the sensitivity table</summary>
+          <summary>Show the historical v0.1 method and sensitivity table</summary>
           <div class="method">
             <h4>Formula</h4>
             <p>Each input <i>x</i> gets a score <code>s = 100 × (x − calm) / (distress − calm)</code>, clipped to 0–100. The same formula works when lower is worse (loan prices, rents), because then the distress anchor sits below the calm one.</p>
