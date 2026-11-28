@@ -7,23 +7,24 @@
 <title>AI Credit Stress Index</title>
 <meta name="description" content="Where the stress in AI infrastructure sits: in the debt that financed it, or in what the GPUs earn. Preview edition, data to 24 Nov 2026.">
 <meta property="og:title" content="AI Credit Stress Index">
-<meta property="og:description" content="A year ago the stress in AI infrastructure was in the GPUs. Now it's in the debt. Financing stress 58 · GPU asset stress 15 · Gap +43.">
+<meta property="og:description" content="AI credit stress and GPU rents: dated CDS headline, frozen weekly editions, and a separate cash-bond research series.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://aistress.si/api/og">
+<meta property="og:image" content="https://aistress.si/api/og?release=20261128-repair">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://aistress.si/">
 <link rel="canonical" href="https://aistress.si/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="AI Credit Stress Index">
-<meta name="twitter:description" content="A year ago the stress in AI infrastructure was in the GPUs. Now it's in the debt. Gap +43.">
-<meta name="twitter:image" content="https://aistress.si/api/og">
+<meta name="twitter:description" content="Dated CDS headline and a separate cash-bond research series. Source dates and methodology shown on the page.">
+<meta name="twitter:image" content="https://aistress.si/api/og?release=20261128-repair">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111114'/%3E%3Cpath d='M6 21 L12 15 L17 18 L26 9' stroke='%23e2773f' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='26' cy='9' r='3' fill='%2345b08c'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js" integrity="sha384-LxfWGZyh6PaLjBRPf7NWiEYs9Mn0UQ6ZmqbLLZhxlOBBNWF2a2K0Pfc5efkrNnhQ" crossorigin="anonymous"></script>
 <script src="data.js"></script>
+<script src="headline.js"></script>
 <style>
 :root {
   --bg: #09090a; --panel: #0e0e10; --card: #111114; --line: #212125; --line2: #2b2b30; --grid: #1b1b1f;
@@ -518,7 +519,7 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
       <div class="sharebar" id="sharebar">
         <button class="btn-x" type="button" id="share-x">Share the gap on X</button>
         <button class="save" type="button" id="share-copy">Copy link</button>
-        <a class="save" id="share-card" href="/api/og" target="_blank" rel="noopener">Card image ↗</a>
+        <a class="save" id="share-card" href="/api/og?release=20261128-repair" target="_blank" rel="noopener">Card image ↗</a>
       </div>
       <p class="mnote" style="margin-top:0">Method <span id="k-method">—</span> · updated weekly · it shows where the stress sits, not who is wrong.</p>
     </article>
@@ -1900,10 +1901,24 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     if (tick.length || LIVE.cdsTick) renderTicker((LIVE.cdsTick || []).concat(tick).concat(TICK_BASE));
     renderPulse();
   };
+  var showHeadlineUnavailable = function () {
+    LIVEIDX = null; document.body.classList.remove('is-live');
+    $('gap-num').textContent = gapText(); $('gap-state').textContent = IDX.state;
+    $('ey-t').textContent = 'Weekly edition'; $('k-method').textContent = ED.method; $('lv-dot').className = 'ldot off';
+    [['fin',IDX.F],['gpu',IDX.A]].forEach(function(item){
+      var k=item[0],v=item[1]; $('m-'+k).textContent=v===null?'—':Math.round(v);
+      $('m-'+k+'-b').textContent=v===null?'Insufficient data':band(v);
+      $('m-'+k+'-bar').style.width=v===null?'0%':Math.min(100,Math.max(1.5,v))+'%';
+    });
+    $('gap-lbl').textContent = 'STRESS GAP · WEEKLY ' + ED.as_of;
+    $('lv-chg').hidden = true; $('lv-strip').hidden = true; $('lv-why').replaceChildren();
+    $('wk-close-w').hidden = false;
+    $('wk-close-w').textContent = 'Current CDS update unavailable or outside its freshness window. Showing frozen weekly edition ' + ED.as_of + ' · ' + ED.method + '.';
+  };
   // Loader: same-origin API; falls back to an embedded, clearly labelled snapshot (used by offline previews only).
   var SNAP = window.ACSI_SNAPSHOT || null;
   var getLive = function (path, cb) {
-    var fallback = function () { if (SNAP && SNAP[path]) { LIVE.snapshot = true; cb(SNAP[path]); } };
+    var fallback = function () { if (SNAP && SNAP[path]) { LIVE.snapshot = true; cb(SNAP[path]); } else if (path === '/api/cds') showHeadlineUnavailable(); else if (path === '/api/trace') renderTraceBasket({daily:[],universe:[],status:{quality_status:'unavailable',warnings:['Bond source unavailable.']}}); };
     if (/^\/e\//.test(location.pathname)) return; // frozen editions: no live data
     if (!/^https?:/.test(location.protocol) || !window.fetch) { fallback(); return; }
     var ctrl = window.AbortController ? new AbortController() : null;
@@ -1931,7 +1946,7 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     var e = d3.extent(pts, function (p) { return p.v; }), pad = (e[1] - e[0]) * 0.2 || 5;
     var y = d3.scaleLinear([e[0] - pad, e[1] + pad], [H - 3, 3]);
     var svg = d3.select(host).append('svg').attr('viewBox', '0 0 ' + W + ' ' + H);
-    svg.append('path').datum(pts).attr('fill', 'none').attr('stroke', color).attr('stroke-width', 1.8).attr('d', d3.line().x(function (p) { return x(p.t); }).y(function (p) { return y(p.v); }));
+    svg.append('path').datum(chartPts).attr('fill', 'none').attr('stroke', color).attr('stroke-width', 1.8).attr('d', d3.line().x(function (p) { return x(p.t); }).y(function (p) { return y(p.v); }));
     var l = pts[pts.length - 1];
     svg.append('circle').attr('cx', x(l.t)).attr('cy', y(l.v)).attr('r', 3).attr('fill', color);
     svg.append('circle').attr('class', 'ping').attr('cx', x(l.t)).attr('cy', y(l.v)).attr('r', 3).attr('fill', color);
@@ -1944,9 +1959,9 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     });
   };
   var renderCds = function (j) {
-    if (!j || !Array.isArray(j.entities)) return;
+    if (!j || !Array.isArray(j.entities)) { showHeadlineUnavailable(); return; }
     var ok = j.entities.filter(function (e) { return e.latest; });
-    if (!ok.length) return;
+    if (!ok.length) { showHeadlineUnavailable(); return; }
     CDSD = j; showLiveBoard(); $('c-dtcc').hidden = false;
     var host = $('cds-rows'); host.replaceChildren(); var f0 = d3.format(',.0f');
     ok.forEach(function (e) {
@@ -1977,7 +1992,7 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     link(note, 'DTCC SEC dashboard ↗', j.source_url);
     drawCdsSparks();
     if (LIVE.cdsTick) renderTicker(LIVE.cdsTick.concat(LIVE.tick || []).concat(TICK_BASE));
-    try { renderAcsiLive(); } catch (err) { /* the weekly reading stays on screen */ }
+    try { renderAcsiLive(j); } catch (err) { showHeadlineUnavailable(); console.error("Headline rendering failed", err); }
     renderPulse();
   };
 
@@ -1990,7 +2005,8 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
   var drawLiveSpark = function (pts) {
     var host = $('lv-spark'); host.replaceChildren();
     var W = Math.max(280, host.clientWidth || 600), H = 74, m = { l: 4, r: 112, t: 10, b: 18 };
-    var x = d3.scalePoint().domain(pts.map(function (p) { return p.date; })).range([m.l, W - m.r]);
+    var chartPts=pts.chart||pts;
+    var x = d3.scalePoint().domain(chartPts.map(function (p) { return p.date; })).range([m.l, W - m.r]);
     var REF = pts.ref || pts[0];
     var vals = pts.map(function (p) { return p.G; }).concat([REF.G]);
     var lo = d3.min(vals), hi = d3.max(vals), pad = Math.max(0.6, (hi - lo) * 0.15);
@@ -2000,9 +2016,9 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     svg.append('line').attr('x1', m.l).attr('x2', W - m.r + 8).attr('y1', y(REF.G)).attr('y2', y(REF.G))
       .attr('stroke', C.dim).attr('stroke-dasharray', '3 4').attr('stroke-width', 1);
     svg.append('text').attr('x', W - m.r + 14).attr('y', y(REF.G) + 4).attr('fill', C.muted).attr('font-size', 11.5)
-      .text('a week ago ' + signed1(REF.G));
-    svg.append('path').datum(pts).attr('fill', 'none').attr('stroke', C.orange).attr('stroke-width', 2)
-      .attr('d', d3.line().x(function (p) { return x(p.date); }).y(function (p) { return y(p.G); }));
+      .text(fmtShort(REF.date) + ' ' + signed1(REF.G));
+    svg.append('path').datum(chartPts).attr('fill', 'none').attr('stroke', C.orange).attr('stroke-width', 2)
+      .attr('d', d3.line().defined(function(p){return typeof p.G==='number' && Number.isFinite(p.G);}).x(function (p) { return x(p.date); }).y(function (p) { return y(p.G); }));
     pts.forEach(function (p, i) {
       var last = i === pts.length - 1;
       svg.append('circle').attr('cx', x(p.date)).attr('cy', y(p.G)).attr('r', last ? 3.6 : 2.2).attr('fill', C.orange);
@@ -2013,44 +2029,33 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     svg.append('text').attr('x', x(l.date)).attr('y', H - 2).attr('text-anchor', 'end').attr('fill', C.fg).attr('font-size', 11.5).attr('font-weight', 600)
       .text((l.intraday ? 'today' : fmtShort(l.date)) + '  ' + signed1(l.G));
   };
-  var renderAcsiLive = function () {
-    var j = CDSD, trace = LIVE.traceData;
-    if (!j || !trace) return;
+  var renderAcsiLive = function (j) {
     var ent = {}; (j.entities || []).forEach(function (e) { ent[e.id] = e; });
-    var o = ent.ORCL;
-    var tDaily = trace.daily || [];
-    if (!o || !o.latest || !o.series || !o.series.length || IDX.A === null || IDX.G === null || !tDaily.length) return;
+    var o = ent.ORCL, c = ent.CRWV;
+    if (!o || !o.latest || !o.series || !o.series.length || IDX.A === null || IDX.G === null) { showHeadlineUnavailable(); return; }
     var fin = scores.filter(function (r) { return r.side === 'financing' && r.status !== 'excluded'; });
     if (fin.length < 2) return;
-    var sc = function (id, raw, cap) { var r = input(id), calm = Number(r.calm), dis = Number(r.distress), v = Math.max(0, (100 * (raw - calm)) / (dis - calm)); return cap ? Math.min(100, v) : v; };
-    var at = function (e, d) { var v = null; if (e && e.series) e.series.forEach(function (s) { if (s.date <= d) v = s; }); return v; };
-    var traceAt = function (d) { var v = null; tDaily.forEach(function (s) { if (s.date <= d) v = s; }); return v; };
-    var calc = function (d) {
-      var po = at(o, d), pt = traceAt(d);
-      var s = fin.map(function (r) { return r.id === 'F1' && pt ? sc('F1', pt.g_spread_issuer_capped_bp) : r.id === 'F2' && po ? sc('F2', po.bp) : r.score_open; });
-      var s1 = fin.map(function (r) { return r.id === 'F1' && pt ? sc('F1', pt.g_spread_issuer_capped_bp, true) : r.id === 'F2' && po ? sc('F2', po.bp, true) : r.score_exact; });
-      var F = s.reduce(function (t, v) { return t + v; }, 0) / s.length, F1v = s1.reduce(function (t, v) { return t + v; }, 0) / s1.length;
-      return { date: d, F: F, G: F - IDX.A, G1: F1v - IDX.A, o: po, pt: pt, intraday: !!((po && po.intraday)) };
-    };
-    var dates = {}; o.series.forEach(function (s) { dates[s.date] = 1; }); tDaily.forEach(function (s) { dates[s.date] = 1; });
-    var pts = Object.keys(dates).sort().filter(function (d) { return at(o, d); }).map(calc);
-    if (!pts.length) return;
-    var L = pts[pts.length - 1], P = pts.length > 1 ? pts[pts.length - 2] : null, prev = LIVEIDX; LIVE.pts = pts;
+    var sharedInput = { A: IDX.A, G: IDX.G, asOf: ED.as_of, dead: IDX.dead, inputs: D.inputs, loanDate: loanMedian.latest_date,
+      fin: fin.map(function(r) { return {id:r.id,score:r.score_exact,open:r.score_open}; }) };
+    var calculated = window.ACSI_HEADLINE.liveIndex(sharedInput, j);
+    if (!calculated) { showHeadlineUnavailable(); return; }
+    var pts = calculated.pts;
+    var L = pts[pts.length - 1], P = pts.length > 1 ? pts[pts.length - 2] : null, prev = LIVEIDX;
     pts.ref = pts.filter(function (p) { return (new Date(L.date) - new Date(p.date)) / DAY >= 6; }).pop() || null;  // a week earlier
     LIVEIDX = L; LIVEIDX.pts = pts;
     var dead = IDX.dead;
     L.state = L.G >= dead ? 'Stress sits in the debt' : L.G <= -dead ? 'Stress sits in the GPUs' : 'Aligned';
 
     // eyebrow: today's date and how fresh the pricing is
-    $('lv-dot').className = 'ldot'; $('ey-t').textContent = 'ACSI Live';
-    var lastT = [o.last_trade, c && c.last_trade].filter(Boolean).sort().pop();
+    $('lv-dot').className = 'ldot'; $('ey-t').textContent = 'ACSI · dated CDS'; $('k-method').textContent = calculated.method;
+    var lastT = [L.o.date, L.c.date].filter(Boolean).sort().pop();
     var today = new Date().toISOString().slice(0, 10), when = $('lv-when'); when.replaceChildren();
     when.append(d3.utcFormat('%a %-d %b')(new Date()));
     // one line under it: where the number comes from and how fresh it is
     var wkw = $('wk-close-w'); wkw.replaceChildren();
     if (lastT) {
-      wkw.append('Priced from DTCC trades · last ');
-      wkw.appendChild(el('b', null, lastT.slice(0, 10) === today ? 'today ' + d3.utcFormat('%H:%M UTC')(new Date(lastT)) : d3.utcFormat('%a %-d %b, %H:%M UTC')(new Date(lastT))));
+      wkw.append('CDS observations · Oracle ' + L.o.date + ' · CoreWeave ' + L.c.date + ' · last ');
+      wkw.appendChild(el('b', null, lastT));
     } else wkw.append('Priced from DTCC trades');
     wkw.hidden = false; document.body.classList.add('is-live');
     // the tag next to the label says when the number stands: LIVE hh:mm on a day with trades, else the last trade day's close
@@ -2059,8 +2064,8 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
       var lt = new Date(lastT), isLive = lastT.slice(0, 10) === today, old = (new Date() - lt) / DAY > 6;
       var tag = el('span', 'gtag' + (isLive ? ' on' : ''));
       tag.appendChild(el('i', isLive ? 'ldot' : 'ldot snap'));
-      tag.append(isLive ? 'LIVE ' + d3.utcFormat('%H:%M UTC')(lt) : d3.utcFormat(old ? '%a %-d %b' : '%a')(lt).toUpperCase() + ' CLOSE');
-      tag.title = 'Last DTCC trade ' + d3.utcFormat('%a %-d %b, %H:%M UTC')(lt);
+      tag.append(isLive ? 'TODAY · CDS' : d3.utcFormat(old ? '%a %-d %b' : '%a')(lt).toUpperCase() + ' CLOSE');
+      tag.title = 'Oracle source date ' + L.o.date + '; CoreWeave source date ' + L.c.date;
       gl.appendChild(tag);
     }
 
@@ -2090,17 +2095,13 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     drawLiveSpark(pts);
     // the two inputs that move live, one row each: name, swap-implied rating against S&P's, level
     var why = $('lv-why'); why.replaceChildren(); var f0 = d3.format(',.0f');
-    var rt = swapRating(j, 'ORCL', L.o.bp), r1 = el('div', 'lvr'), l1 = el('div', 'lvr-l');
-    l1.appendChild(el('span', 'lvr-n', 'Oracle 5Y CDS'));
-    if (rt && rt.agency) l1.appendChild(el('span', 'lvr-s', 'Priced ' + rt.implied + ' · rated ' + rt.agency));
-    r1.appendChild(l1); r1.appendChild(el('b', 'lvr-v', f0(L.o.bp) + ' bp')); why.appendChild(r1);
-
-    if (L.pt) {
-      var r2 = el('div', 'lvr'), l2 = el('div', 'lvr-l');
-      l2.appendChild(el('span', 'lvr-n', '24-Bond AI Infra G-Spread'));
-      l2.appendChild(el('span', 'lvr-s', 'Issuer-capped median · TRACE'));
-      r2.appendChild(l2); r2.appendChild(el('b', 'lvr-v', f0(L.pt.g_spread_issuer_capped_bp) + ' bp')); why.appendChild(r2);
-    }
+    [['Oracle', 'ORCL', L.o], ['CoreWeave', 'CRWV', L.c]].forEach(function (x) {
+      if (!x[2]) return;
+      var rt = swapRating(j, x[1], x[2].bp), r = el('div', 'lvr'), l = el('div', 'lvr-l');
+      l.appendChild(el('span', 'lvr-n', x[0] + ' 5Y CDS'));
+      if (rt && rt.agency) l.appendChild(el('span', 'lvr-s', 'Priced ' + rt.implied + ' · rated ' + rt.agency));
+      r.appendChild(l); r.appendChild(el('b', 'lvr-v', f0(x[2].bp) + ' bp')); why.appendChild(r);
+    });
   };
   (function () {
     var load = function () { getLive('/api/cds', function (j) { renderCds(j); markCheck('cds', 300000, 'CDS LEVELS CHECKED'); }); };
@@ -2157,7 +2158,7 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
 
 
   (function () {
-    var load = function () { getLive('/api/trace', function (j) { LIVE.traceData = j; renderTraceBasket(j); if (CDSD) { try { renderAcsiLive(); } catch (e) {} } }); };
+    var load = function () { getLive('/api/trace', function (j) { LIVE.traceData = j; renderTraceBasket(j); }); };
     load(); setInterval(load, 300000);
   })();
 
@@ -2195,94 +2196,55 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
 
 
   var renderTraceBasket = function (j) {
-    if (!j || !j.universe || !j.daily) return;
     var host = $('trace-basket');
     if (!host) {
-      var sect = el('section', 'chart-section');
-      sect.id = 'trace-basket';
-      sect.innerHTML = '<div style="margin-top:40px;margin-bottom:20px;"><div class="eyebrow" style="color:var(--acid,#f4ff3d);font-family:JetBrains Mono,monospace;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;margin-bottom:8px;">TRACE DATA · 24-BOND BASKET</div><h2 style="font-family:Anton,Impact,sans-serif;font-size:2rem;text-transform:uppercase;letter-spacing:0.02em;margin-bottom:8px;">AI Infrastructure Credit Spreads</h2><p style="color:#9090a0;font-size:14px;max-width:720px;margin-bottom:20px;">Equal-Weighted vs Issuer-Capped G-Spread (FINRA TRACE, Rule 144A secondary market trades). Shows the CoreWeave divergence (+170.1 bp vs +78.5 bp 30-day trend).</p></div><div id="trace-chart" style="height:220px;margin-bottom:30px;background:#101113;border:1px solid #ffffff1a;border-radius:8px;padding:16px;"></div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;"><h3 style="font-family:Anton,Impact,sans-serif;font-size:1.4rem;text-transform:uppercase;letter-spacing:0.02em;">Live 24-Bond Universe</h3><span style="font-family:JetBrains Mono,monospace;font-size:11px;color:#9090a0;">PUBLIC-SAFE VIEW · ZERO CUSIPs</span></div><div style="overflow-x:auto;border:1px solid #ffffff1a;border-radius:8px;background:#101113;"><table class="tbl" id="trace-table" style="width:100%;font-size:12px;text-align:left;border-collapse:collapse;"><thead><tr style="border-bottom:1px solid #ffffff1a;color:#9090a0;font-family:JetBrains Mono,monospace;font-size:11px;"><th style="padding:10px 12px;">ID</th><th style="padding:10px 12px;">Issuer</th><th style="padding:10px 12px;">Coupon</th><th style="padding:10px 12px;">Maturity</th><th style="padding:10px 12px;">VWAP</th><th style="padding:10px 12px;">VWAY</th><th style="padding:10px 12px;">G-Spread</th><th style="padding:10px 12px;">144A</th></tr></thead><tbody></tbody></table></div>';
-      var anchors = $('t-anchors');
-      if (anchors && anchors.parentNode && anchors.parentNode.parentNode) {
-        anchors.parentNode.parentNode.insertBefore(sect, anchors.parentNode);
-      } else {
-        document.body.appendChild(sect);
-      }
+      host=el('section','chart-section'); host.id='trace-basket';
+      host.style.padding='24px';
+      host.appendChild(el('h2',null,'AI infrastructure bond research'));
+      host.appendChild(el('p',null,'Fixed 24-bond research basket in basis points. Equal bond weights and equal borrower-group weights. Separate from the CDS headline; not a perpetual settlement reference. Shared tenant exposure remains.'));
+      var status=el('p'); status.id='trace-status'; host.appendChild(status);
+      var chart=el('div'); chart.id='trace-chart'; chart.style.minHeight='210px'; host.appendChild(chart);
+      var wrap=el('div');wrap.style.overflowX='auto';
+      var table=el('table','tbl');table.id='trace-table';
+      var head=el('thead'), tr=el('tr');
+      ['ID','Issuer','Coupon','Maturity','Median price','Median yield','G-spread','Source date','Status'].forEach(function(t){tr.appendChild(el('th',null,t));});
+      head.appendChild(tr);table.appendChild(head);table.appendChild(el('tbody'));wrap.appendChild(table);host.appendChild(wrap);
+      var anchors=$('t-anchors');
+      if(anchors&&anchors.parentNode&&anchors.parentNode.parentNode) anchors.parentNode.parentNode.insertBefore(host,anchors.parentNode);
+      else document.body.appendChild(host);
     }
-
-    // Render Table
-    var tbody = document.querySelector('#trace-table tbody');
-    if (tbody) {
-      tbody.replaceChildren();
-      j.universe.forEach(function (b) {
-        var tr = el('tr');
-        tr.style.borderBottom = '1px solid #ffffff0f';
-        tr.appendChild(el('td', null, b.id));
-        var tdIss = el('td', null, b.issuer); tdIss.style.fontWeight = '500'; tr.appendChild(tdIss);
-        tr.appendChild(el('td', null, Number(b.coupon_rate).toFixed(3) + '%'));
-        tr.appendChild(el('td', null, b.maturity_date));
-        tr.appendChild(el('td', null, b.latest_vwap ? '$' + Number(b.latest_vwap).toFixed(2) : '—'));
-        tr.appendChild(el('td', null, b.latest_vway ? Number(b.latest_vway).toFixed(2) + '%' : '—'));
-        var tdG = el('td', null, b.latest_g_spread_bp ? '+' + d3.format(',.0f')(b.latest_g_spread_bp) + ' bp' : '—');
-        tdG.style.color = 'var(--acid,#f4ff3d)'; tdG.style.fontFamily = 'JetBrains Mono, monospace'; tdG.style.fontWeight = '600';
-        tr.appendChild(tdG);
-        var badge = el('span', null, b.is_144a ? '144A' : 'CORP');
-        badge.style.padding = '2px 6px'; badge.style.borderRadius = '4px'; badge.style.fontSize = '10px'; badge.style.fontFamily = 'JetBrains Mono, monospace';
-        badge.style.background = b.is_144a ? 'rgba(93,202,165,0.15)' : 'rgba(255,255,255,0.1)';
-        badge.style.color = b.is_144a ? '#5dcaa5' : '#9090a0';
-        var tdd = el('td'); tdd.appendChild(badge); tr.appendChild(tdd);
-        tbody.appendChild(tr);
-      });
-    }
-
-    // Render D3 Chart
-    var chartHost = $('trace-chart');
-    if (chartHost && j.daily && j.daily.length) {
-      chartHost.replaceChildren();
-      var W = Math.max(300, chartHost.clientWidth || 700), H = 190;
-      var m = { l: 45, r: 120, t: 20, b: 25 };
-      var pts = j.daily;
-      var x = d3.scalePoint().domain(pts.map(function (d) { return d.date; })).range([m.l, W - m.r]);
-      var allVals = pts.flatMap(function (d) { return [d.g_spread_equal_weighted_bp, d.g_spread_issuer_capped_bp]; });
-      var y = d3.scaleLinear().domain([d3.min(allVals) * 0.95, d3.max(allVals) * 1.05]).range([H - m.b, m.t]);
-      var svg = d3.select(chartHost).append('svg').attr('viewBox', '0 0 ' + W + ' ' + H).attr('width', W).attr('height', H);
-
-      // Grid lines
-      svg.selectAll('.grid').data(y.ticks(4)).join('line')
-        .attr('x1', m.l).attr('x2', W - m.r).attr('y1', function (d) { return y(d); }).attr('y2', function (d) { return y(d); })
-        .attr('stroke', '#ffffff12').attr('stroke-dasharray', '3 3');
-
-      svg.selectAll('.y-label').data(y.ticks(4)).join('text')
-        .attr('x', m.l - 8).attr('y', function (d) { return y(d) + 4; }).attr('text-anchor', 'end')
-        .attr('fill', '#9090a0').attr('font-size', '10px').attr('font-family', 'JetBrains Mono, monospace')
-        .text(function (d) { return Math.round(d) + ' bp'; });
-
-      // Equal-weighted line (orange)
-      var lineEq = d3.line().x(function (d) { return x(d.date); }).y(function (d) { return y(d.g_spread_equal_weighted_bp); });
-      svg.append('path').datum(pts).attr('fill', 'none').attr('stroke', '#e2773f').attr('stroke-width', 2.2).attr('d', lineEq);
-
-      // Issuer-capped line (teal)
-      var lineCap = d3.line().x(function (d) { return x(d.date); }).y(function (d) { return y(d.g_spread_issuer_capped_bp); });
-      svg.append('path').datum(pts).attr('fill', 'none').attr('stroke', '#5dcaa5').attr('stroke-width', 2.5).attr('d', lineCap);
-
-      // Labels at the end
-      var lastPt = pts[pts.length - 1];
-      svg.append('circle').attr('cx', x(lastPt.date)).attr('cy', y(lastPt.g_spread_equal_weighted_bp)).attr('r', 3.5).attr('fill', '#e2773f');
-      svg.append('text').attr('x', x(lastPt.date) + 8).attr('y', y(lastPt.g_spread_equal_weighted_bp) + 4)
-        .attr('fill', '#e2773f').attr('font-size', '11px').attr('font-weight', '600').attr('font-family', 'JetBrains Mono, monospace')
-        .text('Equal-Weighted: ' + Math.round(lastPt.g_spread_equal_weighted_bp) + ' bp');
-
-      svg.append('circle').attr('cx', x(lastPt.date)).attr('cy', y(lastPt.g_spread_issuer_capped_bp)).attr('r', 3.5).attr('fill', '#5dcaa5');
-      svg.append('text').attr('x', x(lastPt.date) + 8).attr('y', y(lastPt.g_spread_issuer_capped_bp) + 4)
-        .attr('fill', '#5dcaa5').attr('font-size', '11px').attr('font-weight', '600').attr('font-family', 'JetBrains Mono, monospace')
-        .text('Issuer-Capped: ' + Math.round(lastPt.g_spread_issuer_capped_bp) + ' bp');
-
-      // Date labels
-      var tickDates = [pts[0].date, pts[Math.floor(pts.length / 2)].date, lastPt.date];
-      svg.selectAll('.x-label').data(tickDates).join('text')
-        .attr('x', function (d) { return x(d); }).attr('y', H - 6).attr('text-anchor', function (d, i) { return i === 0 ? 'start' : (i === 2 ? 'end' : 'middle'); })
-        .attr('fill', '#9090a0').attr('font-size', '10px').attr('font-family', 'JetBrains Mono, monospace')
-        .text(function (d) { return d; });
-    }
+    var meta=j.status||{}, pts=j.daily||[], universe=j.universe||[];
+    var latest=pts.length?pts[pts.length-1]:null;
+    var statusText='Quality: '+(meta.quality_status||meta.status||'unverified')+' · source market date: '+(meta.source_market_date||meta.as_of||'unavailable')+' · expected session: '+(meta.expected_market_date||meta.expected_session||'unavailable');
+    if(latest) statusText+=' · eligible coverage: '+latest.active_bonds_count+'/24 bonds, '+latest.active_issuers_count+'/19 borrower groups';
+    statusText+=' · method: '+(meta.method_version||'unavailable')+'.';
+    if(meta.warnings&&meta.warnings.length) statusText+=' '+meta.warnings.join(' ');
+    $('trace-status').textContent=statusText;
+    var tbody=document.querySelector('#trace-table tbody');tbody.replaceChildren();
+    var num=function(v,d,suffix){return typeof v==='number'&&Number.isFinite(v)?v.toFixed(d)+(suffix||''):'—';};
+    universe.forEach(function(b){var row=el('tr');
+      [b.id,b.issuer,num(b.coupon_rate,3,'%'),b.maturity_date,num(b.latest_median_price,2),num(b.latest_median_yield,2,'%'),num(b.latest_g_spread_bp,1,' bp'),b.last_trade_date||'—',b.status||'unavailable'].forEach(function(v){row.appendChild(el('td',null,v));});tbody.appendChild(row);
+    });
+    var chart=$('trace-chart');chart.replaceChildren();
+    var good=function(p,k){return p.status==='complete_research' && typeof p[k]==='number' && Number.isFinite(p[k]);};
+    var keys=['g_spread_equal_weighted_bp','g_spread_issuer_capped_bp'];
+    var vals=pts.flatMap(function(p){return keys.filter(function(k){return good(p,k);}).map(function(k){return p[k];});});
+    if(!vals.length){chart.appendChild(el('p',null,'No complete fixed-basket observation is available. Partial dates are not averaged or shown as zero.'));return;}
+    var W=Math.max(300,chart.clientWidth||700),H=230,m={l:55,r:20,t:25,b:45};
+    var x=d3.scaleUtc().domain(d3.extent(pts,function(p){return new Date(p.date+'T00:00:00Z');})).range([m.l,W-m.r]);
+    var extent=d3.extent(vals),pad=Math.max(10,(extent[1]-extent[0])*0.1);
+    var y=d3.scaleLinear().domain([extent[0]-pad,extent[1]+pad]).range([H-m.b,m.t]);
+    var svg=d3.select(chart).append('svg').attr('viewBox','0 0 '+W+' '+H).attr('width','100%').attr('height',H);
+    svg.append('g').attr('transform','translate('+m.l+',0)').call(d3.axisLeft(y).ticks(4).tickFormat(function(v){return v+' bp';}));
+    svg.append('g').attr('transform','translate(0,'+(H-m.b)+')').call(d3.axisBottom(x).ticks(Math.max(2,Math.floor(W/150))).tickFormat(d3.utcFormat('%d %b')));
+    keys.forEach(function(k,i){
+      var color=i?'#5dcaa5':'#e2773f';
+      var line=d3.line().defined(function(p){return good(p,k);}).x(function(p){return x(new Date(p.date+'T00:00:00Z'));}).y(function(p){return y(p[k]);});
+      svg.append('path').datum(pts).attr('fill','none').attr('stroke',color).attr('stroke-width',2).attr('d',line);
+      svg.append('text').attr('x',m.l+i*(W-m.l)/2).attr('y',14).attr('fill',color).attr('font-size',11).text(i?'Equal borrower weights':'Equal bond weights');
+      svg.selectAll('.dot-'+i).data(pts.filter(function(p){return good(p,k);})).join('circle').attr('cx',function(p){return x(new Date(p.date+'T00:00:00Z'));}).attr('cy',function(p){return y(p[k]);}).attr('r',2.5).attr('fill',color).append('title').text(function(p){return p.date+': '+p[k].toFixed(1)+' bp';});
+    });
+    chart.appendChild(el('p',null,'Missing or incomplete dates break the lines. Changes require the same fixed basket and methodology at both endpoints.'));
   };
 
   // ---------- data download ----------

@@ -1,0 +1,6 @@
+private_data/
+source_archives/
+harness/
+tests/
+config/
+.git/
