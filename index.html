@@ -2213,15 +2213,19 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     if (!host) {
       host=el('section','board'); host.id='trace-basket';
       host.style.padding='24px';
-      host.appendChild(el('h2',null,'AI infrastructure bond research'));
-      host.appendChild(el('p',null,'Fixed 24-bond research basket in basis points. Equal bond weights and equal borrower-group weights. Separate from the CDS headline; not a perpetual settlement reference. Shared tenant exposure remains.'));
+      host.appendChild(el('h2',null,'AI infrastructure bonds · research preview'));
+      host.appendChild(el('p',null,'24 bonds across 19 borrower groups. This research basket is separate from the headline index.'));
       var status=el('p'); status.id='trace-status'; host.appendChild(status);
-      var chart=el('div'); chart.id='trace-chart'; chart.style.minHeight='210px'; host.appendChild(chart);
+      var chart=el('div'); chart.id='trace-chart'; host.appendChild(chart);
+      var details=el('details');details.id='trace-details';
+      details.appendChild(el('summary',null,'Research details and last collected bond inputs'));
+      var diagnostic=el('p');diagnostic.id='trace-diagnostics';details.appendChild(diagnostic);
+      host.appendChild(details);
       var wrap=el('div');wrap.style.overflowX='auto';
       var table=el('table','tbl');table.id='trace-table';
       var head=el('thead'), tr=el('tr');
       ['ID','Issuer','Coupon','Maturity','Median price','Median yield','G-spread','Source date','Status'].forEach(function(t){tr.appendChild(el('th',null,t));});
-      head.appendChild(tr);table.appendChild(head);table.appendChild(el('tbody'));wrap.appendChild(table);host.appendChild(wrap);
+      head.appendChild(tr);table.appendChild(head);table.appendChild(el('tbody'));wrap.appendChild(table);details.appendChild(wrap);
       var borrowers=$('borrowers');
       if(borrowers&&borrowers.parentNode) borrowers.parentNode.insertBefore(host,borrowers.nextSibling);
       else document.body.appendChild(host);
@@ -2232,7 +2236,7 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     if(latest) statusText+=' · diagnostic input coverage: '+latest.active_bonds_count+'/24 bonds, '+latest.active_issuers_count+'/19 borrower groups · '+latest.bonds_traded_today+' same-session, '+latest.carried_bonds_count+' carried';
     statusText+=' · method: '+(meta.method_version||'unavailable')+'.';
     if(meta.warnings&&meta.warnings.length) statusText+=' '+meta.warnings.join(' ');
-    $('trace-status').textContent=statusText;
+    $('trace-diagnostics').textContent=statusText;
     var tbody=document.querySelector('#trace-table tbody');tbody.replaceChildren();
     var num=function(v,d,suffix){return typeof v==='number'&&Number.isFinite(v)?v.toFixed(d)+(suffix||''):'—';};
     universe.forEach(function(b){var row=el('tr');
@@ -2242,7 +2246,15 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     var good=function(p,k){return p.status==='complete_research' && typeof p[k]==='number' && Number.isFinite(p[k]);};
     var keys=['g_spread_equal_weighted_bp','g_spread_issuer_capped_bp'];
     var vals=pts.flatMap(function(p){return keys.filter(function(k){return good(p,k);}).map(function(k){return p[k];});});
-    if(!vals.length){chart.appendChild(el('p',null,'No complete fixed-basket observation is available. Partial dates are not averaged or shown as zero.'));return;}
+    chart.hidden=!vals.length;
+    if(!vals.length){
+      $('trace-status').textContent='Daily bond index not yet available. No verified basket readings have been published.';
+      return;
+    }
+    var current=latest && keys.every(function(k){return good(latest,k);}) && meta.publication_eligible===true;
+    $('trace-status').textContent=current
+      ? 'Latest research reading: '+latest.date+'. Spreads in basis points.'
+      : 'Historical research readings shown. The latest update is unavailable.';
     var W=Math.max(300,chart.clientWidth||700),H=230,m={l:55,r:20,t:25,b:45};
     var x=d3.scaleUtc().domain(d3.extent(pts,function(p){return new Date(p.date+'T00:00:00Z');})).range([m.l,W-m.r]);
     var extent=d3.extent(vals),pad=Math.max(10,(extent[1]-extent[0])*0.1);
