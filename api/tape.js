@@ -58,7 +58,7 @@ const { model } = require('./cds');
 const CONVERT = new Set(['CRWV', 'ORCL']);
 
 function terms(r, who) {
-  const spread = model.quotedOf(r.spreadLeg1);
+  const quote = model.quoteStatus(r.spreadLeg1), spread = quote.q;
   let cpn = num(r.fixedRateLeg1);
   if (cpn !== null && cpn >= 0.5) cpn = cpn / 100; // some records give the coupon in percent
   if (cpn !== null && !(cpn > 0 && cpn <= 0.1)) cpn = null; // standard CDS coupons are 0.25% to 10%
@@ -68,7 +68,7 @@ function terms(r, who) {
   const rawQuote = String(r.spreadLeg1 || '').trim();
   if (rawQuote && num(rawQuote) !== 0) {
     if (spread !== null) { out.spread_bp = Math.round(spread * 10000); out.pricing_status = 'quoted'; }
-    else out.pricing_status = 'invalid_or_unresolved_quote_units';
+    else out.pricing_status = quote.reason;
   } else if (!capped && N && amt !== null && String(r.otherPaymentType || '').trim().toUpperCase() === 'UFRO') {
     const pct = amt / N;
     out.upfront_pct = Math.round(pct * 10000) / 100;

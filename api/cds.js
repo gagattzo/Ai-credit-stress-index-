@@ -186,9 +186,22 @@ function upfrontSolution(upfront, C, T, accr) {
 function spreadFromUpfront(upfront, C, T, accr) { return upfrontSolution(upfront, C, T, accr).spread; }
 // Coupons are sometimes written in percent (1 = 1%): 0.5 or more is divided by 100, and only 0 < C <= 10% is kept.
 const couponOf = (v) => { let c = Number(String(v || '').trim()); if (!(c > 0)) return null; if (c >= 0.5) c /= 100; return c <= 0.10 ? c : null; };
-// Decode the observed decimal/raw-bp conventions without an empirical spread floor.
-// Units in [0.5, 5) remain unresolved, so those values are rejected rather than guessed.
-const quotedOf = (v) => { let q = num(v); if (!(q > 0)) return null; if (q >= 5) q /= 10000; else if (q >= 0.5) return null; return Number.isFinite(q) && q > 0 ? q : null; };
+// Reported quotes. Units: decimals below 0.5, raw bp from 5; [0.5, 5) is unresolved and rejected rather than guessed.
+// Quality: a reported quote under 10 bp is a reporting error. In a year of the tape, 34 eligible on-the-run quotes fell
+// under 10 bp, all 0.81-9.0 bp on high-yield or distressed names (acsi-lab research/findings/
+// 2026-11-28-decoder-choices-evidence.md). There is no ceiling. This judges reported quotes only: it never rules out
+// the low-spread root of an unsigned upfront.
+const DECODER_VERSION = 'dtcc-strict-v2';
+const QUOTE_FLOOR = 0.001;
+function quoteStatus(v) {
+  let q = num(v);
+  if (!(q > 0)) return { q: null, reason: 'invalid_or_unresolved_quote_units' };
+  if (q >= 5) q /= 10000; else if (q >= 0.5) return { q: null, reason: 'invalid_or_unresolved_quote_units' };
+  if (!(Number.isFinite(q) && q > 0)) return { q: null, reason: 'invalid_or_unresolved_quote_units' };
+  if (q < QUOTE_FLOOR) return { q: null, reason: 'quote_below_10bp' };
+  return { q, reason: null };
+}
+const quotedOf = (v) => quoteStatus(v).q;
 const median = (a) => { const s = [...a].sort((x, y) => x - y); const n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
 const num = (v) => { const s = String(v == null ? '' : v).trim().replace(/[,+]/g, ''); if (!s) return null; const x = Number(s); return Number.isFinite(x) ? x : null; };
 const isCdsRow = (r) => {
@@ -323,9 +336,9 @@ function levelsForDay(rawRows, day, prev, cleaned) {
       const rawQuote = String(r['Spread-Leg 1'] || '').trim();
       // Zero is the source's no-quote sentinel, not a priced observation.
       if (rawQuote && num(rawQuote) !== 0) {
-        const q = quotedOf(r['Spread-Leg 1']);
+        const { q, reason } = quoteStatus(r['Spread-Leg 1']);
         if (q !== null) quoted.push({ s: q, exec });
-        else { nInvalid += 1; reasons.add('invalid_or_unresolved_quote_units'); }
+        else { nInvalid += 1; reasons.add(reason); }
       } else if (pct !== null && standardCoupon(C)) {
         const Cs = standardCoupon(C);
         // DTCC upfronts are unsigned: compute both readings and resolve below.
@@ -449,7 +462,7 @@ module.exports = async (req, res) => {
   res.setHeader('access-control-allow-origin', '*');
   res.status(200).send(JSON.stringify({
     updated: new Date().toISOString(),
-    decoder_version: 'dtcc-strict-v1', research_only: true, settlement_eligible: false,
+    decoder_version: DECODER_VERSION, research_only: true, settlement_eligible: false,
     source_quality: sourceQuality(days, attempts, present, byDay.quality),
     source: 'DTCC Data Repository (U.S.) LLC, SEC public dissemination of security-based swaps',
     source_url: 'https://pddata.dtcc.com/ppd/secdashboard',
@@ -464,11 +477,11 @@ module.exports = async (req, res) => {
       source: 'Groundbreaker, "Mark to Swap: How the Market is Mispricing the AI Boom" (20 Nov 2026), after Moody’s Market Implied Ratings',
       source_url: 'https://www.groundbrkr.com/p/mark-to-swap-how-the-market-is-mispricing',
     },
-    method: 'Research candidate: median of eligible on-the-run 5-year USD senior trades of $1M or more, excluding reported packages, novations, non-standard and post-priced terms. Matching upfront fractions across eligible names within 120 seconds are quarantined as suspected basket legs; this heuristic does not prove basket membership. Lifecycle chains are resolved within the fetched file window; late reports, corrections and cancellations can revise history. Unsigned UFRO payments on standard 1% or 5% coupons are inverted under fixed 40% recovery and 4.5% discount-rate assumptions. Two distinct feasible signs are ambiguous and excluded; quotes, previous levels and upfront size never choose the sign. A numerical-domain failure is excluded, not treated as an impossible economic sign. quality_series records exclusions even when no daily price exists. This simplified model is not independently ISDA validated, and the research series is not settlement eligible. kind distinguishes quoted, upfront_implied and mixed observations. Intraday observations are provisional.',
+    method: 'Research candidate: median of eligible on-the-run 5-year USD senior trades of $1M or more, excluding reported packages, novations, non-standard and post-priced terms. Matching upfront fractions across eligible names within 120 seconds are quarantined as suspected basket legs; this heuristic does not prove basket membership. Lifecycle chains are resolved within the fetched file window; late reports, corrections and cancellations can revise history. Unsigned UFRO payments on standard 1% or 5% coupons are inverted under fixed 40% recovery and 4.5% discount-rate assumptions. Two distinct feasible signs are ambiguous and excluded; quotes, previous levels and upfront size never choose the sign. Reported quotes under 10 bp are rejected as reporting errors, with no ceiling; this quote-quality rule never rules out an upfront’s low-spread root. A numerical-domain failure is excluded, not treated as an impossible economic sign. quality_series records exclusions even when no daily price exists. This simplified model is not independently ISDA validated, and the research series is not settlement eligible. kind distinguishes quoted, upfront_implied and mixed observations. Intraday observations are provisional.',
   }));
 };
 
 // Shared with /api/tape (not a route).
-module.exports.model = { spreadFromUpfront, upfrontSolution, resolveUpfront, quotedOf, lastIMM, onTheRun5Y };
+module.exports.model = { spreadFromUpfront, upfrontSolution, resolveUpfront, quotedOf, quoteStatus, QUOTE_FLOOR, lastIMM, onTheRun5Y };
 module.exports._test = { levelsForDay, ledger, slim, eligible, resolveUpfront, parseCSV, unzipFirst, impliedRating, ratingFor, sourceQuality, readSourceFile, intradayFor };
-Object.assign(module.exports._test, { upfrontSolution, spreadFromUpfront, legs, quotedOf });
+Object.assign(module.exports._test, { upfrontSolution, spreadFromUpfront, legs, quotedOf, quoteStatus, QUOTE_FLOOR, DECODER_VERSION, entityOf });
