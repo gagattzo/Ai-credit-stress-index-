@@ -1914,7 +1914,7 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     if (tick.length || LIVE.cdsTick) renderTicker((LIVE.cdsTick || []).concat(tick).concat(TICK_BASE));
     renderPulse();
   };
-  var showHeadlineUnavailable = function () {
+  var showHeadlineUnavailable = function (quality) {
     LIVEIDX = null; document.body.classList.remove('is-live');
     $('gap-num').textContent = gapText(); $('gap-state').textContent = IDX.state;
     $('ey-t').textContent = 'Weekly edition'; $('k-method').textContent = ED.method; $('lv-dot').className = 'ldot off';
@@ -1926,7 +1926,8 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     $('gap-lbl').textContent = 'STRESS GAP · WEEKLY ' + ED.as_of;
     $('lv-chg').hidden = true; $('lv-strip').hidden = true; $('lv-why').replaceChildren();
     $('wk-close-w').hidden = false;
-    $('wk-close-w').textContent = 'Current headline inputs unavailable or outside their freshness windows. Showing frozen weekly edition ' + ED.as_of + ' · ' + ED.method + '.';
+    var reason = quality && quality.reasons && quality.reasons[0] && quality.reasons[0].message;
+    $('wk-close-w').textContent = 'Current headline inputs unavailable. ' + (reason ? reason + ' ' : '') + 'Showing frozen weekly edition ' + ED.as_of + ' · ' + ED.method + '.';
     renderTicker((LIVE.cdsTick || []).concat(LIVE.tick || []).concat(TICK_BASE));
   };
   // Loader: same-origin API; falls back to an embedded, clearly labelled snapshot (used by offline previews only).
@@ -1937,7 +1938,7 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     if (!/^https?:/.test(location.protocol) || !window.fetch) { fallback(); return; }
     var ctrl = window.AbortController ? new AbortController() : null;
     if (ctrl) setTimeout(function () { ctrl.abort(); }, 12000);
-    fetch(path, ctrl ? { signal: ctrl.signal } : {}).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j) { LIVE.snapshot = false; cb(j); } else fallback(); }).catch(fallback);
+    fetch(path, ctrl ? { signal: ctrl.signal } : {}).then(function (r) { return r.ok || path === '/api/cds' ? r.json() : null; }).then(function (j) { if (j) { LIVE.snapshot = false; cb(j); } else fallback(); }).catch(fallback);
   };
 
   // Swap-implied rating from the grid /api/cds returns (Groundbreaker's, after Moody's Market Implied Ratings):
@@ -1975,9 +1976,9 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
   var renderCds = function (j) {
     if (!j || !Array.isArray(j.entities)) { showHeadlineUnavailable(); return; }
     var ok = j.entities.filter(function (e) { return e.latest; });
-    if (!ok.length) { showHeadlineUnavailable(); return; }
     CDSD = j; showLiveBoard(); $('c-dtcc').hidden = false;
     var host = $('cds-rows'); host.replaceChildren(); var f0 = d3.format(',.0f');
+    LIVE.cdsTick = [];
     ok.forEach(function (e) {
       var r = el('div', 'cds'); r.appendChild(el('b', null, e.name + ' 5Y'));
       var v = el('span', 'lv-bp', f0(e.latest.bp) + ' bp'); v.style.color = e.latest.bp >= 1000 ? C.red : e.latest.bp >= 250 ? C.amber : C.fg2; r.appendChild(v);
@@ -1993,13 +1994,20 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
       r.appendChild(meta); host.appendChild(r);
       if (e.id === 'ORCL' || e.id === 'CRWV') LIVE.cdsTick = (LIVE.cdsTick || []).filter(function (t) { return t.id !== e.id; }).concat([{ id: e.id, s: e.id === 'ORCL' ? 'Insure Oracle debt' : 'Insure CoreWeave debt', v: (e.latest.bp / 100).toFixed(e.id === 'ORCL' ? 2 : 1) + '%/yr', c: prev ? (e.latest.bp >= prev.bp ? '▲ ' : '▼ ') + (Math.abs(e.latest.bp - prev.bp) / 100).toFixed(e.id === 'ORCL' ? 2 : 1) : null, cc: prev && e.latest.bp >= prev.bp ? C.red : C.green, n: e.latest.intraday ? 'today' : fmtShort(e.latest.date) }]);
     });
+    j.entities.filter(function(e){return !e.latest;}).forEach(function(e){
+      var row=el('div','cds');row.appendChild(el('b',null,e.name+' 5Y'));
+      row.appendChild(el('span','lv-bp','—'));
+      row.appendChild(el('span','meta','No accepted price · ambiguous or insufficient observations'));
+      host.appendChild(row);
+    });
     var note = $('cds-note'); note.replaceChildren();
     var orcl = j.entities.filter(function (e) { return e.id === 'ORCL'; })[0], f2 = input('F2');
     var same = orcl && orcl.series.filter(function (s) { return s.date === f2.obs_date; })[0];
     note.append('Daily median of on-the-run 5-year trades reported to DTCC under the SEC\u2019s swap rules: USD, senior, $1M or more, no packages or novations; cancellations and corrections count whenever they are filed (DTCC is one of two repositories, so some trades are missing). Quoted spreads are used as reported; upfront prices are converted with a simplified ISDA-style model (flat hazard, 40% recovery). ');
     if (j.calibration) note.append('Model check on ' + fmtShort(j.calibration.date) + ': ' + j.calibration.n + ' trades reported both a quote and an upfront, and the model reproduces the quote with a median error of ' + j.calibration.median_abs_error_bp + ' bp. ');
     if (j.rating_grid) note.append('"Priced like" is the rating whose median 5-year CDS sits closest on Groundbreaker’s grid (after Moody’s Market Implied Ratings), next to S&P’s rating. ');
-    note.append('Days with few trades are noisy. ');
+    note.append('Unsigned upfronts with two valid model prices are excluded; a nearby quote does not choose the sign. Days with few trades remain research observations, not a settlement fixing. ');
+    if(j.source_quality && j.source_quality.calculation_eligible===false) note.append('Source checks failed or coverage is incomplete; the headline uses its dated weekly edition. ');
     if (j.intraday && j.intraday.length) note.append('Today\u2019s levels use the trades DTCC has published so far, a few minutes behind execution; dealers may report up to 24 hours late, and a name with no 5-year trade today keeps its last day. ');
     if (/DTCC/.test(f2.source)) note.append('The index\u2019s Oracle input comes from this tape: ' + f2.raw + ' bp on ' + fmtShort(f2.obs_date) + '. ');
     else if (same) note.append('Cross-check: the index uses ' + f2.raw + ' bp for Oracle on ' + fmtShort(f2.obs_date) + ' from a press report; the tape gives ' + f0(same.bp) + ' bp that day (' + same.trades + ' trades). ');
@@ -2054,13 +2062,13 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
   var renderAcsiLive = function (j) {
     var ent = {}; (j.entities || []).forEach(function (e) { ent[e.id] = e; });
     var o = ent.ORCL, c = ent.CRWV;
-    if (!o || !o.latest || !o.series || !o.series.length || IDX.A === null || IDX.G === null) { showHeadlineUnavailable(); return; }
+    if (IDX.A === null || IDX.G === null) { showHeadlineUnavailable(); return; }
     var fin = scores.filter(function (r) { return r.side === 'financing' && r.status !== 'excluded'; });
     if (fin.length < 2) return;
     var sharedInput = { A: IDX.A, G: IDX.G, asOf: ED.as_of, dead: IDX.dead, inputs: D.inputs, loanDate: loanMedian.latest_date,
       fin: fin.map(function(r) { return {id:r.id,score:r.score_exact,open:r.score_open}; }), editions: EDITIONS };
     var calculated = window.ACSI_HEADLINE.liveIndex(sharedInput, j);
-    if (!calculated) { showHeadlineUnavailable(); return; }
+    if (!calculated) { showHeadlineUnavailable(window.ACSI_HEADLINE.availability(sharedInput,j)); return; }
     var pts = calculated.pts;
     var L = pts[pts.length - 1], P = pts.length > 1 ? pts[pts.length - 2] : null, prev = LIVEIDX;
     pts.ref = pts.filter(function (p) { return (new Date(L.date) - new Date(p.date)) / DAY >= 6; }).pop() || null;  // a week earlier
@@ -2069,7 +2077,7 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     L.state = L.G >= dead ? 'Stress sits in the debt' : L.G <= -dead ? 'Stress sits in the GPUs' : 'Aligned';
 
     // eyebrow: today's date and how fresh the pricing is
-    $('lv-dot').className = 'ldot'; $('ey-t').textContent = 'ACSI · dated CDS'; $('k-method').textContent = calculated.method;
+    $('lv-dot').className = 'ldot'; $('ey-t').textContent = 'ACSI · CDS research'; $('k-method').textContent = calculated.method;
     var lastT = [L.o.date, L.c.date].filter(Boolean).sort().pop();
     var today = new Date().toISOString().slice(0, 10), when = $('lv-when'); when.replaceChildren();
     when.append(d3.utcFormat('%a %-d %b')(new Date()));
@@ -2086,7 +2094,7 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
       var lt = new Date(lastT), isLive = lastT.slice(0, 10) === today, old = (new Date() - lt) / DAY > 6;
       var tag = el('span', 'gtag' + (isLive ? ' on' : ''));
       tag.appendChild(el('i', isLive ? 'ldot' : 'ldot snap'));
-      tag.append(isLive ? 'TODAY · CDS' : d3.utcFormat(old ? '%a %-d %b' : '%a')(lt).toUpperCase() + ' CLOSE');
+      tag.append(isLive ? 'TODAY · RESEARCH' : d3.utcFormat(old ? '%a %-d %b' : '%a')(lt).toUpperCase() + ' · RESEARCH');
       tag.title = 'Oracle source date ' + L.o.date + '; CoreWeave source date ' + L.c.date;
       gl.appendChild(tag);
     }

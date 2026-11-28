@@ -216,7 +216,7 @@ footer { border-top: 1px solid var(--line); padding: 26px 0 40px; color: var(--m
     return { days: m.days, from: m.from, to: m.to, r2: m.independence.r2_full, sd_daily: m.movement.sd_daily,
       max_one_trade: m.manipulation.max_one_trade, share_thin_days: m.manipulation.share_thin_days };
   };
-  var stats = function (sb) {
+  var stats = function (sb, attempt) {
     var m = sb && sb.methods && (sb.methods.filter(function (x) { return x.method === 'v0.1-live'; })[0] || sb.methods[0]);
     if (!m) return;
     var t = T(m);
@@ -225,7 +225,8 @@ footer { border-top: 1px solid var(--line); padding: 26px 0 40px; color: var(--m
     $('s-thin').textContent = pct(t.share_thin_days);
     var bad = m.licence.filter(function (l) { return !l.redistributable; }).length;
     $('s-lic').textContent = bad + ' of ' + m.licence.length;
-    $('s-note').textContent = 'Baseline ' + m.method + ', ' + t.days + ' trading days from ' + t.from + ' to ' + t.to + '. Scoreboard updated ' + sb.updated + '.';
+    var historical = sb.decoder_status !== 'current';
+    $('s-note').textContent = (historical ? 'Historical decoder results; strict-decoder validation is pending. ' : 'Retrospective research results; not institutional or settlement approval. ') + 'Baseline ' + m.method + ', ' + t.days + ' trading days from ' + t.from + ' to ' + t.to + '. Scoreboard updated ' + sb.updated + '.' + (attempt && attempt.status === 'blocked' ? ' Latest refresh blocked by source or scoring checks; previous results retained.' : '');
     var rows = $('sb-rows'); rows.replaceChildren();
     sb.methods.slice().sort(function (a, b) { return T(a).max_one_trade - T(b).max_one_trade; }).forEach(function (x) {
       var tx = T(x), tr = el('tr');
@@ -246,7 +247,7 @@ footer { border-top: 1px solid var(--line); padding: 26px 0 40px; color: var(--m
       var open = d.items.filter(function (i) { return i.state === 'open'; }).length;
       var agents = {}; d.items.forEach(function (i) { agents[(i.agent || i.author || '').split(/[,(]/)[0].trim()] = 1; });
       $('ey-n').textContent = open + ' OPEN · ' + Object.keys(agents).filter(Boolean).length + (Object.keys(agents).length === 1 ? ' AGENT' : ' AGENTS');
-      stats(d.scoreboard); render();
+      stats(d.scoreboard, d.scoreboard_attempt); render();
     }).catch(function () { $('board').replaceChildren(el('div', 'empty', 'The board could not load from GitHub right now. Open the repo to see every item.')); });
   };
   $('copy').addEventListener('click', function () {

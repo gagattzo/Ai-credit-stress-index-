@@ -42,21 +42,20 @@ test('a $1 quote cannot flip the sign of an upfront', () => {
   const up = row(Object.assign({}, CRWV, { 'Dissemination Identifier': '2', 'Other payment amount': '2309720' }));
   const bad = row(Object.assign({}, CRWV, { 'Dissemination Identifier': '3', 'Spread-Leg 1': '0.0050', 'Notional amount-Leg 1': '1' }));
   const l = lv([up, bad], 'CRWV', prevOf('CRWV', 1138.6));
-  assert.equal(l.trades, 1);
-  assert.ok(l.bp > 1300 && l.bp < 1450, String(l.bp));
+  assert.equal(l, null);
 });
 
-test('an impossible reading loses to any reference, even an eligible quote at 50 bp', () => {
+test('an eligible quote does not resolve an ambiguous upfront', () => {
   const up = row(Object.assign({}, CRWV, { 'Dissemination Identifier': '2', 'Other payment amount': '2309720' }));
   const bad = row(Object.assign({}, CRWV, { 'Dissemination Identifier': '3', 'Spread-Leg 1': '0.0050' }));
   const l = lv([up, bad], 'CRWV', prevOf('CRWV', 1138.6));
-  assert.ok(l.upfront_implied_bp > 1300 && l.sign_from_reference === 0);
+  assert.equal(l.upfront_implied_bp, null); assert.equal(l.bp1, 50); assert.equal(l.ambiguous, 1);
 });
 
-test('two plausible readings take the one nearer the reference, and say so', () => {
+test('two feasible readings are excluded regardless of the reference', () => {
   const rows = [row({ 'Dissemination Identifier': '2', 'Other payment amount': '220000' })];
   const wide = lv(rows, 'ORCL', prevOf('ORCL', 150)), tight = lv(rows, 'ORCL', prevOf('ORCL', 60));
-  assert.ok(wide.bp > 130 && tight.bp < 70 && wide.sign_from_reference === 1);
+  assert.equal(wide, null); assert.equal(tight, null);
 });
 
 test('a small upfront with no reference is dropped; a non-standard coupon is not converted', () => {
@@ -73,7 +72,7 @@ const META = { 'Underlying Asset Name': 'META PLATFORMS, INC.', 'Underlier ID-Le
 test('basket legs sharing one upfront across names do not price', () => {
   const o = row({ 'Dissemination Identifier': '2', 'Other payment amount': '197460', 'Execution Timestamp': `${DAY}T15:00:00Z` });
   const m = row(Object.assign({}, META, { 'Dissemination Identifier': '3', 'Other payment amount': '197460', 'Execution Timestamp': `${DAY}T15:01:00Z` }));
-  const real = row({ 'Dissemination Identifier': '4', 'Other payment amount': '465890' });
+  const real = row({ 'Dissemination Identifier': '4', 'Spread-Leg 1': '.0208' });
   const out = levelsForDay([o, m, real], DAY, { ORCL: { bp1: 208 }, META: { bp1: 90 } }, false);
   assert.equal(out.ORCL.trades, 1); assert.equal(out.ORCL.basket_legs, 1); assert.equal(out.META, null);
 });
@@ -84,8 +83,10 @@ test('the same upfront minutes apart, or twice on one name, is not a basket', ()
   const same = [row({ 'Dissemination Identifier': '2', 'Other payment amount': '197460' }),
     row({ 'Dissemination Identifier': '3', 'Other payment amount': '197460', 'Execution Timestamp': `${DAY}T15:00:30Z` })];
   const a = levelsForDay(apart, DAY, { ORCL: { bp1: 150 }, META: { bp1: 150 } }, false);
-  assert.equal(a.ORCL.basket_legs, 0); assert.ok(a.META);
-  assert.equal(levelsForDay(same, DAY, { ORCL: { bp1: 150 } }, false).ORCL.trades, 2);
+  assert.equal(a._quality.ORCL.basket_legs, 0); assert.equal(a._quality.META.basket_legs, 0);
+  assert.equal(a._quality.ORCL.ambiguous, 1); assert.equal(a._quality.META.ambiguous, 1);
+  const b = levelsForDay(same, DAY, { ORCL: { bp1: 150 } }, false);
+  assert.equal(b._quality.ORCL.basket_legs, 0); assert.equal(b._quality.ORCL.ambiguous, 2);
 });
 
 const file = (date, rows) => ({ date, slim: slim(rows) });
