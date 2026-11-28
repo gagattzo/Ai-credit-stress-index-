@@ -184,6 +184,7 @@ body.is-live .eyebrow-row { display: none; }
 .gapnum.fl-up, .gapnum.fl-dn { border-radius: 10px; }
 .lvstrip[hidden], .lvs-head[hidden], #lv-spark[hidden] { display: none; }
 .lvstrip { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.lvstrip.nochart { border-top: 0; padding-top: 0; }  /* no chart yet: the first CDS row's line is the only divider */
 .eyebrow b { white-space: nowrap; }
 @media (max-width: 560px) { body.is-live .nr-w { display: none; } }
 .lvs-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: 12.5px; color: var(--muted); letter-spacing: .02em; }
@@ -2113,7 +2114,7 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     // day-by-day line and what moved it
     $('lv-strip').hidden = false;
     var enoughDays = pts.length >= 5;
-    $('lv-head').hidden = !enoughDays; $('lv-spark').hidden = !enoughDays;
+    $('lv-head').hidden = !enoughDays; $('lv-spark').hidden = !enoughDays; $('lv-strip').classList.toggle('nochart', !enoughDays);
     if (enoughDays) {
       $('lv-range').textContent = fmtShort(pts[0].date) + ' to ' + (L.intraday ? 'today' : fmtShort(L.date)) + ' · from DTCC trades';
       drawLiveSpark(pts);

@@ -59,7 +59,7 @@ test('actual homepage rendering runs without undefined c and agrees with shared 
  const html=fs.readFileSync(require.resolve('../index.html'),'utf8');
  const start=html.indexOf('  var renderAcsiLive = function');
  const end=html.indexOf('\n  (function () {',start);
- const nodes={};const node=()=>({textContent:'',style:{},classList:{add(){},remove(){}},children:[],replaceChildren(){this.children=[];},append(...v){this.children.push(...v);},appendChild(v){this.children.push(v);return v;}});
+ const nodes={};const node=()=>({textContent:'',style:{},classList:{add(){},remove(){},toggle(){}},children:[],replaceChildren(){this.children=[];},append(...v){this.children.push(...v);},appendChild(v){this.children.push(v);return v;}});
  const ctx={console,window:{ACSI_HEADLINE:{liveIndex:(i,c)=>core.liveIndex(i,c,now)}},D:api.loadData(),ED:api.loadData().edition[0],IDX:{...I},scores:I.fin.map(r=>({id:r.id,side:'financing',status:'fresh',score_exact:r.score,score_open:r.open})),loanMedian:{latest_date:I.loanDate},DAY:86400000,LIVEIDX:null,EDITIONS:[],LIVE:{},C:{fg2:'',green:'',orange:''},BAND_C:{},document:{body:node()},$:id=>nodes[id]||(nodes[id]=node()),el:()=>node(),d3:{utcFormat:()=>d=>d.toISOString().slice(0,10),format:()=>x=>String(Math.round(x))},signed1:x=>(x>=0?'+':'')+x.toFixed(1),fmtShort:x=>x,band:()=>'',drawLiveSpark(){},swapRating(){return null;},showHeadlineUnavailable(){throw Error('unexpected fallback');}};
  vm.runInNewContext(html.slice(start,end)+'\nrenderAcsiLive('+JSON.stringify(cds)+');',ctx);
  assert.equal(nodes['gap-num'].textContent,core.liveIndex(I,cds,now).gapText);
