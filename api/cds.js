@@ -5,7 +5,7 @@
 // and, for days whose end-of-day file is not out yet, the intraday files
 // https://pddata.dtcc.com/ppd/api/report/intraday/sec/SEC_SLICE_CREDITS_YYYY_MM_DD_N.zip (N = 1, 2, ... a few per minute).
 // Method: see `method` in the response. Only eligible trades price (USD, senior, $1M or more, no package, novation,
-// non-standard or post-priced terms); one ledger across the files fetched applies every cancellation (EROR) and
+// non-standard or post-priced terms, no basket legs); one ledger across the files fetched applies every cancellation (EROR) and
 // correction (CORR) whichever later file it arrives in and prices a late report on its execution day. Trades are
 // restricted to the on-the-run 5-year maturity; the daily level is the median across that day's trades. The same rules,
 // with tests, run in the lab: github.com/gagattzo/acsi-lab, harness/dtcc.py.
@@ -195,6 +195,27 @@ const entityOf = (r) => {
   const e = ENTITIES.find((x) => t.includes(x.match) || t.includes(x.red));
   return e ? e.id : null;
 };
+// Legs of one basket reported name by name: an upfront that matches, to a millionth of notional, a trade on another of
+// our names executed within 120 seconds is not a single-name price. On 21 Sep 2026 six such legs priced Oracle at 145 bp;
+// its other trades said 205-208 and the next day's quotes 212-215.
+const BASKET_MS = 120000;
+function basketLegs(rows) {
+  const ups = [];
+  for (const r of rows) {
+    const e = entityOf(r);
+    if (!e || !eligible(r) || String(r['Other payment type'] || '').trim().toUpperCase() !== 'UFRO') continue;
+    const n = num(r['Notional amount-Leg 1']), amt = num(r['Other payment amount']), ex = Date.parse(r['Execution Timestamp']);
+    if (n && n > 0 && amt && !Number.isNaN(ex)) ups.push({ p: Math.abs(amt / n), ex, e, id: r['Dissemination Identifier'] });
+  }
+  const out = new Set();
+  for (let i = 0; i < ups.length; i += 1) {
+    for (let j = i + 1; j < ups.length; j += 1) {
+      const a = ups[i], b = ups[j];
+      if (a.e !== b.e && Math.abs(a.p - b.p) <= 1e-6 && Math.abs(a.ex - b.ex) <= BASKET_MS) { out.add(a.id); out.add(b.id); }
+    }
+  }
+  return out;
+}
 // What the ledger needs from one file: every cancellation id, and the new and corrected trades of our names.
 function slim(rows) {
   const cancelled = new Set(rows.filter((r) => r['Action type'] === 'EROR').map((r) => r['Original Dissemination Identifier'] || r['Dissemination Identifier']));
@@ -262,15 +283,18 @@ function calibrate(rows) {
 // rows: one file's rows (cleaned here, same-day executions only) or, with cleaned = true, one ledger day.
 function levelsForDay(rawRows, day, prev, cleaned) {
   const rows = cleaned ? rawRows : cleanRows(rawRows, day);
+  const baskets = basketLegs(rows);
   const out = {};
   for (const e of ENTITIES) {
     const quoted = [], ups = [];
+    let nBasket = 0;
     for (const r of rows) {
       const t = `${r['Underlying Asset Name'] || ''} ${r['UPI Underlier Name'] || ''} ${r['Underlier ID-Leg 1'] || ''}`.toUpperCase();
       if (!((t.includes(e.match) || t.includes(e.red)) && isCdsRow(r) && eligible(r))) continue;
       const exec = Date.parse(r['Execution Timestamp']);
       const exp = Date.parse(`${r['Expiration Date']}T00:00:00Z`);
       if (Number.isNaN(exec) || Number.isNaN(exp) || exp !== onTheRun5Y(exec)) continue;
+      if (baskets.has(r['Dissemination Identifier'])) { nBasket += 1; continue; }
       const C = couponOf(r['Fixed rate-Leg 1']);
       const stepIn = exec + DAY_MS, T = (exp - stepIn) / (365.25 * DAY_MS);
       const accr = (stepIn - lastIMM(exec)) / (360 * DAY_MS);
@@ -308,7 +332,7 @@ function levelsForDay(rawRows, day, prev, cleaned) {
     const kind = quoted.length && implied.length ? 'mixed' : quoted.length ? 'quoted' : 'upfront_implied';
     out[e.id] = { bp: Math.round(med * 10000), bp1: Math.round(med * 10000 * 10) / 10, kind, trades: vals.length, quoted: quoted.length,
       quoted_bp: bp1(quoted.map((q) => q.s)), upfront_implied_bp: bp1(implied.map((x) => x.s)),
-      last_trade: new Date(Math.max(...priced.map((x) => x.exec))).toISOString(), sign_from_reference: nRef, ambiguous: nAmb };
+      last_trade: new Date(Math.max(...priced.map((x) => x.exec))).toISOString(), sign_from_reference: nRef, ambiguous: nAmb, basket_legs: nBasket };
   }
   return out;
 }
@@ -394,7 +418,7 @@ module.exports = async (req, res) => {
       source: 'Groundbreaker, "Mark to Swap: How the Market is Mispricing the AI Boom" (20 Nov 2026), after Moody’s Market Implied Ratings',
       source_url: 'https://www.groundbrkr.com/p/mark-to-swap-how-the-market-is-mispricing',
     },
-    method: 'Median of the day’s eligible on-the-run 5-year trades: USD, senior, $1M or more, no package, novation, non-standard or post-priced terms. One ledger across the files fetched: cancellations and corrections apply whichever later file they arrive in, and a late report counts on its execution day, so a day can be revised until the next file is in. Quoted spreads used as reported; upfront (UFRO) payments on 1% or 5% coupons converted with a flat-hazard model (40% recovery, 4.5% rate); coupons written in percent normalised. DTCC upfronts are unsigned: a reading under 10 bp (1% coupon) or 100 bp (5% coupon) is impossible, so the trade decides alone; otherwise the reading nearer the day’s quoted median, else the previous level, is taken, and sign_from_reference counts those trades. kind says what a level rests on: quoted, upfront_implied (a model) or mixed. CoreWeave has no quoted 5-year spread, so every CoreWeave level is upfront_implied. Days marked intraday use the trades published so far that day. Same rules and tests: github.com/gagattzo/acsi-lab (harness/dtcc.py).',
+    method: 'Median of the day’s eligible on-the-run 5-year trades: USD, senior, $1M or more, no package, novation, non-standard or post-priced terms, and no basket legs (an upfront matching a trade on another of these names within 120 seconds). One ledger across the files fetched: cancellations and corrections apply whichever later file they arrive in, and a late report counts on its execution day, so a day can be revised until the next file is in. Quoted spreads used as reported; upfront (UFRO) payments on 1% or 5% coupons converted with a flat-hazard model (40% recovery, 4.5% rate); coupons written in percent normalised. DTCC upfronts are unsigned: a reading under 10 bp (1% coupon) or 100 bp (5% coupon) is impossible, so the trade decides alone; otherwise the reading nearer the day’s quoted median, else the previous level, is taken, and sign_from_reference counts those trades. kind says what a level rests on: quoted, upfront_implied (a model) or mixed. CoreWeave has no quoted 5-year spread, so every CoreWeave level is upfront_implied. Days marked intraday use the trades published so far that day. Same rules and tests: github.com/gagattzo/acsi-lab (harness/dtcc.py).',
   }));
 };
 

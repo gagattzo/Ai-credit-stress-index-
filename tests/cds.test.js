@@ -69,6 +69,25 @@ test('a blank upfront is missing, not zero; an unwind is not an upfront', () => 
   assert.equal(lv([row({ 'Other payment type': 'UWIN', 'Other payment amount': '1030000' })], 'ORCL', prevOf('ORCL', 365)), null);
 });
 
+const META = { 'Underlying Asset Name': 'META PLATFORMS, INC.', 'Underlier ID-Leg 1': 'UZEAAG' };
+test('basket legs sharing one upfront across names do not price', () => {
+  const o = row({ 'Dissemination Identifier': '2', 'Other payment amount': '197460', 'Execution Timestamp': `${DAY}T15:00:00Z` });
+  const m = row(Object.assign({}, META, { 'Dissemination Identifier': '3', 'Other payment amount': '197460', 'Execution Timestamp': `${DAY}T15:01:00Z` }));
+  const real = row({ 'Dissemination Identifier': '4', 'Other payment amount': '465890' });
+  const out = levelsForDay([o, m, real], DAY, { ORCL: { bp1: 208 }, META: { bp1: 90 } }, false);
+  assert.equal(out.ORCL.trades, 1); assert.equal(out.ORCL.basket_legs, 1); assert.equal(out.META, null);
+});
+
+test('the same upfront minutes apart, or twice on one name, is not a basket', () => {
+  const apart = [row({ 'Dissemination Identifier': '2', 'Other payment amount': '197460' }),
+    row(Object.assign({}, META, { 'Dissemination Identifier': '3', 'Other payment amount': '197460', 'Execution Timestamp': `${DAY}T15:10:00Z` }))];
+  const same = [row({ 'Dissemination Identifier': '2', 'Other payment amount': '197460' }),
+    row({ 'Dissemination Identifier': '3', 'Other payment amount': '197460', 'Execution Timestamp': `${DAY}T15:00:30Z` })];
+  const a = levelsForDay(apart, DAY, { ORCL: { bp1: 150 }, META: { bp1: 150 } }, false);
+  assert.equal(a.ORCL.basket_legs, 0); assert.ok(a.META);
+  assert.equal(levelsForDay(same, DAY, { ORCL: { bp1: 150 } }, false).ORCL.trades, 2);
+});
+
 const file = (date, rows) => ({ date, slim: slim(rows) });
 const day = (byDay, d, prev = null) => levelsForDay(byDay.get(d) || [], d, prev, true).ORCL;
 
@@ -112,6 +131,7 @@ test('site and lab give the same level on every entity-day', { skip: !(LAB && fs
       if (!s) continue;
       assert.ok(Math.abs(s.bp1 - Number(l.official_bp)) <= 0.1, `${d} ${id}: site ${s.bp1} lab ${l.official_bp}`);
       assert.equal(s.trades, Number(l.official_trades)); assert.equal(s.sign_from_reference, Number(l.n_sign_from_reference));
+      assert.equal(s.basket_legs, Number(l.n_basket_legs));
       n += 1;
     }
     prev = Object.assign({}, prev || {}, ...['ORCL', 'CRWV', 'META'].filter((id) => out[id]).map((id) => ({ [id]: out[id] })));
