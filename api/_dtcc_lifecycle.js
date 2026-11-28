@@ -18,15 +18,36 @@ function validateRows(rows) {
     if (['Package indicator', 'Non-standardized term indicator', 'Post-priced swap indicator'].some((k) => !['', 'TRUE', 'FALSE'].includes(String(row[k] || '').trim().toUpperCase()))) throw new Error('DTCC indicator outside documented blank/TRUE/FALSE domain');
   }
 }
-function resolveLifecycle(rows, entityOf) {
-  const variants = new Map(), edges = new Map(), counts = {};
+const IDENTITY_FIELDS = ['Underlying Asset Name', 'UPI Underlier Name', 'Underlier ID-Leg 1'];
+function executionDay(row) {
+  const d = String(row['Execution Timestamp'] || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return null;
+  const t = Date.parse(d + 'T00:00:00Z');
+  return Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === d ? d : null;
+}
+// input_impact (same as harness/dtcc_lifecycle.py): for every version of every record in a quarantined lineage, and every
+// counted row with an unknown action or no identifier, the latest execution day and the number of unreadable execution
+// days, keyed by impactEntity (default entityOf). A record naming no reference entity at all is UNIDENTIFIED; one that
+// names another entity is left out. The headline reads this to decide whether a quarantine can touch its inputs.
+function resolveLifecycle(rows, entityOf, impactEntity) {
+  const variants = new Map(), edges = new Map(), counts = {}, impact = {};
   const add = (reason) => { counts[reason] = (counts[reason] || 0) + 1; };
   const edge = (id) => { if (!edges.has(id)) edges.set(id, new Set()); return edges.get(id); };
+  const impactOf = impactEntity || entityOf;
+  const touch = (row) => {
+    const e = impactOf(row);
+    const key = typeof e === 'string' && e ? e : (IDENTITY_FIELDS.some((k) => String(row[k] || '').trim()) ? null : 'UNIDENTIFIED');
+    if (key === null) return;
+    const x = impact[key] || (impact[key] = { latest_execution_date: null, invalid_execution_dates: 0 });
+    const d = executionDay(row);
+    if (d === null) x.invalid_execution_dates += 1;
+    else if (x.latest_execution_date === null || d > x.latest_execution_date) x.latest_execution_date = d;
+  };
   for (const row of rows) {
     const act = String(row['Action type'] || '').trim().toUpperCase();
-    if (!ACTIONS.has(act)) { if (entityOf(row)) add('unknown_action'); continue; }
+    if (!ACTIONS.has(act)) { if (entityOf(row)) { add('unknown_action'); touch(row); } continue; }
     const id = String(row['Dissemination Identifier'] || '').trim();
-    if (!id) { if (entityOf(row)) add('missing_identifier'); continue; }
+    if (!id) { if (entityOf(row)) { add('missing_identifier'); touch(row); } continue; }
     if (!variants.has(id)) variants.set(id, []);
     variants.get(id).push(row);
     const parent = String(row['Original Dissemination Identifier'] || '').trim();
@@ -75,12 +96,13 @@ function resolveLifecycle(rows, entityOf) {
       if (stamps.some(([, t]) => !Number.isFinite(t)) || new Set(stamps.map(([, t]) => t)).size !== stamps.length) reasons.add('ambiguous_correction_order');
       else leaves = [stamps.sort((a, b) => b[1] - a[1])[0][0]];
     }
-    if (reasons.size) { reasons.forEach(add); quarantined += 1; if (reasons.has('orphan_lineage')) orphans += 1; continue; }
+    if (reasons.size) { reasons.forEach(add); quarantined += 1; if (reasons.has('orphan_lineage')) orphans += 1; records.forEach(touch); continue; }
     if (leaves.length && entityOf(prices.get(leaves[0]))) out.push(prices.get(leaves[0]));
   }
   out.sort((a, b) => String(a['Execution Timestamp'] || '').localeCompare(String(b['Execution Timestamp'] || '')) || String(a['Dissemination Identifier'] || '').localeCompare(String(b['Dissemination Identifier'] || '')));
-  return { rows: out, quality: { status: Object.keys(counts).length ? 'partial' : 'complete', issue_counts: counts,
+  const sorted = (o) => Object.fromEntries(Object.keys(o).sort().map((k) => [k, o[k]]));
+  return { rows: out, quality: { status: Object.keys(counts).length ? 'partial' : 'complete', issue_counts: sorted(counts),
     quarantined_lineages: quarantined, orphan_lineages: orphans, cancelled_lineages: cancelled,
-    effective_trades: out.length, bounded_history: true, point_in_time_verified: false } };
+    effective_trades: out.length, input_impact: sorted(impact), bounded_history: true, point_in_time_verified: false } };
 }
 module.exports = { REQUIRED_COLUMNS, validateColumns, validateRows, resolveLifecycle };

@@ -12,9 +12,60 @@
   const CDS_CARRY_DAYS = 10;
   const finite = x => typeof x === 'number' && Number.isFinite(x);
   const age = (to, from) => (Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')) / DAY;
-  const at = (e, d) => (e && Array.isArray(e.series) ? e.series : [])
+  // The headline uses completed sessions only: an intraday level is provisional and never prices it.
+  const completed = e => (e && Array.isArray(e.series) ? e.series : []).filter(p => !p.intraday);
+  const at = (e, d) => completed(e)
     .filter(p => p.date <= d && finite(p.bp) && p.bp >= 0)
     .sort((a,b) => a.date.localeCompare(b.date)).pop() || null;
+  const INPUTS = ['CRWV','ORCL'];
+  // Which source problems can change the values this headline uses: the latest completed-session CDS level of each
+  // input. A source flag that cannot reach them is reported as a note and does not withhold the headline. An
+  // unrecognised flag, or one without the detail needed to judge it, withholds it.
+  const NARROWABLE = new Set(['requested_file_unavailable','intraday_provisional','lifecycle_quarantine']);
+  const MAX_PENDING_FILES = 2;
+  function sourceChecks(q, used, intradayDates) {
+    const block = [], notes = [];
+    const incomplete = () => [{code:'source_incomplete',message:'The CDS source did not pass its completeness and integrity checks.'}];
+    if (!q || !(q.calculation_eligible === false || ['partial','invalid','unavailable'].includes(q.status))) return {block,notes};
+    const reasons = Array.isArray(q.reasons) ? q.reasons : null;
+    if (q.status !== 'partial' || !reasons || !reasons.length || reasons.some(r => !NARROWABLE.has(r))) return {block:incomplete(),notes};
+    // Completed sessions only: a day read from provisional intraday slices is not a published end-of-day file.
+    const avail = Array.isArray(q.available_dates) ? q.available_dates.filter(d => typeof d === 'string' && !intradayDates.has(d)).sort() : [];
+    const last = avail[avail.length - 1];
+    if (!last) return {block:incomplete(),notes};
+    if (reasons.includes('requested_file_unavailable')) {
+      if (!Array.isArray(q.missing_dates)) return {block:incomplete(),notes};
+      // DTCC publishes a file every weekday. A file missing before the latest published one is a hole; one after it
+      // is a session not published yet, which leaves the latest completed observation intact.
+      // Publication lag explains at most the current and the previous weekday; more is an outage or a broken fetch.
+      const holes = q.missing_dates.filter(d => d < last), pending = q.missing_dates.filter(d => d > last);
+      if (holes.length) block.push({code:'source_gap',message:'DTCC files are missing for '+holes.join(', ')+', before the latest published file.'});
+      if (pending.length > MAX_PENDING_FILES) block.push({code:'source_stale',message:'DTCC has not published '+pending.length+' weekday files since '+last+'.'});
+      else if (pending.length) notes.push({code:'current_session_pending',message:'Not yet published: '+pending.join(', ')+'. The headline uses the latest completed session.'});
+    }
+    if (reasons.includes('intraday_provisional')) notes.push({code:'intraday_excluded',message:'Provisional intraday trades are shown but never price the headline.'});
+    if (reasons.includes('lifecycle_quarantine')) {
+      const imp = q.lifecycle && q.lifecycle.input_impact;
+      if (!imp || typeof imp !== 'object') return {block:incomplete(),notes};
+      let touched = false;
+      for (const id of INPUTS) {
+        if (!used[id]) continue;  // reported separately as no_unambiguous_price
+        for (const key of [id,'UNIDENTIFIED']) {
+          const x = imp[key];
+          if (!x) continue;
+          if (!(Number(x.invalid_execution_dates) === 0) || (x.latest_execution_date != null && typeof x.latest_execution_date !== 'string')) {
+            block.push({code:'lifecycle_affects_input',input:id,message:'A quarantined DTCC record'+(key==='UNIDENTIFIED'?' with no reference entity':' for '+id)+' has an unreadable execution date, so it could change '+id+'’s CDS level.'});
+            touched = true;
+          } else if (x.latest_execution_date && x.latest_execution_date >= used[id]) {
+            block.push({code:'lifecycle_affects_input',input:id,message:'A quarantined DTCC record'+(key==='UNIDENTIFIED'?' with no reference entity':' for '+id)+' was executed on or after '+used[id]+', so it could change '+id+'’s CDS level.'});
+            touched = true;
+          }
+        }
+      }
+      if (!touched) notes.push({code:'lifecycle_quarantine_outside_inputs',message:'Quarantined DTCC records were all executed before the CDS levels this headline uses, or name other entities.'});
+    }
+    return {block,notes};
+  }
   const validEdition = E => !!E && typeof E.asOf === 'string' && finite(E.A) && Array.isArray(E.fin) && E.fin.length >= 2 && Array.isArray(E.inputs);
   // An edition's held inputs (loans, GPU rents) can price day d only if they had been observed by d and were still
   // within their windows on d. Current input availability must not silently redistribute the frozen edition weights.
@@ -28,19 +79,23 @@
     const add = (code, message, input) => reasons.push({code,message,...(input ? {input} : {})});
     if (!validEdition(I)) add('invalid_edition','The weekly input edition is invalid.');
     else if (!heldInputsOk(I,today)) add('held_inputs_expired','The loan or GPU inputs need a new dated observation.');
+    let notes = [];
     if (!cds || !Array.isArray(cds.entities)) add('source_unavailable','The CDS source is unavailable.');
     else {
-      const q = cds.source_quality;
-      if (q && (q.calculation_eligible === false || ['partial','invalid','unavailable'].includes(q.status)))
-        add('source_incomplete','The CDS source did not pass its completeness and integrity checks.');
-      for (const id of ['CRWV','ORCL']) {
+      const used = {};
+      for (const id of INPUTS) { const p = at(cds.entities.find(e=>e.id===id),today); used[id] = p ? p.date : null; }
+      const intradayDates = new Set((Array.isArray(cds.intraday) ? cds.intraday : []).map(x => x && x.date));
+      const checks = sourceChecks(cds.source_quality, used, intradayDates);
+      checks.block.forEach(r => reasons.push(r));
+      notes = checks.notes;
+      for (const id of INPUTS) {
         const entity = cds.entities.find(e=>e.id===id), p = at(entity,today);
         if (!p) add('no_unambiguous_price',id+' has no accepted, unambiguous CDS price in the available history.',id);
         else if (age(today,p.date)>CDS_CARRY_DAYS) add('stale_cds',id+' has exceeded its '+CDS_CARRY_DAYS+'-day carry window.',id);
       }
     }
     return {status:reasons.length?'unavailable':'research',calculation_eligible:!reasons.length,
-      settlement_eligible:false,institutional_use_eligible:false,reasons};
+      settlement_eligible:false,institutional_use_eligible:false,reasons,notes};
   }
   function timeline(I, cds, now) {
     if (!availability(I,cds,now).calculation_eligible) return [];
@@ -54,7 +109,7 @@
     const eds = (Array.isArray(I.editions) ? I.editions : []).filter(e => validEdition(e) && e.asOf < I.asOf)
       .concat([I]).sort((a,b) => a.asOf.localeCompare(b.asOf));
     const editionOn = d => eds.filter(e => e.asOf <= d).pop() || null;
-    const dates = [...new Set([...(o.series||[]), ...(c.series||[])].map(p=>p.date))]
+    const dates = [...new Set([...completed(o), ...completed(c)].map(p=>p.date))]
       .filter(d => d >= eds[0].asOf && d <= today).sort();
     function point(d) {
       const E = editionOn(d);
@@ -86,5 +141,5 @@
     const band=s=>s<25?'Calm':s<50?'Elevated':s<75?'Stressed':'Distressed';
     return {...L, method:'v0.2', decoder_version:cds.decoder_version||null, A:I.A, pts, gapText:one(L.G),v01G:L.G1,v01Text:one(L.G1),refG:ref?ref.G:null,refText:ref?one(ref.G):'—',closeText:one(I.G),Fb:band(L.F),state:L.G>=I.dead?'Stress sits in the debt':L.G<=-I.dead?'Stress sits in the GPUs':'Aligned',source_dates:{ORCL:L.o.date,CRWV:L.c.date},freshness:age((now||new Date()).toISOString().slice(0,10),L.date)>0?'dated':'today',status:'research',settlement_eligible:false,institutional_use_eligible:false};
   }
-  return {timeline,liveIndex,availability,CDS_CARRY_DAYS};
+  return {timeline,liveIndex,availability,CDS_CARRY_DAYS,MAX_PENDING_FILES};
 });
