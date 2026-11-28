@@ -1994,8 +1994,7 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
       // The side of the coupon for an unsigned upfront came from a dated public mark: name it and link it.
       var mk = e.latest.sign_mark_date && j.sign_attestations && Array.isArray(j.sign_attestations.marks) ? j.sign_attestations.marks.filter(function (m) { return m.entity === e.id && m.date === e.latest.sign_mark_date; })[0] : null;
       if (mk) {
-        meta.appendChild(el('br')); meta.append('ABOVE ITS COUPON PER ');
-        if (mk.reported_bp < 500 && e.id === 'CRWV') meta.lastChild.textContent = meta.lastChild.textContent.replace('ABOVE', 'BELOW');
+        meta.appendChild(el('br')); meta.append('UPFRONT SIGN PER ');
         var ml = el('a', null, (mk.reported_by.split(',')[0] + ' ' + fmtShort(mk.date)).toUpperCase()); ml.href = mk.url; ml.rel = 'noopener'; ml.target = '_blank'; meta.appendChild(ml);
         meta.append(' · ' + f0(mk.reported_bp) + ' BP');
       }

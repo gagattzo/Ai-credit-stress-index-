@@ -528,7 +528,7 @@ module.exports = async (req, res) => {
     intraday: got.filter((f) => f.intraday).map((f) => ({ date: f.date, files: f.slices })),
     sign_attestations: {
       file: 'api/_sign_attestations.json (copy of acsi-lab harness/sign_attestations.json)', sha256: ATTESTATIONS_SHA256,
-      marks: SIGN_ATTESTATIONS.marks.length, max_age_days: SIGN_ATTESTATIONS.max_age_days,
+      marks_count: SIGN_ATTESTATIONS.marks.length, marks: SIGN_ATTESTATIONS.marks, max_age_days: SIGN_ATTESTATIONS.max_age_days,
       decisive_factor: SIGN_ATTESTATIONS.decisive_factor, min_reading_ratio: SIGN_ATTESTATIONS.min_reading_ratio,
       latest: latestMarks(),
       rule: 'When an unsigned upfront has two feasible readings, one on each side of the coupon, the side comes from the name’s latest dated public 5-year CDS mark: on or before the trade day, at most max_age_days old, at least decisive_factor times away from the coupon, and only when the readings are at least min_reading_ratio apart. Otherwise the trade is ambiguous and prices nothing. The DTCC trade, not the mark, sets the level.',
