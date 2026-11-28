@@ -25,7 +25,7 @@ try:
   print('headline',page.locator('#gap-num').inner_text())
   assert float(page.locator('#gap-num').inner_text())>50
   assert 'CoreWeave' in page.locator('#lv-why').inner_text()
-  assert 'awaiting_data' in page.locator('#trace-status').inner_text()
+  assert 'awaiting_data' in page.locator('#trace-diagnostics').inner_text()
   assert not errors,errors
   # A source outage must replace the formerly live number with an explicit dated fallback.
   page.unroute('**/api/**');page.route('**/api/**',lambda r:r.fulfill(status=503,body='{}'))
