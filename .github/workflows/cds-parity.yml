@@ -1,7 +1,8 @@
 name: cds-parity
 # The website's CDS decoder (api/cds.js) must decode the shared parity corpus exactly as the lab's decoder does
 # (gagattzo/acsi-lab harness/dtcc.py). Runs on every relevant pull request and push, and daily, so a change merged in
-# the lab alone also fails here until the website follows. Never skipped: the corpus is committed, synthetic data.
+# the lab alone also fails here until the website follows. Nothing in this job is skipped: the corpus is committed,
+# synthetic data, and the lab is checked out so its Python decoder runs here too.
 on:
   workflow_dispatch:
   schedule:
@@ -29,26 +30,42 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Fixture hashes match its files
-        working-directory: tests/fixtures/dtcc_parity
-        run: sha256sum -c SHA256SUMS
-      - name: Fixture matches the lab
+      - name: Choose the lab revision
         # Pushes and the daily run compare with the lab's main branch. A pull request is compared with the lab branch
         # of the same name when it exists, so a paired change can be reviewed before either side merges; merge the
         # lab first, and the next run here compares with its main branch.
+        id: lab
         run: |
-          base=https://raw.githubusercontent.com/gagattzo/acsi-lab
-          file=tests/fixtures/dtcc_parity/SHA256SUMS
           ref=main
-          if [ -n "${GITHUB_HEAD_REF:-}" ] && curl -fsSL -o /dev/null "$base/$GITHUB_HEAD_REF/$file"; then ref="$GITHUB_HEAD_REF"; fi
-          curl -fsSL --retry 3 "$base/$ref/$file" -o lab-SHA256SUMS
-          echo "Compared with acsi-lab $ref" >> "$GITHUB_STEP_SUMMARY"
-          if ! diff -u lab-SHA256SUMS "$file"; then
-            echo "::error::tests/fixtures/dtcc_parity differs from acsi-lab $ref. Copy the lab fixture here and update api/cds.js until the parity test passes."
-            exit 1
-          fi
-      - name: JavaScript decoder reproduces the lab decoder on the corpus
+          probe="https://raw.githubusercontent.com/gagattzo/acsi-lab/${GITHUB_HEAD_REF:-}/tests/fixtures/dtcc_parity/SHA256SUMS"
+          if [ -n "${GITHUB_HEAD_REF:-}" ] && curl -fsSL -o /dev/null "$probe"; then ref="$GITHUB_HEAD_REF"; fi
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          echo "Compared with gagattzo/acsi-lab $ref" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/checkout@v4
+        with:
+          repository: gagattzo/acsi-lab
+          ref: ${{ steps.lab.outputs.ref }}
+          path: lab
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fixture hashes match its files
+        working-directory: tests/fixtures/dtcc_parity
+        run: sha256sum -c SHA256SUMS
+      - name: Fixture is the lab's fixture
+        run: |
+          for f in SHA256SUMS corpus.json expected.json; do
+            if ! cmp "lab/tests/fixtures/dtcc_parity/$f" "tests/fixtures/dtcc_parity/$f"; then
+              echo "::error::tests/fixtures/dtcc_parity/$f differs from gagattzo/acsi-lab ${{ steps.lab.outputs.ref }}. Copy the lab fixture here and update api/cds.js until the parity test passes."
+              exit 1
+            fi
+          done
+      - name: The lab decoder reproduces the fixture
+        run: python lab/tests/fixtures/dtcc_parity/build.py --check
+      - name: The JavaScript decoder reproduces the lab decoder
+        env:
+          ACSI_LAB_DIR: lab
         run: node --test tests/cds-parity-corpus.test.js tests/cds-pricing-quality.test.js tests/cds-lifecycle.test.js
