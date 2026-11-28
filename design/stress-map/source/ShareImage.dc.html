@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI Credit Stress Map share image</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width:1200px;height:630px;box-sizing:border-box;padding:34px 40px;background:#09090A;color:#EDEDEF;font-family:Inter,ui-sans-serif,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;display:flex;flex-direction:column;gap:16px;position:relative;overflow:hidden;-webkit-font-smoothing:antialiased">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;height:30px">
+    <div style="display:flex;align-items:center;gap:10px">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8" fill="#141417" stroke="#2b2b30"></rect><path d="M7 21 L12.5 15 L16.5 18.5 L24 10" fill="none" stroke="#e2773f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="24" cy="10" r="2.4" fill="#45b08c"></circle></svg>
+      <b style="font-weight:700;font-size:15.5px;letter-spacing:-.01em">AI Credit Stress Index</b>
+      <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:#8A8A92;letter-spacing:.04em">AISTRESS</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span style="display:inline-flex;align-items:center;gap:8px;border:1px solid #2B2B30;border-radius:9px;padding:5px 10px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:#C4C4CA"><i style="width:7px;height:7px;border-radius:50%;background:#D8A03D;display:inline-block"></i>Cash bonds · Research</span>
+      <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;font-weight:600;letter-spacing:.08em;padding:5px 9px;border-radius:7px;border:1px solid #D8A03D;color:#D8A03D;background:rgba(216,160,61,.12)">ILLUSTRATIVE DATA</span>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px">
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <span style="font-size:40px;font-weight:800;letter-spacing:-.035em;line-height:1.02">AI Credit Stress Map</span>
+      <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:14px;color:#C4C4CA">{{ sub }}</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px">
+      <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:30px;font-weight:600;letter-spacing:-.02em">{{ cov }}</span>
+      <span style="font-size:12.5px;color:#C4C4CA">{{ covLabel }}</span>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:8px;flex:1 1 auto;min-height:0">
+    <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1 1 auto;border:1px dashed #2B2B30;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#C4C4CA">No eligible observations on this date. Nothing is coloured.</div>
+    </sc-if>
+    <sc-for list="{{ groups }}" as="g" hint-placeholder-count="4">
+      <div style="display:grid;grid-template-columns:150px repeat(5,minmax(0,1fr));gap:8px;align-items:stretch">
+        <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;letter-spacing:.1em;line-height:1.4;color:#8A8A92;text-transform:uppercase;align-self:center;padding-right:8px">{{ g.label }}</span>
+        <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="5">
+          <dc-import name="Tile" t="{{ it.t }}" mode="{{ it.mode }}" compact="{{ true }}" hint-size="100%,74px"></dc-import>
+        </sc-for>
+      </div>
+    </sc-for>
+    <sc-if value="{{ isSubset }}" hint-placeholder-val="{{ false }}">
+      <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:#D8A03D">{{ subsetText }}</span>
+    </sc-if>
+  </div>
+
+  <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:40px">
+    <div style="flex:0 1 640px;display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#C4C4CA">
+        <span><b style="color:#EDEDEF;font-weight:600">{{ lgTitle }}</b> · fixed bands</span>
+        <span style="display:inline-flex;align-items:center;gap:6px"><i style="width:14px;height:10px;border-radius:2px;background-color:#111114;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.16) 0 1px,transparent 1px 4px);border:1px dashed #3A3A41;display:inline-block"></i>no fresh price</span>
+      </div>
+      <div style="display:flex;height:9px;border-radius:3px;overflow:hidden">
+        <sc-for list="{{ bands }}" as="b" hint-placeholder-count="10">
+          <span style="flex:1 1 0;background:{{ b.c }};border-right:1px solid #09090A"></span>
+        </sc-for>
+      </div>
+      <div style="position:relative;height:16px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:#C4C4CA">
+        <sc-for list="{{ blabels }}" as="l" hint-placeholder-count="9">
+          <span style="position:absolute;left:{{ l.left }}%;transform:translateX(-50%);white-space:nowrap">{{ l.t }}</span>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px">
+      <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:18px;font-weight:600;color:#EDEDEF">aistress.si</span>
+      <span style="font-size:12px;color:#8A8A92">Spread (bp) over [benchmark] · research view, not advice</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["change","level"],"default":"change"},"rows":{"editor":null,"tsType":"object[]"},"$preview":{"width":1200,"height":630}}'>
+const GROUPS = [['neo', 'Neoclouds & AI labs'], ['min', 'Miners turned AI hosts'], ['dev', 'AI campus developers'], ['hyp', 'Hyperscale & project finance']];
+// ILLUSTRATIVE ONLY — mirrors StressMap's default universe for standalone preview
+const DEF = [
+  ['crwv', 'CoreWeave', 'neo', 'f', 84, 1240], ['nbis', 'Nebius', 'neo', 'f', 15, 450], ['lmbd', 'Lambda', 'neo', 'n', null, null], ['crso', 'Crusoe', 'neo', 'i', null, 560], ['xai', 'xAI', 'neo', 'f', 41, 690],
+  ['wulf', 'TeraWulf', 'min', 'f', 33, 610], ['cifr', 'Cipher Mining', 'min', 'f', -12, 540], ['iren', 'IREN', 'min', 'f', 22, 480], ['btdr', 'Bitdeer', 'min', 'f', 112, 1610], ['hut8', 'Hut 8', 'min', 'w', null, null],
+  ['apld', 'Applied Digital', 'dev', 'f', -46, 1120], ['corz', 'Core Scientific', 'dev', 'f', -9, 395], ['glxy', 'Galaxy Digital (Helios)', 'dev', 'f', 29, 520], ['algn', 'Aligned Data Centers', 'dev', 'c', null, 230], ['vntg', 'Vantage Data Centers', 'dev', 'f', 0, 210],
+  ['orcl', 'Oracle', 'hyp', 'f', 18, 165], ['bgnt', 'Beignet Investor LLC (Meta Hyperion)', 'hyp', 'f', 6, 118], ['swch', 'Switch', 'hyp', 'f', -21, 260], ['cyrs', 'CyrusOne', 'hyp', 'f', -4, 190], ['dlr', 'Digital Realty', 'hyp', 'f', -3, 88]
+].map((r) => ({ id: r[0], n: r[1], g: r[2], st: r[3], d: r[4], l: r[5], dt: r[3] === 'c' ? '24 Nov 2026' : '27 Nov 2026' }));
+const W = ['#2A191B', '#442121', '#622A29', '#843532', '#AA403C'];
+const T = ['#172723', '#1C3A32', '#214A3E', '#275A49', '#2C6B56'];
+const LV = ['#1C1B1F', '#2A2024', '#3F2527', '#5E2B2A', '#843532', '#AA403C'];
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props, mode = p.mode ?? 'change', isChange = mode === 'change';
+    let rows = Array.isArray(p.rows) ? p.rows : DEF;
+    const total = rows.length;
+    let isSubset = false, subsetText = '';
+    if (rows.length > 20) {
+      isSubset = true;
+      rows = rows.slice().sort((a, b) => Math.abs(b.d || 0) - Math.abs(a.d || 0)).slice(0, 20);
+      subsetText = 'Subset: 20 largest 5-day moves of ' + total + ' borrowers · full map at aistress.si';
+    }
+    const comp = rows.filter((r) => r.st === 'f').length, priced = rows.filter((r) => r.st === 'f' || r.st === 'i').length;
+    const stale = !priced && rows.some((r) => r.st === 'c');
+    const groups = GROUPS.map((g) => ({ label: g[1], items: rows.filter((r) => r.g === g[0]).map((t) => ({ t, mode })) })).filter((g) => g.items.length);
+    return {
+      sub: stale ? 'Last published 24 Nov 2026 · stale, no moves coloured' : isChange ? '5-day spread move · five trading days, 19 Nov → 27 Nov 2026' : 'Current spread · observed 27 Nov 2026',
+      cov: (isChange ? comp : priced) + ' / ' + (isSubset ? total : rows.length || 20),
+      covLabel: isChange ? 'Comparable borrowers' : 'Priced borrowers',
+      groups, isEmpty: !rows.length, isSubset, subsetText,
+      lgTitle: isChange ? '5-day change, bp' : 'Current spread, bp',
+      bands: (isChange ? [T[4], T[3], T[2], T[1], T[0], W[0], W[1], W[2], W[3], W[4]] : LV).map((c) => ({ c })),
+      blabels: isChange
+        ? ['−100', '−50', '−25', '−10', '0', '+10', '+25', '+50', '+100'].map((t, i) => ({ t, left: (i + 1) * 10 }))
+        : ['150', '300', '600', '1,000', '1,500+'].map((t, i) => ({ t, left: ((i + 1) / 6 * 100).toFixed(2) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

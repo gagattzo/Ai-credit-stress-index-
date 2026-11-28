@@ -1,0 +1,3952 @@
+{
+  "illustrative": true,
+  "note": "ILLUSTRATIVE DATA for design and front-end development only. Companies are layout examples, not index constituents. Do not publish as market data.",
+  "universe": "unavailable",
+  "module_status": "ok",
+  "method_version": "design-illustrative",
+  "observation_date": "2026-11-27",
+  "last_published_date": null,
+  "last_checked": "2026-11-28T06:10:00Z",
+  "benchmark_label": "[benchmark]",
+  "coverage": {
+    "total": 20,
+    "priced": 0,
+    "comparable": 0
+  },
+  "legend": {
+    "change_edges_bp": [
+      10,
+      25,
+      50,
+      100
+    ],
+    "level_edges_bp": [
+      150,
+      300,
+      600,
+      1000,
+      1500
+    ],
+    "provisional": true
+  },
+  "trading_dates": [
+    "2026-10-15",
+    "2026-10-16",
+    "2026-10-19",
+    "2026-10-20",
+    "2026-10-21",
+    "2026-10-22",
+    "2026-10-23",
+    "2026-10-26",
+    "2026-10-27",
+    "2026-10-28",
+    "2026-10-29",
+    "2026-10-30",
+    "2026-11-02",
+    "2026-11-03",
+    "2026-11-04",
+    "2026-11-05",
+    "2026-11-06",
+    "2026-11-09",
+    "2026-11-10",
+    "2026-11-12",
+    "2026-11-13",
+    "2026-11-16",
+    "2026-11-17",
+    "2026-11-18",
+    "2026-11-19",
+    "2026-11-20",
+    "2026-11-23",
+    "2026-11-24",
+    "2026-11-25",
+    "2026-11-27"
+  ],
+  "segments": [
+    {
+      "id": "neo",
+      "label": "Neoclouds & AI labs"
+    },
+    {
+      "id": "min",
+      "label": "Miners turned AI hosts"
+    },
+    {
+      "id": "dev",
+      "label": "AI campus developers"
+    },
+    {
+      "id": "hyp",
+      "label": "Hyperscale & project finance"
+    }
+  ],
+  "borrowers": [
+    {
+      "id": "crwv",
+      "display_name": "CoreWeave",
+      "segment_id": "neo",
+      "status": "no_eligible_price",
+      "spread_bp": null,
+      "last_observed_spread_bp": null,
+      "change_5d_bp": null,
+      "observation_date": "2026-11-27",
+      "last_observed_date": null,
+      "comparison_start_date": null,
+      "withheld_reason": null,
+      "bonds_count": 3,
+      "eligible_trades": 41,
+      "window": {
+        "start": "2026-11-19",
+        "end": "2026-11-27",
+        "trading_days": 5
+      },
+      "history": [
+        {
+          "date": "2026-10-15",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-16",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-19",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-20",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-21",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-22",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-23",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-26",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-27",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-28",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-29",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-30",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-02",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-03",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-04",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-05",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-06",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-09",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-10",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-12",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-13",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-16",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-17",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-18",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-19",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-20",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-23",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-24",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-25",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-27",
+          "spread_bp": null,
+          "kind": "missing"
+        }
+      ],
+      "instruments": [
+        {
+          "id": "crwv-1",
+          "description": "Senior notes · 2028",
+          "maturity_year": 2028,
+          "spread_bp": null,
+          "observation_date": null,
+          "status": "no_eligible_trade"
+        },
+        {
+          "id": "crwv-2",
+          "description": "Senior notes · 2031",
+          "maturity_year": 2031,
+          "spread_bp": null,
+          "observation_date": null,
+          "status": "no_eligible_trade"
+        },
+        {
+          "id": "crwv-3",
+          "description": "Senior notes · 2032",
+          "maturity_year": 2032,
+          "spread_bp": null,
+          "observation_date": null,
+          "status": "no_eligible_trade"
+        }
+      ],
+      "instruments_total": 3
+    },
+    {
+      "id": "nbis",
+      "display_name": "Nebius",
+      "segment_id": "neo",
+      "status": "no_eligible_price",
+      "spread_bp": null,
+      "last_observed_spread_bp": null,
+      "change_5d_bp": null,
+      "observation_date": "2026-11-27",
+      "last_observed_date": null,
+      "comparison_start_date": null,
+      "withheld_reason": null,
+      "bonds_count": 2,
+      "eligible_trades": 11,
+      "window": {
+        "start": "2026-11-19",
+        "end": "2026-11-27",
+        "trading_days": 5
+      },
+      "history": [
+        {
+          "date": "2026-10-15",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-16",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-19",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-20",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-21",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-22",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-23",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-26",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-27",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-28",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-29",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-30",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-02",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-03",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-04",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-05",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-06",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-09",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-10",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-12",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-13",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-16",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-17",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-18",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-19",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-20",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-23",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-24",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-25",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-27",
+          "spread_bp": null,
+          "kind": "missing"
+        }
+      ],
+      "instruments": [
+        {
+          "id": "nbis-1",
+          "description": "Senior notes · 2028",
+          "maturity_year": 2028,
+          "spread_bp": null,
+          "observation_date": null,
+          "status": "no_eligible_trade"
+        },
+        {
+          "id": "nbis-2",
+          "description": "Senior notes · 2031",
+          "maturity_year": 2031,
+          "spread_bp": null,
+          "observation_date": null,
+          "status": "no_eligible_trade"
+        }
+      ],
+      "instruments_total": 2
+    },
+    {
+      "id": "lmbd",
+      "display_name": "Lambda",
+      "segment_id": "neo",
+      "status": "no_eligible_price",
+      "spread_bp": null,
+      "last_observed_spread_bp": null,
+      "change_5d_bp": null,
+      "observation_date": "2026-11-27",
+      "last_observed_date": null,
+      "comparison_start_date": null,
+      "withheld_reason": null,
+      "bonds_count": 1,
+      "eligible_trades": 0,
+      "window": {
+        "start": "2026-11-19",
+        "end": "2026-11-27",
+        "trading_days": 5
+      },
+      "history": [
+        {
+          "date": "2026-10-15",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-16",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-19",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-20",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-21",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-22",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-23",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-26",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-27",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-28",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-29",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-30",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-02",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-03",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-04",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-05",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-06",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-09",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-10",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-12",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-13",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-16",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-17",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-18",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-19",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-20",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-23",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-24",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-25",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-27",
+          "spread_bp": null,
+          "kind": "missing"
+        }
+      ],
+      "instruments": [
+        {
+          "id": "lmbd-1",
+          "description": "Senior notes · 2029",
+          "maturity_year": 2029,
+          "spread_bp": null,
+          "observation_date": null,
+          "status": "no_eligible_trade"
+        }
+      ],
+      "instruments_total": 1
+    },
+    {
+      "id": "crso",
+      "display_name": "Crusoe",
+      "segment_id": "neo",
+      "status": "no_eligible_price",
+      "spread_bp": null,
+      "last_observed_spread_bp": null,
+      "change_5d_bp": null,
+      "observation_date": "2026-11-27",
+      "last_observed_date": null,
+      "comparison_start_date": null,
+      "withheld_reason": null,
+      "bonds_count": 1,
+      "eligible_trades": 4,
+      "window": {
+        "start": "2026-11-19",
+        "end": "2026-11-27",
+        "trading_days": 5
+      },
+      "history": [
+        {
+          "date": "2026-10-15",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-16",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-19",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-20",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-21",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-22",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-23",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-26",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-27",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-28",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-29",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-30",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-02",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-03",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-04",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-05",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-06",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-09",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-10",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-12",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-13",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-16",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-17",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-18",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-19",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-20",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-23",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-24",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-25",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-27",
+          "spread_bp": null,
+          "kind": "missing"
+        }
+      ],
+      "instruments": [
+        {
+          "id": "crso-1",
+          "description": "Senior notes · 2028",
+          "maturity_year": 2028,
+          "spread_bp": null,
+          "observation_date": null,
+          "status": "no_eligible_trade"
+        }
+      ],
+      "instruments_total": 1
+    },
+    {
+      "id": "xai",
+      "display_name": "xAI",
+      "segment_id": "neo",
+      "status": "carried",
+      "spread_bp": null,
+      "last_observed_spread_bp": 690,
+      "change_5d_bp": null,
+      "observation_date": null,
+      "last_observed_date": "2026-11-24",
+      "comparison_start_date": null,
+      "withheld_reason": null,
+      "bonds_count": 2,
+      "eligible_trades": 19,
+      "window": {
+        "start": "2026-11-19",
+        "end": "2026-11-27",
+        "trading_days": 5
+      },
+      "history": [
+        {
+          "date": "2026-10-15",
+          "spread_bp": 710,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-16",
+          "spread_bp": 710,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-19",
+          "spread_bp": 701,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-20",
+          "spread_bp": 704,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-21",
+          "spread_bp": 703,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-22",
+          "spread_bp": 712,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-23",
+          "spread_bp": 717,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-26",
+          "spread_bp": 710,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-27",
+          "spread_bp": 706,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-28",
+          "spread_bp": 707,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-29",
+          "spread_bp": 712,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-30",
+          "spread_bp": 703,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-02",
+          "spread_bp": 701,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-03",
+          "spread_bp": 692,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-04",
+          "spread_bp": 692,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-05",
+          "spread_bp": 692,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-06",
+          "spread_bp": 693,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-09",
+          "spread_bp": 693,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-10",
+          "spread_bp": 690,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-12",
+          "spread_bp": 695,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-13",
+          "spread_bp": 687,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-16",
+          "spread_bp": 683,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-17",
+          "spread_bp": 690,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-18",
+          "spread_bp": 689,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-19",
+          "spread_bp": 691,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-20",
+          "spread_bp": 689,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-23",
+          "spread_bp": 692,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-24",
+          "spread_bp": 690,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-25",
+          "spread_bp": 690,
+          "kind": "carried"
+        },
+        {
+          "date": "2026-11-27",
+          "spread_bp": 690,
+          "kind": "carried"
+        }
+      ],
+      "instruments": [
+        {
+          "id": "xai-1",
+          "description": "Senior notes · 2029",
+          "maturity_year": 2029,
+          "spread_bp": 659,
+          "observation_date": "2026-11-24",
+          "status": "carried"
+        },
+        {
+          "id": "xai-2",
+          "description": "Senior notes · 2031",
+          "maturity_year": 2031,
+          "spread_bp": 705,
+          "observation_date": "2026-11-24",
+          "status": "carried"
+        }
+      ],
+      "instruments_total": 2
+    },
+    {
+      "id": "wulf",
+      "display_name": "TeraWulf",
+      "segment_id": "min",
+      "status": "carried",
+      "spread_bp": null,
+      "last_observed_spread_bp": 610,
+      "change_5d_bp": null,
+      "observation_date": null,
+      "last_observed_date": "2026-11-24",
+      "comparison_start_date": null,
+      "withheld_reason": null,
+      "bonds_count": 2,
+      "eligible_trades": 12,
+      "window": {
+        "start": "2026-11-19",
+        "end": "2026-11-27",
+        "trading_days": 5
+      },
+      "history": [
+        {
+          "date": "2026-10-15",
+          "spread_bp": 651,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-16",
+          "spread_bp": 645,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-19",
+          "spread_bp": 638,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-20",
+          "spread_bp": 630,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-21",
+          "spread_bp": 634,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-22",
+          "spread_bp": 635,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-23",
+          "spread_bp": 627,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-26",
+          "spread_bp": 632,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-27",
+          "spread_bp": 634,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-28",
+          "spread_bp": 627,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-29",
+          "spread_bp": 621,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-30",
+          "spread_bp": 627,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-02",
+          "spread_bp": 629,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-03",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-04",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-05",
+          "spread_bp": 635,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-06",
+          "spread_bp": 629,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-09",
+          "spread_bp": 629,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-10",
+          "spread_bp": 621,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-12",
+          "spread_bp": 612,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-13",
+          "spread_bp": 620,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-16",
+          "spread_bp": 628,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-17",
+          "spread_bp": 623,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-18",
+          "spread_bp": 618,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-19",
+          "spread_bp": 618,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-20",
+          "spread_bp": 614,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-23",
+          "spread_bp": 616,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-24",
+          "spread_bp": 610,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-25",
+          "spread_bp": 610,
+          "kind": "carried"
+        },
+        {
+          "date": "2026-11-27",
+          "spread_bp": 610,
+          "kind": "carried"
+        }
+      ],
+      "instruments": [
+        {
+          "id": "wulf-1",
+          "description": "Senior notes · 2028",
+          "maturity_year": 2028,
+          "spread_bp": 603,
+          "observation_date": "2026-11-24",
+          "status": "carried"
+        },
+        {
+          "id": "wulf-2",
+          "description": "Senior notes · 2030",
+          "maturity_year": 2030,
+          "spread_bp": 593,
+          "observation_date": "2026-11-24",
+          "status": "carried"
+        }
+      ],
+      "instruments_total": 2
+    },
+    {
+      "id": "cifr",
+      "display_name": "Cipher Mining",
+      "segment_id": "min",
+      "status": "carried",
+      "spread_bp": null,
+      "last_observed_spread_bp": 540,
+      "change_5d_bp": null,
+      "observation_date": null,
+      "last_observed_date": "2026-11-24",
+      "comparison_start_date": null,
+      "withheld_reason": null,
+      "bonds_count": 1,
+      "eligible_trades": 9,
+      "window": {
+        "start": "2026-11-19",
+        "end": "2026-11-27",
+        "trading_days": 5
+      },
+      "history": [
+        {
+          "date": "2026-10-15",
+          "spread_bp": 539,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-16",
+          "spread_bp": 546,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-19",
+          "spread_bp": 539,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-20",
+          "spread_bp": 539,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-21",
+          "spread_bp": 545,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-22",
+          "spread_bp": 553,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-23",
+          "spread_bp": 559,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-26",
+          "spread_bp": 555,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-27",
+          "spread_bp": 558,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-28",
+          "spread_bp": 556,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-29",
+          "spread_bp": 550,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-30",
+          "spread_bp": 548,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-02",
+          "spread_bp": 544,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-03",
+          "spread_bp": 548,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-04",
+          "spread_bp": 550,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-05",
+          "spread_bp": 549,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-06",
+          "spread_bp": 544,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-09",
+          "spread_bp": 538,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-10",
+          "spread_bp": 537,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-12",
+          "spread_bp": 539,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-13",
+          "spread_bp": 543,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-16",
+          "spread_bp": 540,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-17",
+          "spread_bp": 533,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-18",
+          "spread_bp": 535,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-19",
+          "spread_bp": 535,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-20",
+          "spread_bp": 539,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-23",
+          "spread_bp": 537,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-24",
+          "spread_bp": 540,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-25",
+          "spread_bp": 540,
+          "kind": "carried"
+        },
+        {
+          "date": "2026-11-27",
+          "spread_bp": 540,
+          "kind": "carried"
+        }
+      ],
+      "instruments": [
+        {
+          "id": "cifr-1",
+          "description": "Senior notes · 2028",
+          "maturity_year": 2028,
+          "spread_bp": 518,
+          "observation_date": "2026-11-24",
+          "status": "carried"
+        }
+      ],
+      "instruments_total": 1
+    },
+    {
+      "id": "iren",
+      "display_name": "IREN",
+      "segment_id": "min",
+      "status": "no_eligible_price",
+      "spread_bp": null,
+      "last_observed_spread_bp": null,
+      "change_5d_bp": null,
+      "observation_date": "2026-11-27",
+      "last_observed_date": null,
+      "comparison_start_date": null,
+      "withheld_reason": null,
+      "bonds_count": 2,
+      "eligible_trades": 17,
+      "window": {
+        "start": "2026-11-19",
+        "end": "2026-11-27",
+        "trading_days": 5
+      },
+      "history": [
+        {
+          "date": "2026-10-15",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-16",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-19",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-20",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-21",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-22",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-23",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-26",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-27",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-28",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-29",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-30",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-02",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-03",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-04",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-05",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-06",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-09",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-10",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-12",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-13",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-16",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-17",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-18",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-19",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-20",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-23",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-24",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-25",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-27",
+          "spread_bp": null,
+          "kind": "missing"
+        }
+      ],
+      "instruments": [
+        {
+          "id": "iren-1",
+          "description": "Senior notes · 2029",
+          "maturity_year": 2029,
+          "spread_bp": null,
+          "observation_date": null,
+          "status": "no_eligible_trade"
+        },
+        {
+          "id": "iren-2",
+          "description": "Senior notes · 2030",
+          "maturity_year": 2030,
+          "spread_bp": null,
+          "observation_date": null,
+          "status": "no_eligible_trade"
+        }
+      ],
+      "instruments_total": 2
+    },
+    {
+      "id": "btdr",
+      "display_name": "Bitdeer",
+      "segment_id": "min",
+      "status": "no_eligible_price",
+      "spread_bp": null,
+      "last_observed_spread_bp": null,
+      "change_5d_bp": null,
+      "observation_date": "2026-11-27",
+      "last_observed_date": null,
+      "comparison_start_date": null,
+      "withheld_reason": null,
+      "bonds_count": 2,
+      "eligible_trades": 10,
+      "window": {
+        "start": "2026-11-19",
+        "end": "2026-11-27",
+        "trading_days": 5
+      },
+      "history": [
+        {
+          "date": "2026-10-15",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-16",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-19",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-20",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-21",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-22",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-23",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-26",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-27",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-28",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-29",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-30",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-02",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-03",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-04",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-05",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-06",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-09",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-10",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-12",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-13",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-16",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-17",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-18",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-19",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-20",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-23",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-24",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-25",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-27",
+          "spread_bp": null,
+          "kind": "missing"
+        }
+      ],
+      "instruments": [
+        {
+          "id": "btdr-1",
+          "description": "Senior notes · 2028",
+          "maturity_year": 2028,
+          "spread_bp": null,
+          "observation_date": null,
+          "status": "no_eligible_trade"
+        },
+        {
+          "id": "btdr-2",
+          "description": "Senior notes · 2030",
+          "maturity_year": 2030,
+          "spread_bp": null,
+          "observation_date": null,
+          "status": "no_eligible_trade"
+        }
+      ],
+      "instruments_total": 2
+    },
+    {
+      "id": "hut8",
+      "display_name": "Hut 8",
+      "segment_id": "min",
+      "status": "withheld",
+      "spread_bp": null,
+      "last_observed_spread_bp": null,
+      "change_5d_bp": null,
+      "observation_date": "2026-11-27",
+      "last_observed_date": null,
+      "comparison_start_date": null,
+      "withheld_reason": "fewer than 3 eligible trades in the window",
+      "bonds_count": 1,
+      "eligible_trades": 2,
+      "window": {
+        "start": "2026-11-19",
+        "end": "2026-11-27",
+        "trading_days": 5
+      },
+      "history": [
+        {
+          "date": "2026-10-15",
+          "spread_bp": 378,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-16",
+          "spread_bp": 382,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-19",
+          "spread_bp": 380,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-20",
+          "spread_bp": 380,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-21",
+          "spread_bp": 375,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-22",
+          "spread_bp": 377,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-23",
+          "spread_bp": 379,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-26",
+          "spread_bp": 383,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-27",
+          "spread_bp": 379,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-28",
+          "spread_bp": 384,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-29",
+          "spread_bp": 385,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-30",
+          "spread_bp": 386,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-02",
+          "spread_bp": 388,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-03",
+          "spread_bp": 393,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-04",
+          "spread_bp": 392,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-05",
+          "spread_bp": 389,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-06",
+          "spread_bp": 386,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-09",
+          "spread_bp": 391,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-10",
+          "spread_bp": 392,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-12",
+          "spread_bp": 388,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-13",
+          "spread_bp": 387,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-16",
+          "spread_bp": 390,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-17",
+          "spread_bp": 395,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-18",
+          "spread_bp": 395,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-19",
+          "spread_bp": 396,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-20",
+          "spread_bp": 397,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-23",
+          "spread_bp": 396,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-24",
+          "spread_bp": 399,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-25",
+          "spread_bp": 400,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-27",
+          "spread_bp": null,
+          "kind": "missing"
+        }
+      ],
+      "instruments": [
+        {
+          "id": "hut8-1",
+          "description": "Senior notes · 2028",
+          "maturity_year": 2028,
+          "spread_bp": null,
+          "observation_date": "2026-11-25",
+          "status": "withheld"
+        }
+      ],
+      "instruments_total": 1
+    },
+    {
+      "id": "apld",
+      "display_name": "Applied Digital",
+      "segment_id": "dev",
+      "status": "no_eligible_price",
+      "spread_bp": null,
+      "last_observed_spread_bp": null,
+      "change_5d_bp": null,
+      "observation_date": "2026-11-27",
+      "last_observed_date": null,
+      "comparison_start_date": null,
+      "withheld_reason": null,
+      "bonds_count": 2,
+      "eligible_trades": 14,
+      "window": {
+        "start": "2026-11-19",
+        "end": "2026-11-27",
+        "trading_days": 5
+      },
+      "history": [
+        {
+          "date": "2026-10-15",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-16",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-19",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-20",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-21",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-22",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-23",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-26",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-27",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-28",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-29",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-30",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-02",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-03",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-04",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-05",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-06",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-09",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-10",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-12",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-13",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-16",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-17",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-18",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-19",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-20",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-23",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-24",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-25",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-27",
+          "spread_bp": null,
+          "kind": "missing"
+        }
+      ],
+      "instruments": [
+        {
+          "id": "apld-1",
+          "description": "Senior notes · 2029",
+          "maturity_year": 2029,
+          "spread_bp": null,
+          "observation_date": null,
+          "status": "no_eligible_trade"
+        },
+        {
+          "id": "apld-2",
+          "description": "Senior notes · 2030",
+          "maturity_year": 2030,
+          "spread_bp": null,
+          "observation_date": null,
+          "status": "no_eligible_trade"
+        }
+      ],
+      "instruments_total": 2
+    },
+    {
+      "id": "corz",
+      "display_name": "Core Scientific",
+      "segment_id": "dev",
+      "status": "carried",
+      "spread_bp": null,
+      "last_observed_spread_bp": 395,
+      "change_5d_bp": null,
+      "observation_date": null,
+      "last_observed_date": "2026-11-24",
+      "comparison_start_date": null,
+      "withheld_reason": null,
+      "bonds_count": 1,
+      "eligible_trades": 8,
+      "window": {
+        "start": "2026-11-19",
+        "end": "2026-11-27",
+        "trading_days": 5
+      },
+      "history": [
+        {
+          "date": "2026-10-15",
+          "spread_bp": 421,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-16",
+          "spread_bp": 418,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-19",
+          "spread_bp": 417,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-20",
+          "spread_bp": 420,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-21",
+          "spread_bp": 417,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-22",
+          "spread_bp": 412,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-23",
+          "spread_bp": 407,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-26",
+          "spread_bp": 407,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-27",
+          "spread_bp": 405,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-28",
+          "spread_bp": 405,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-29",
+          "spread_bp": 406,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-30",
+          "spread_bp": 410,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-02",
+          "spread_bp": 408,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-03",
+          "spread_bp": 407,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-04",
+          "spread_bp": 402,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-05",
+          "spread_bp": 397,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-06",
+          "spread_bp": 394,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-09",
+          "spread_bp": 395,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-10",
+          "spread_bp": 396,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-12",
+          "spread_bp": 394,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-13",
+          "spread_bp": 398,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-16",
+          "spread_bp": 398,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-17",
+          "spread_bp": 396,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-18",
+          "spread_bp": 394,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-19",
+          "spread_bp": 396,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-20",
+          "spread_bp": 396,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-23",
+          "spread_bp": 395,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-24",
+          "spread_bp": 395,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-25",
+          "spread_bp": 395,
+          "kind": "carried"
+        },
+        {
+          "date": "2026-11-27",
+          "spread_bp": 395,
+          "kind": "carried"
+        }
+      ],
+      "instruments": [
+        {
+          "id": "corz-1",
+          "description": "Senior notes · 2028",
+          "maturity_year": 2028,
+          "spread_bp": 419,
+          "observation_date": "2026-11-24",
+          "status": "carried"
+        }
+      ],
+      "instruments_total": 1
+    },
+    {
+      "id": "glxy",
+      "display_name": "Galaxy Digital (Helios)",
+      "segment_id": "dev",
+      "status": "withheld",
+      "spread_bp": null,
+      "last_observed_spread_bp": null,
+      "change_5d_bp": null,
+      "observation_date": "2026-11-27",
+      "last_observed_date": null,
+      "comparison_start_date": null,
+      "withheld_reason": "the print failed the outlier check against the issuer’s other bonds",
+      "bonds_count": 1,
+      "eligible_trades": 7,
+      "window": {
+        "start": "2026-11-19",
+        "end": "2026-11-27",
+        "trading_days": 5
+      },
+      "history": [
+        {
+          "date": "2026-10-15",
+          "spread_bp": 382,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-16",
+          "spread_bp": 384,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-19",
+          "spread_bp": 386,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-20",
+          "spread_bp": 383,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-21",
+          "spread_bp": 385,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-22",
+          "spread_bp": 385,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-23",
+          "spread_bp": 390,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-26",
+          "spread_bp": 387,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-27",
+          "spread_bp": 384,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-28",
+          "spread_bp": 383,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-29",
+          "spread_bp": 381,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-30",
+          "spread_bp": 381,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-02",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-03",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-04",
+          "spread_bp": 384,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-05",
+          "spread_bp": 389,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-06",
+          "spread_bp": 393,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-09",
+          "spread_bp": 391,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-10",
+          "spread_bp": 389,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-12",
+          "spread_bp": 389,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-13",
+          "spread_bp": 393,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-16",
+          "spread_bp": 398,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-17",
+          "spread_bp": 395,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-18",
+          "spread_bp": 400,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-19",
+          "spread_bp": 398,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-20",
+          "spread_bp": 401,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-23",
+          "spread_bp": 401,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-24",
+          "spread_bp": 399,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-25",
+          "spread_bp": 400,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-27",
+          "spread_bp": null,
+          "kind": "missing"
+        }
+      ],
+      "instruments": [
+        {
+          "id": "glxy-1",
+          "description": "Senior notes · 2029",
+          "maturity_year": 2029,
+          "spread_bp": null,
+          "observation_date": "2026-11-25",
+          "status": "withheld"
+        }
+      ],
+      "instruments_total": 1
+    },
+    {
+      "id": "algn",
+      "display_name": "Aligned Data Centers",
+      "segment_id": "dev",
+      "status": "no_eligible_price",
+      "spread_bp": null,
+      "last_observed_spread_bp": null,
+      "change_5d_bp": null,
+      "observation_date": "2026-11-27",
+      "last_observed_date": null,
+      "comparison_start_date": null,
+      "withheld_reason": null,
+      "bonds_count": 2,
+      "eligible_trades": 0,
+      "window": {
+        "start": "2026-11-19",
+        "end": "2026-11-27",
+        "trading_days": 5
+      },
+      "history": [
+        {
+          "date": "2026-10-15",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-16",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-19",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-20",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-21",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-22",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-23",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-26",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-27",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-28",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-29",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-30",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-02",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-03",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-04",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-05",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-06",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-09",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-10",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-12",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-13",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-16",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-17",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-18",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-19",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-20",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-23",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-24",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-25",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-27",
+          "spread_bp": null,
+          "kind": "missing"
+        }
+      ],
+      "instruments": [
+        {
+          "id": "algn-1",
+          "description": "Senior notes · 2029",
+          "maturity_year": 2029,
+          "spread_bp": null,
+          "observation_date": null,
+          "status": "no_eligible_trade"
+        },
+        {
+          "id": "algn-2",
+          "description": "Senior notes · 2030",
+          "maturity_year": 2030,
+          "spread_bp": null,
+          "observation_date": null,
+          "status": "no_eligible_trade"
+        }
+      ],
+      "instruments_total": 2
+    },
+    {
+      "id": "vntg",
+      "display_name": "Vantage Data Centers",
+      "segment_id": "dev",
+      "status": "no_eligible_price",
+      "spread_bp": null,
+      "last_observed_spread_bp": null,
+      "change_5d_bp": null,
+      "observation_date": "2026-11-27",
+      "last_observed_date": null,
+      "comparison_start_date": null,
+      "withheld_reason": null,
+      "bonds_count": 3,
+      "eligible_trades": 15,
+      "window": {
+        "start": "2026-11-19",
+        "end": "2026-11-27",
+        "trading_days": 5
+      },
+      "history": [
+        {
+          "date": "2026-10-15",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-16",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-19",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-20",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-21",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-22",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-23",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-26",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-27",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-28",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-29",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-30",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-02",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-03",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-04",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-05",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-06",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-09",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-10",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-12",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-13",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-16",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-17",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-18",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-19",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-20",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-23",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-24",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-25",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-27",
+          "spread_bp": null,
+          "kind": "missing"
+        }
+      ],
+      "instruments": [
+        {
+          "id": "vntg-1",
+          "description": "Senior notes · 2028",
+          "maturity_year": 2028,
+          "spread_bp": null,
+          "observation_date": null,
+          "status": "no_eligible_trade"
+        },
+        {
+          "id": "vntg-2",
+          "description": "Senior notes · 2031",
+          "maturity_year": 2031,
+          "spread_bp": null,
+          "observation_date": null,
+          "status": "no_eligible_trade"
+        },
+        {
+          "id": "vntg-3",
+          "description": "Senior notes · 2033",
+          "maturity_year": 2033,
+          "spread_bp": null,
+          "observation_date": null,
+          "status": "no_eligible_trade"
+        }
+      ],
+      "instruments_total": 3
+    },
+    {
+      "id": "orcl",
+      "display_name": "Oracle",
+      "segment_id": "hyp",
+      "status": "no_eligible_price",
+      "spread_bp": null,
+      "last_observed_spread_bp": null,
+      "change_5d_bp": null,
+      "observation_date": "2026-11-27",
+      "last_observed_date": null,
+      "comparison_start_date": null,
+      "withheld_reason": null,
+      "bonds_count": 9,
+      "eligible_trades": 212,
+      "window": {
+        "start": "2026-11-19",
+        "end": "2026-11-27",
+        "trading_days": 5
+      },
+      "history": [
+        {
+          "date": "2026-10-15",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-16",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-19",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-20",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-21",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-22",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-23",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-26",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-27",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-28",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-29",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-30",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-02",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-03",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-04",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-05",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-06",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-09",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-10",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-12",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-13",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-16",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-17",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-18",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-19",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-20",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-23",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-24",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-25",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-27",
+          "spread_bp": null,
+          "kind": "missing"
+        }
+      ],
+      "instruments": [
+        {
+          "id": "orcl-1",
+          "description": "Senior notes · 2029",
+          "maturity_year": 2029,
+          "spread_bp": null,
+          "observation_date": null,
+          "status": "no_eligible_trade"
+        },
+        {
+          "id": "orcl-2",
+          "description": "Senior notes · 2030",
+          "maturity_year": 2030,
+          "spread_bp": null,
+          "observation_date": null,
+          "status": "no_eligible_trade"
+        },
+        {
+          "id": "orcl-3",
+          "description": "Senior notes · 2033",
+          "maturity_year": 2033,
+          "spread_bp": null,
+          "observation_date": null,
+          "status": "no_eligible_trade"
+        },
+        {
+          "id": "orcl-4",
+          "description": "Senior notes · 2034",
+          "maturity_year": 2034,
+          "spread_bp": null,
+          "observation_date": null,
+          "status": "no_eligible_trade"
+        },
+        {
+          "id": "orcl-5",
+          "description": "Senior notes · 2037",
+          "maturity_year": 2037,
+          "spread_bp": null,
+          "observation_date": null,
+          "status": "no_eligible_trade"
+        },
+        {
+          "id": "orcl-6",
+          "description": "Senior notes · 2038",
+          "maturity_year": 2038,
+          "spread_bp": null,
+          "observation_date": null,
+          "status": "no_eligible_trade"
+        }
+      ],
+      "instruments_total": 9
+    },
+    {
+      "id": "bgnt",
+      "display_name": "Beignet Investor LLC (Meta Hyperion)",
+      "segment_id": "hyp",
+      "status": "carried",
+      "spread_bp": null,
+      "last_observed_spread_bp": 118,
+      "change_5d_bp": null,
+      "observation_date": null,
+      "last_observed_date": "2026-11-24",
+      "comparison_start_date": null,
+      "withheld_reason": null,
+      "bonds_count": 1,
+      "eligible_trades": 27,
+      "window": {
+        "start": "2026-11-19",
+        "end": "2026-11-27",
+        "trading_days": 5
+      },
+      "history": [
+        {
+          "date": "2026-10-15",
+          "spread_bp": 111,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-16",
+          "spread_bp": 111,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-19",
+          "spread_bp": 112,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-20",
+          "spread_bp": 113,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-21",
+          "spread_bp": 112,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-22",
+          "spread_bp": 112,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-23",
+          "spread_bp": 114,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-26",
+          "spread_bp": 114,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-27",
+          "spread_bp": 114,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-28",
+          "spread_bp": 114,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-29",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-30",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-02",
+          "spread_bp": 113,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-03",
+          "spread_bp": 113,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-04",
+          "spread_bp": 114,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-05",
+          "spread_bp": 114,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-06",
+          "spread_bp": 116,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-09",
+          "spread_bp": 116,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-10",
+          "spread_bp": 115,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-12",
+          "spread_bp": 114,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-13",
+          "spread_bp": 114,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-16",
+          "spread_bp": 113,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-17",
+          "spread_bp": 114,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-18",
+          "spread_bp": 115,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-19",
+          "spread_bp": 116,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-20",
+          "spread_bp": 116,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-23",
+          "spread_bp": 118,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-24",
+          "spread_bp": 118,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-25",
+          "spread_bp": 118,
+          "kind": "carried"
+        },
+        {
+          "date": "2026-11-27",
+          "spread_bp": 118,
+          "kind": "carried"
+        }
+      ],
+      "instruments": [
+        {
+          "id": "bgnt-1",
+          "description": "Project bond · 2049",
+          "maturity_year": 2049,
+          "spread_bp": 117,
+          "observation_date": "2026-11-24",
+          "status": "carried"
+        }
+      ],
+      "instruments_total": 1
+    },
+    {
+      "id": "swch",
+      "display_name": "Switch",
+      "segment_id": "hyp",
+      "status": "carried",
+      "spread_bp": null,
+      "last_observed_spread_bp": 260,
+      "change_5d_bp": null,
+      "observation_date": null,
+      "last_observed_date": "2026-11-24",
+      "comparison_start_date": null,
+      "withheld_reason": null,
+      "bonds_count": 4,
+      "eligible_trades": 22,
+      "window": {
+        "start": "2026-11-19",
+        "end": "2026-11-27",
+        "trading_days": 5
+      },
+      "history": [
+        {
+          "date": "2026-10-15",
+          "spread_bp": 254,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-16",
+          "spread_bp": 256,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-19",
+          "spread_bp": 257,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-20",
+          "spread_bp": 258,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-21",
+          "spread_bp": 259,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-22",
+          "spread_bp": 261,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-23",
+          "spread_bp": 258,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-26",
+          "spread_bp": 255,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-27",
+          "spread_bp": 259,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-28",
+          "spread_bp": 259,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-29",
+          "spread_bp": 257,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-30",
+          "spread_bp": 254,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-02",
+          "spread_bp": 254,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-03",
+          "spread_bp": 255,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-04",
+          "spread_bp": 253,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-05",
+          "spread_bp": 255,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-06",
+          "spread_bp": 256,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-09",
+          "spread_bp": 254,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-10",
+          "spread_bp": 252,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-12",
+          "spread_bp": 250,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-13",
+          "spread_bp": 250,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-16",
+          "spread_bp": 252,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-17",
+          "spread_bp": 253,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-18",
+          "spread_bp": 254,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-19",
+          "spread_bp": 256,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-20",
+          "spread_bp": 257,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-23",
+          "spread_bp": 260,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-24",
+          "spread_bp": 260,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-25",
+          "spread_bp": 260,
+          "kind": "carried"
+        },
+        {
+          "date": "2026-11-27",
+          "spread_bp": 260,
+          "kind": "carried"
+        }
+      ],
+      "instruments": [
+        {
+          "id": "swch-1",
+          "description": "Senior notes · 2028",
+          "maturity_year": 2028,
+          "spread_bp": 267,
+          "observation_date": "2026-11-24",
+          "status": "carried"
+        },
+        {
+          "id": "swch-2",
+          "description": "Senior notes · 2030",
+          "maturity_year": 2030,
+          "spread_bp": 271,
+          "observation_date": "2026-11-24",
+          "status": "carried"
+        },
+        {
+          "id": "swch-3",
+          "description": "Senior notes · 2032",
+          "maturity_year": 2032,
+          "spread_bp": 245,
+          "observation_date": "2026-11-24",
+          "status": "carried"
+        },
+        {
+          "id": "swch-4",
+          "description": "Senior notes · 2035",
+          "maturity_year": 2035,
+          "spread_bp": 274,
+          "observation_date": "2026-11-24",
+          "status": "carried"
+        }
+      ],
+      "instruments_total": 4
+    },
+    {
+      "id": "cyrs",
+      "display_name": "CyrusOne",
+      "segment_id": "hyp",
+      "status": "carried",
+      "spread_bp": null,
+      "last_observed_spread_bp": 190,
+      "change_5d_bp": null,
+      "observation_date": null,
+      "last_observed_date": "2026-11-24",
+      "comparison_start_date": null,
+      "withheld_reason": null,
+      "bonds_count": 3,
+      "eligible_trades": 13,
+      "window": {
+        "start": "2026-11-19",
+        "end": "2026-11-27",
+        "trading_days": 5
+      },
+      "history": [
+        {
+          "date": "2026-10-15",
+          "spread_bp": 187,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-16",
+          "spread_bp": 188,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-19",
+          "spread_bp": 187,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-20",
+          "spread_bp": 188,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-21",
+          "spread_bp": 190,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-22",
+          "spread_bp": 192,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-23",
+          "spread_bp": 194,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-26",
+          "spread_bp": 195,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-27",
+          "spread_bp": 194,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-28",
+          "spread_bp": 193,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-29",
+          "spread_bp": 195,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-10-30",
+          "spread_bp": 194,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-02",
+          "spread_bp": 194,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-03",
+          "spread_bp": 193,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-04",
+          "spread_bp": 192,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-05",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-06",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-09",
+          "spread_bp": 191,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-10",
+          "spread_bp": 192,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-12",
+          "spread_bp": 190,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-13",
+          "spread_bp": 192,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-16",
+          "spread_bp": 192,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-17",
+          "spread_bp": 193,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-18",
+          "spread_bp": 192,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-19",
+          "spread_bp": 192,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-20",
+          "spread_bp": 190,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-23",
+          "spread_bp": 190,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-24",
+          "spread_bp": 190,
+          "kind": "observed"
+        },
+        {
+          "date": "2026-11-25",
+          "spread_bp": 190,
+          "kind": "carried"
+        },
+        {
+          "date": "2026-11-27",
+          "spread_bp": 190,
+          "kind": "carried"
+        }
+      ],
+      "instruments": [
+        {
+          "id": "cyrs-1",
+          "description": "Senior notes · 2028",
+          "maturity_year": 2028,
+          "spread_bp": 184,
+          "observation_date": "2026-11-24",
+          "status": "carried"
+        },
+        {
+          "id": "cyrs-2",
+          "description": "Senior notes · 2031",
+          "maturity_year": 2031,
+          "spread_bp": 198,
+          "observation_date": "2026-11-24",
+          "status": "carried"
+        },
+        {
+          "id": "cyrs-3",
+          "description": "Senior notes · 2033",
+          "maturity_year": 2033,
+          "spread_bp": 192,
+          "observation_date": "2026-11-24",
+          "status": "carried"
+        }
+      ],
+      "instruments_total": 3
+    },
+    {
+      "id": "dlr",
+      "display_name": "Digital Realty",
+      "segment_id": "hyp",
+      "status": "no_eligible_price",
+      "spread_bp": null,
+      "last_observed_spread_bp": null,
+      "change_5d_bp": null,
+      "observation_date": "2026-11-27",
+      "last_observed_date": null,
+      "comparison_start_date": null,
+      "withheld_reason": null,
+      "bonds_count": 6,
+      "eligible_trades": 64,
+      "window": {
+        "start": "2026-11-19",
+        "end": "2026-11-27",
+        "trading_days": 5
+      },
+      "history": [
+        {
+          "date": "2026-10-15",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-16",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-19",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-20",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-21",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-22",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-23",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-26",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-27",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-28",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-29",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-10-30",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-02",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-03",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-04",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-05",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-06",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-09",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-10",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-12",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-13",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-16",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-17",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-18",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-19",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-20",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-23",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-24",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-25",
+          "spread_bp": null,
+          "kind": "missing"
+        },
+        {
+          "date": "2026-11-27",
+          "spread_bp": null,
+          "kind": "missing"
+        }
+      ],
+      "instruments": [
+        {
+          "id": "dlr-1",
+          "description": "Senior notes · 2028",
+          "maturity_year": 2028,
+          "spread_bp": null,
+          "observation_date": null,
+          "status": "no_eligible_trade"
+        },
+        {
+          "id": "dlr-2",
+          "description": "Senior notes · 2031",
+          "maturity_year": 2031,
+          "spread_bp": null,
+          "observation_date": null,
+          "status": "no_eligible_trade"
+        },
+        {
+          "id": "dlr-3",
+          "description": "Senior notes · 2032",
+          "maturity_year": 2032,
+          "spread_bp": null,
+          "observation_date": null,
+          "status": "no_eligible_trade"
+        },
+        {
+          "id": "dlr-4",
+          "description": "Senior notes · 2035",
+          "maturity_year": 2035,
+          "spread_bp": null,
+          "observation_date": null,
+          "status": "no_eligible_trade"
+        },
+        {
+          "id": "dlr-5",
+          "description": "Senior notes · 2037",
+          "maturity_year": 2037,
+          "spread_bp": null,
+          "observation_date": null,
+          "status": "no_eligible_trade"
+        },
+        {
+          "id": "dlr-6",
+          "description": "Senior notes · 2039",
+          "maturity_year": 2039,
+          "spread_bp": null,
+          "observation_date": null,
+          "status": "no_eligible_trade"
+        }
+      ],
+      "instruments_total": 6
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-11-28T22:04:07Z"},
+  "title": "AISTRESS — AI Credit Stress Map",
+  "launch": {"view": "canvas", "page": "prototype"},
+  "pages": [
+    {"id": "prototype", "name": "Prototype · homepage"},
+    {"id": "states", "name": "Map states"},
+    {"id": "components", "name": "Components & share image"}
+  ],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 1440, "h": 2000, "title": "Desktop 1440 — homepage placement (play me)", "expand": "fill", "is_interactive": true, "page": "prototype"},
+    "Tablet.dc.html": {"x": 1520, "y": 0, "w": 768, "h": 3460, "title": "Tablet 768 — selected borrower, panel below map", "is_interactive": true, "page": "prototype"},
+    "Mobile.dc.html": {"x": 2368, "y": 0, "w": 390, "h": 3880, "title": "Mobile 390 — map", "is_interactive": true, "page": "prototype"},
+    "MobileSheet.dc.html": {"x": 2838, "y": 0, "w": 390, "h": 2110, "title": "Mobile 390 — detail sheet (Back keeps selection)", "is_interactive": true, "page": "prototype"},
+    "Narrow.dc.html": {"x": 3308, "y": 0, "w": 320, "h": 4040, "title": "Narrow 320 check — one-column row tiles", "is_interactive": true, "page": "prototype"},
+
+    "StateSelected.dc.html": {"x": 0, "y": 0, "w": 1320, "h": 1280, "title": "Selected borrower + evidence expanded", "is_interactive": true, "page": "states"},
+    "StateLevel.dc.html": {"x": 1400, "y": 0, "w": 1320, "h": 1260, "title": "Current spread mode — high spread but tightening", "is_interactive": true, "page": "states"},
+    "StateShare.dc.html": {"x": 0, "y": 1400, "w": 1320, "h": 1280, "title": "Save image preview", "is_interactive": true, "page": "states"},
+    "StateSmall.dc.html": {"x": 1400, "y": 1400, "w": 1320, "h": 1280, "title": "Small universe — Comparable 6 / 8, Priced 7 / 8", "is_interactive": true, "page": "states"},
+    "StateSparse.dc.html": {"x": 0, "y": 2800, "w": 1320, "h": 1280, "title": "Sparse coverage", "is_interactive": true, "page": "states"},
+    "StateUnavailable.dc.html": {"x": 1400, "y": 2800, "w": 1320, "h": 1280, "title": "All unavailable — 0 comparable", "is_interactive": true, "page": "states"},
+    "StateFeedDown.dc.html": {"x": 0, "y": 4200, "w": 1320, "h": 1360, "title": "Feed unavailable — last published values, stale", "is_interactive": true, "page": "states"},
+    "StateLoading.dc.html": {"x": 1400, "y": 4200, "w": 1320, "h": 1220, "title": "Loading — stable geometry, no numbers", "page": "states"},
+    "StateEmpty.dc.html": {"x": 0, "y": 5680, "w": 1320, "h": 700, "title": "No eligible observations — 0 / 20", "page": "states"},
+
+    "TileStates.dc.html": {"x": 0, "y": 0, "w": 1336, "h": 1880, "title": "Tile variants — ramps, data states, interaction", "page": "components"},
+    "ShareImage.dc.html": {"x": 1416, "y": 0, "w": 1200, "h": 630, "title": "Share image 1200 × 630", "page": "components"},
+    "Tile.dc.html": {"x": 1416, "y": 750, "w": 200, "h": 160, "title": "Tile component", "page": "components"},
+    "StressMap.dc.html": {"x": 1416, "y": 1010, "w": 1320, "h": 1280, "title": "StressMap module component (default)", "is_interactive": true, "page": "components"}
+  },
+  "order": [
+    "Main.dc.html", "StressMap.dc.html", "Tile.dc.html", "ShareImage.dc.html",
+    "Tablet.dc.html", "Mobile.dc.html", "MobileSheet.dc.html", "Narrow.dc.html",
+    "StateSelected.dc.html", "StateLevel.dc.html", "StateShare.dc.html", "StateSmall.dc.html",
+    "StateSparse.dc.html", "StateUnavailable.dc.html", "StateFeedDown.dc.html", "StateLoading.dc.html", "StateEmpty.dc.html",
+    "TileStates.dc.html"
+  ],
+  "notes": {
+    "t_proto": {"x": 0, "y": -300, "text": "AI Credit Stress Map — homepage placement · Illustrative data", "kind": "title1", "maxW": 3628, "page": "prototype"},
+    "n_flow": {"x": 3708, "y": 0, "w": 420, "fill": "orange", "page": "prototype", "text": "PLAY THE FLOW (Desktop artboard)\n1. Switch 5-day move ↔ Current spread — colours re-sweep, tiles never move.\n2. Click any tile (or the 'Largest widening' link).\n3. Open 'Contributing instruments'.\n4. Close / Back — selection is kept.\n5. Save image → share-card preview.\nTweaks: universe = full · small · sparse · unavailable · feed down · loading · empty."},
+    "n_resp": {"x": 3708, "y": 640, "w": 420, "fill": "blue", "page": "prototype", "text": "RESPONSIVE RULES (measured on the module, not the window)\n≥1080 px: detail panel 380 px beside the map; idle panel explains how to read.\n600–1079: panel opens below the map on selection, × closes.\n<600: detail sheet replaces the map, '← Back to map' keeps the selection.\nTiles: grid auto-fill minmax(152px, 1fr) → 5 cols desktop, 4 tablet, 2 mobile; 1 col switches to row tiles. Type never shrinks."},
+    "n_tokens": {"x": 3708, "y": 1280, "w": 420, "fill": "gray", "page": "prototype", "text": "TOKEN MAP (existing → used for)\n--bg #09090A page · --panel #0E0E10 board · --card #111114 tile base\n--line #212125 / --line2 #2B2B30 borders · --fg #EDEDEF / --fg2 #C4C4CA / --muted #8A8A92\n--amber #D8A03D selection, focus, Carried, Illustrative only\nNEW: --wid-1…5 #2A191B #442121 #622A29 #843532 #AA403C\n--tig-1…5 #172723 #1C3A32 #214A3E #275A49 #2C6B56\n--lvl-1…6 #1C1B1F #2A2024 #3F2527 #5E2B2A #843532 #AA403C\n--unch #1D1D21 + #3A3A41 border · hatch 135° 1px/7px white 5%\nRadius: board 18 · card 16 · tile 12 (new) · control 9. Gaps: board-body 12 · tile 8."},
+    "n_data": {"x": 3708, "y": 1960, "w": 420, "fill": "red", "page": "prototype", "text": "ILLUSTRATIVE vs INTEGRATION-SUPPLIED\nEverything numeric here is illustrative. Companies are layout examples, not constituents.\nSupplied by engineering: borrower list + bond→borrower grouping, segment rows (optional), spreads, 5-day changes, status per tile, observation and comparison dates, bond and trade counts, instrument rows, withheld reasons, legend stops, benchmark name, last-checked time, source + method links.\nLegend stops are provisional display bands — not risk thresholds."},
+
+    "t_states": {"x": 0, "y": -300, "text": "Map states — every module and data state", "kind": "title1", "maxW": 2720, "page": "states"},
+    "t_comp": {"x": 0, "y": -300, "text": "Components & share image", "kind": "title1", "maxW": 2736, "page": "components"}
+  },
+  "designSystems": []
+}

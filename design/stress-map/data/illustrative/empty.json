@@ -1,0 +1,83 @@
+{
+  "illustrative": true,
+  "note": "ILLUSTRATIVE DATA for design and front-end development only. Companies are layout examples, not index constituents. Do not publish as market data.",
+  "universe": "empty",
+  "module_status": "empty",
+  "method_version": "design-illustrative",
+  "observation_date": "2026-11-27",
+  "last_published_date": null,
+  "last_checked": "2026-11-28T06:10:00Z",
+  "benchmark_label": "[benchmark]",
+  "coverage": {
+    "total": 20,
+    "priced": 0,
+    "comparable": 0
+  },
+  "legend": {
+    "change_edges_bp": [
+      10,
+      25,
+      50,
+      100
+    ],
+    "level_edges_bp": [
+      150,
+      300,
+      600,
+      1000,
+      1500
+    ],
+    "provisional": true
+  },
+  "trading_dates": [
+    "2026-10-15",
+    "2026-10-16",
+    "2026-10-19",
+    "2026-10-20",
+    "2026-10-21",
+    "2026-10-22",
+    "2026-10-23",
+    "2026-10-26",
+    "2026-10-27",
+    "2026-10-28",
+    "2026-10-29",
+    "2026-10-30",
+    "2026-11-02",
+    "2026-11-03",
+    "2026-11-04",
+    "2026-11-05",
+    "2026-11-06",
+    "2026-11-09",
+    "2026-11-10",
+    "2026-11-12",
+    "2026-11-13",
+    "2026-11-16",
+    "2026-11-17",
+    "2026-11-18",
+    "2026-11-19",
+    "2026-11-20",
+    "2026-11-23",
+    "2026-11-24",
+    "2026-11-25",
+    "2026-11-27"
+  ],
+  "segments": [
+    {
+      "id": "neo",
+      "label": "Neoclouds & AI labs"
+    },
+    {
+      "id": "min",
+      "label": "Miners turned AI hosts"
+    },
+    {
+      "id": "dev",
+      "label": "AI campus developers"
+    },
+    {
+      "id": "hyp",
+      "label": "Hyperscale & project finance"
+    }
+  ],
+  "borrowers": []
+}

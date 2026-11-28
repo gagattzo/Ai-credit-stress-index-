@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tile variants</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#09090A}
+</style>
+</helmet>
+<div style="width:1336px;box-sizing:border-box;padding:40px;background:#0E0E10;color:#EDEDEF;font-family:Inter,ui-sans-serif,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;display:flex;flex-direction:column;gap:28px;-webkit-font-smoothing:antialiased">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12.5px;letter-spacing:.1em;color:#8A8A92">COMPONENT · Tile.dc.html</span>
+      <span style="font-size:32px;font-weight:800;letter-spacing:-.03em;line-height:1.05">Tile variants</span>
+      <span style="font-size:14px;color:#C4C4CA;max-width:760px">One borrower group per tile. Same size in every state and both modes. Colour only ever means a valid, fresh number; status (carried, missing, withheld) is hatching plus words, never a stress colour.</span>
+    </div>
+    <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;font-weight:600;letter-spacing:.08em;padding:4px 8px;border-radius:7px;border:1px solid #D8A03D;color:#D8A03D;background:rgba(216,160,61,.12);white-space:nowrap">ILLUSTRATIVE DATA</span>
+  </div>
+
+  <sc-for list="{{ sections }}" as="s" hint-placeholder-count="6">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:baseline;gap:14px;border-bottom:1px solid #212125;padding-bottom:8px">
+        <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;letter-spacing:.1em;color:#D8A03D">{{ s.n }}</span>
+        <span style="font-size:15px;font-weight:600">{{ s.title }}</span>
+        <span style="font-size:12.5px;color:#8A8A92">{{ s.note }}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px">
+        <sc-for list="{{ s.cells }}" as="c" hint-placeholder-count="6">
+          <div style="display:flex;flex-direction:column;gap:8px;grid-column:{{ c.span }}">
+            <div style="height:{{ c.h }}px;padding:6px;box-sizing:border-box">
+              <dc-import name="Tile" t="{{ c.t }}" mode="{{ c.mode }}" sel="{{ c.sel }}" foc="{{ c.foc }}" hov="{{ c.hov }}" loading="{{ c.loading }}" compact="{{ c.compact }}" row="{{ c.row }}" hint-size="100%,136px"></dc-import>
+            </div>
+            <span style="display:flex;flex-direction:column;gap:2px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;line-height:1.4;padding:0 6px">
+              <span style="color:#EDEDEF">{{ c.cap }}</span>
+              <span style="color:#8A8A92">{{ c.sub }}</span>
+            </span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1336,"height":1880}}'>
+const OBS = '27 Nov 2026';
+function t(n, st, d, l, dt) { return { id: n.toLowerCase().replace(/[^a-z0-9]/g, ''), n, st, d, l, dt: dt || OBS }; }
+function cell(o) {
+  return Object.assign({ mode: 'change', sel: false, foc: false, hov: false, loading: false, compact: false, row: false, span: 'span 1', h: 168, sub: '' }, o);
+}
+class Component extends DCLogic {
+  renderVals() {
+    const sections = [
+      { n: '01', title: '5-day move · widening', note: 'Fixed bands, red ramp from --red #E5534B over --card', cells: [
+        cell({ t: t('Beignet Investor LLC (Meta Hyperion)', 'f', 6, 118), cap: '+0 to +10 bp', sub: '--wid-1 #2A191B · long name, 2-line clamp' }),
+        cell({ t: t('Oracle', 'f', 18, 165), cap: '+10 to +25 bp', sub: '--wid-2 #442121' }),
+        cell({ t: t('xAI', 'f', 41, 690), cap: '+25 to +50 bp', sub: '--wid-3 #622A29' }),
+        cell({ t: t('CoreWeave', 'f', 84, 1240), cap: '+50 to +100 bp', sub: '--wid-4 #843532' }),
+        cell({ t: t('Bitdeer', 'f', 112, 1610), cap: '+100 bp and over', sub: '--wid-5 #AA403C · exact value kept' }),
+        cell({ t: t('Vantage Data Centers', 'f', 0, 210), cap: 'Valid unchanged · 0 bp', sub: '--unch #1D1D21, solid border' })
+      ] },
+      { n: '02', title: '5-day move · tightening', note: 'Teal ramp from --green #45B08C; current spread always visible', cells: [
+        cell({ t: t('CyrusOne', 'f', -4, 190), cap: '0 to −10 bp', sub: '--tig-1 #172723' }),
+        cell({ t: t('Cipher Mining', 'f', -12, 540), cap: '−10 to −25 bp', sub: '--tig-2 #1C3A32' }),
+        cell({ t: t('Applied Digital', 'f', -46, 1120), cap: '−25 to −50 bp', sub: '--tig-3 #214A3E · high spread, improving' }),
+        cell({ t: t('Example borrower', 'f', -64, 260), cap: '−50 to −100 bp', sub: '--tig-4 #275A49' }),
+        cell({ t: t('Example borrower', 'f', -130, 395), cap: '−100 bp and over', sub: '--tig-5 #2C6B56' }),
+        cell({ t: t('Crusoe', 'i', null, 560), cap: 'Priced, insufficient history', sub: 'Level shown, no change colour' })
+      ] },
+      { n: '03', title: 'Data states', note: 'Hatching + words; never a stress colour; never a manufactured 0 bp', cells: [
+        cell({ t: t('Aligned Data Centers', 'c', null, 230, '24 Nov 2026'), cap: 'Carried observation', sub: 'Last observed date, dashed border' }),
+        cell({ t: t('Lambda', 'n', null, null), cap: 'No eligible price', sub: 'Dash, no colour' }),
+        cell({ t: t('Hut 8', 'w', null, null), cap: 'Price withheld', sub: 'Reason lives in the detail panel' }),
+        cell({ t: t('Loading', 'f', 0, 0), loading: true, cap: 'Loading', sub: 'Stable geometry, no numbers' }),
+        cell({ t: t('Aligned Data Centers', 'c', null, 230, '24 Nov 2026'), mode: 'level', cap: 'Carried · level mode', sub: 'Last level, muted, no ramp' }),
+        cell({ t: t('Crusoe', 'i', null, 560), mode: 'level', cap: 'Insufficient history · level', sub: 'Valid level gets level colour' })
+      ] },
+      { n: '04', title: 'Current spread · level ramp', note: 'Neutral to red, lower to higher; 5-day move becomes the secondary line', cells: [
+        cell({ t: t('Digital Realty', 'f', -3, 88), mode: 'level', cap: 'Under 150 bp', sub: '--lvl-1 #1C1B1F' }),
+        cell({ t: t('Vantage Data Centers', 'f', 0, 210), mode: 'level', cap: '150 to 300 bp', sub: '--lvl-2 #2A2024' }),
+        cell({ t: t('Nebius', 'f', 15, 450), mode: 'level', cap: '300 to 600 bp', sub: '--lvl-3 #3F2527' }),
+        cell({ t: t('xAI', 'f', 41, 690), mode: 'level', cap: '600 to 1,000 bp', sub: '--lvl-4 #5E2B2A' }),
+        cell({ t: t('CoreWeave', 'f', 84, 1240), mode: 'level', cap: '1,000 to 1,500 bp', sub: '--lvl-5 #843532' }),
+        cell({ t: t('Bitdeer', 'f', 112, 1610), mode: 'level', cap: '1,500+ bp', sub: '--lvl-6 #AA403C · overflow end' })
+      ] },
+      { n: '05', title: 'Interaction', note: 'Selection and focus are amber marks outside the tile; the fill never changes', cells: [
+        cell({ t: t('TeraWulf', 'f', 33, 610), cap: 'Default', sub: 'Button, aria-pressed=false' }),
+        cell({ t: t('TeraWulf', 'f', 33, 610), hov: true, cap: 'Hover', sub: 'Border to 32% white' }),
+        cell({ t: t('TeraWulf', 'f', 33, 610), foc: true, cap: 'Keyboard focus', sub: '2 px --amber, offset 2' }),
+        cell({ t: t('TeraWulf', 'f', 33, 610), sel: true, cap: 'Selected', sub: 'Amber corner marks + 1 px ring' }),
+        cell({ t: t('IREN', 'f', 22, 480), row: true, span: 'span 2', h: 96, cap: 'Row tile · one-column fallback', sub: 'Used when only one column fits (320 px)' })
+      ] },
+      { n: '06', title: 'Compact · share image', note: 'Global as-of in the header; per-tile date only for exceptions', cells: [
+        cell({ t: t('CoreWeave', 'f', 84, 1240), compact: true, h: 86, cap: 'Widening', sub: '' }),
+        cell({ t: t('Applied Digital', 'f', -46, 1120), compact: true, h: 86, cap: 'Tightening', sub: '' }),
+        cell({ t: t('Aligned Data Centers', 'c', null, 230, '24 Nov 2026'), compact: true, h: 86, cap: 'Carried', sub: '' }),
+        cell({ t: t('Lambda', 'n', null, null), compact: true, h: 86, cap: 'No eligible price', sub: '' }),
+        cell({ t: t('Bitdeer', 'f', 112, 1610), compact: true, mode: 'level', h: 86, cap: 'Level mode', sub: '' })
+      ] }
+    ];
+    return { sections };
+  }
+}
+</script>
+</body>
+</html>
