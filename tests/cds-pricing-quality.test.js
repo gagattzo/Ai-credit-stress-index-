@@ -1,7 +1,8 @@
 // Synthetic integrity cases: sign direction is evidence, never a fitted floor/reference.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { levelsForDay, upfrontSolution, spreadFromUpfront, resolveUpfront, legs, quotedOf } = require('../api/cds')._test;
+const { levelsForDay, upfrontSolution, spreadFromUpfront, resolveUpfront, legs, quotedOf, quoteStatus, QUOTE_FLOOR } = require('../api/cds')._test;
+const { lastIMM } = require('../api/cds').model;
 const DAY = '2026-11-24';
 const row = (kw = {}) => ({
   'Action type': 'NEWT', 'Dissemination Identifier': '1', 'Original Dissemination Identifier': '',
@@ -65,11 +66,36 @@ test('a domain failure is counted even without a daily level', () => {
   assert.equal(out.CRWV, null); assert.equal(out._quality.CRWV.model_domain_errors, 1);
   assert.ok(out._quality.CRWV.reasons.includes('outside_model_domain'));
 });
-test('quote validation removes no low-spread floor and rejects unresolved units', () => {
-  assert.equal(quotedOf('.0001'), .0001); assert.equal(quotedOf('365'), .0365);
+test('a reported quote under 10 bp is a reporting error; there is no ceiling', () => {
+  // acsi-lab research/findings/2026-11-28-decoder-choices-evidence.md: 34 eligible quotes in a year fell under 10 bp,
+  // all 0.81-9.0 bp on high-yield names. None was above 5,000 bp.
+  assert.deepEqual(quoteStatus('.0001'), { q: null, reason: 'quote_below_10bp' });
+  assert.equal(quotedOf('.001'), .001); assert.equal(quotedOf('10'), .001); // 10 bp itself is kept
+  assert.equal(quotedOf('365'), .0365); assert.equal(quotedOf('.45'), .45); assert.equal(quotedOf('60000'), 6);
+  const low = classify([row({ 'Spread-Leg 1': '.00045' })]);
+  assert.equal(low.CRWV, null); assert.equal(low._quality.CRWV.invalid_quotes, 1);
+  assert.ok(low._quality.CRWV.reasons.includes('quote_below_10bp'));
   for (const value of ['2', 'NaN', 'Infinity', '-1']) {
     const out = classify([row({ 'Spread-Leg 1': value, 'Other payment amount': '3000000' })]);
     assert.equal(out.CRWV, null); assert.equal(out._quality.CRWV.invalid_quotes, 1);
+    assert.ok(out._quality.CRWV.reasons.includes('invalid_or_unresolved_quote_units'));
+  }
+});
+test('the quote rule never rules out an upfront low root under 10 bp', () => {
+  const DAY_MS = 86400000, exec = Date.parse(`${DAY}T15:00:00Z`), exp = Date.parse('2031-12-20T00:00:00Z');
+  const T = (exp - exec - DAY_MS) / (365.25 * DAY_MS), accr = (exec + DAY_MS - lastIMM(exec)) / (360 * DAY_MS);
+  let amount = null;
+  for (let a = 2200000; a < 2500000 && amount === null; a += 500) {
+    const lo = upfrontSolution(-a / 1e7, .05, T, accr).spread;
+    if (lo !== null && lo > 0 && lo < QUOTE_FLOOR) amount = a;
+  }
+  assert.ok(amount !== null);
+  const up = row({ 'Dissemination Identifier': '2', 'Other payment amount': String(amount) });
+  const junk = row({ 'Dissemination Identifier': '3', 'Spread-Leg 1': '.00045' });
+  for (const rows of [[up], [up, junk]]) {
+    const out = classify(rows);
+    assert.equal(out.CRWV, null); assert.equal(out._quality.CRWV.ambiguous, 1);
+    assert.ok(out._quality.CRWV.candidate_interval_bp.low < 10);
   }
 });
 

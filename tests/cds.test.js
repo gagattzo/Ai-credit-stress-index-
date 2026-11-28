@@ -130,9 +130,11 @@ test('site and lab give the same level on every entity-day', { skip: !(LAB && fs
       const s = out[id], l = lab.get(d + '|' + id);
       assert.equal(!!s, !!l, `${d} ${id}: site ${s && s.bp1} lab ${l && l.official_bp}`);
       if (!s) continue;
-      assert.ok(Math.abs(s.bp1 - Number(l.official_bp)) <= 0.1, `${d} ${id}: site ${s.bp1} lab ${l.official_bp}`);
-      assert.equal(s.trades, Number(l.official_trades)); assert.equal(s.sign_from_reference, Number(l.n_sign_from_reference));
-      assert.equal(s.basket_legs, Number(l.n_basket_legs));
+      // 0.1 bp: Python rounds halves to even, JavaScript rounds them up.
+      assert.ok(Math.abs(s.bp1 - Number(l.official_bp)) <= 0.1 + 1e-9, `${d} ${id}: site ${s.bp1} lab ${l.official_bp}`);
+      assert.equal(s.trades, Number(l.official_trades));
+      assert.equal(s.basket_legs, Number(l.n_basket_legs)); assert.equal(s.ambiguous, Number(l.n_ambiguous));
+      assert.equal(s.invalid_quotes, Number(l.n_invalid_quotes));
       n += 1;
     }
     prev = Object.assign({}, prev || {}, ...['ORCL', 'CRWV', 'META'].filter((id) => out[id]).map((id) => ({ [id]: out[id] })));
