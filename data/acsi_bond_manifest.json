@@ -1,0 +1,32 @@
+{
+  "method_version": "bond-research-v1",
+  "generated_at": "2026-11-28T12:52:58.693933+00:00",
+  "updated_at": "2026-11-28T12:52:58.693933+00:00",
+  "as_of": "2026-11-27",
+  "source_market_date": "2026-11-27",
+  "expected_session": "2026-11-27",
+  "expected_market_date": "2026-11-27",
+  "status": "collection_error",
+  "quality_status": "collection_error",
+  "settlement_eligible": false,
+  "perp_eligible": false,
+  "publication_eligible": false,
+  "latest_complete_date": null,
+  "basket_size": 24,
+  "issuer_count": 19,
+  "active_bonds_count": 24,
+  "active_issuers_count": 19,
+  "carried_bonds_count": 18,
+  "minimum_customer_trade_size": 100000,
+  "minimum_eligible_prints": 3,
+  "max_carry_sessions": 5,
+  "treasury_errors": [],
+  "source_fetched_at": "2026-11-28T12:51:28.493562+00:00",
+  "warnings": [
+    "Research only: portal snapshots do not establish cancellation/correction lineage or a complete historical tape.",
+    "Median reported yields minus same-date interpolated Treasury par yields; reported yield-to-call/maturity conventions are not independently verified.",
+    "Equal issuer weights do not remove common tenant or guarantor exposure. No rating is assigned to the basket.",
+    "No default/recovery fixing rule is calibrated: a declared default freezes basket publication pending methodology review.",
+    "Partial historical baskets have no published level; changes require the same fixed universe and method."
+  ]
+}
