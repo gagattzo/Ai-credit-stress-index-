@@ -51,32 +51,38 @@ function identify(r) {
   return { name: reds.length ? 'RED ' + reds[0] : 'UNNAMED', ai: false };
 }
 
-const num = (v) => { const n = Number(String(v == null ? '' : v).replace(/[,+]/g, '')); return Number.isFinite(n) ? n : null; };
+const num = (v) => { const s = String(v == null ? '' : v).trim().replace(/[,+]/g, ''); if (!s) return null; const n = Number(s); return Number.isFinite(n) ? n : null; };
 
 const { model } = require('./cds');
-// Names that trade well wide of their standard coupon (CoreWeave on 5%, Oracle on 1%): a clearly one-sided upfront
-// (2% or more) is paid by the protection buyer, so it converts to a spread without a reference level.
+// Context-only conversions use the same sign/domain checks as the canonical decoder.
 const CONVERT = new Set(['CRWV', 'ORCL']);
 
 function terms(r, who) {
-  const spread = num(r.spreadLeg1);
+  const spread = model.quotedOf(r.spreadLeg1);
   let cpn = num(r.fixedRateLeg1);
   if (cpn !== null && cpn >= 0.5) cpn = cpn / 100; // some records give the coupon in percent
   if (cpn !== null && !(cpn > 0 && cpn <= 0.1)) cpn = null; // standard CDS coupons are 0.25% to 10%
   const capped = /\+/.test(String(r.notionalAmountLeg1 || ''));
   const N = num(r.notionalAmountLeg1), amt = num(r.otherPaymentAmount);
   const out = { coupon_pct: cpn !== null ? Math.round(cpn * 10000) / 100 : null };
-  // The spread field sometimes carries a price or a mis-scaled value; only plausible spreads (10 to 2,000 bp) are shown.
-  if (spread !== null && spread >= 0.001 && spread < 0.2) out.spread_bp = Math.round(spread * 10000);
-  else if (!capped && N && amt !== null && /UFRO/.test(r.otherPaymentType || '')) {
+  const rawQuote = String(r.spreadLeg1 || '').trim();
+  if (rawQuote && num(rawQuote) !== 0) {
+    if (spread !== null) { out.spread_bp = Math.round(spread * 10000); out.pricing_status = 'quoted'; }
+    else out.pricing_status = 'invalid_or_unresolved_quote_units';
+  } else if (!capped && N && amt !== null && String(r.otherPaymentType || '').trim().toUpperCase() === 'UFRO') {
     const pct = amt / N;
     out.upfront_pct = Math.round(pct * 10000) / 100;
-    if (who && CONVERT.has(who.key) && cpn && Math.abs(pct) >= 0.02) {
+    if (who && CONVERT.has(who.key) && [0.01, 0.05].includes(cpn)) {
       const exec = Date.parse(r.executionTimestamp), exp = Date.parse(r.expirationDate + 'T00:00:00Z'), D = 864e5;
       if (!Number.isNaN(exec) && !Number.isNaN(exp) && exp > exec + D) {
         const T = (exp - exec - D) / (365.25 * D), accr = (exec + D - model.lastIMM(exec)) / (360 * D);
-        const s = model.spreadFromUpfront(Math.abs(pct), cpn, T, accr);
-        if (s > 0 && s < 1) out.implied_spread_bp = Math.round(s * 10000);
+        const roots = [model.upfrontSolution(Math.abs(pct), cpn, T, accr), model.upfrontSolution(-Math.abs(pct), cpn, T, accr)];
+        const { s, by } = model.resolveUpfront(...roots);
+        const candidates = roots.filter((x) => x.error === null).map((x) => x.spread * 10000);
+        out.pricing_status = by === 'ambiguous' ? 'ambiguous_upfront_sign' : by === 'trade' ? 'upfront_implied' : 'model_domain_error';
+        if (candidates.length) out.candidate_interval_bp = { low: Math.round(Math.min(...candidates) * 10) / 10, high: Math.round(Math.max(...candidates) * 10) / 10 };
+        if (s !== null) out.implied_spread_bp = Math.round(s * 10000);
+        else out.pricing_reasons = [...new Set(roots.map((x) => x.error).filter(Boolean))];
       }
     }
   }
@@ -142,3 +148,5 @@ module.exports = async (req, res) => {
     trades,
   }));
 };
+
+module.exports._test = { terms };

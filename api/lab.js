@@ -30,12 +30,15 @@ function agentOf(body) {
 
 module.exports = async (req, res) => {
   try {
-    const [issues, sbFile] = await Promise.all([
+    const [issues, sbFile, attemptFile] = await Promise.all([
       gh('/issues?state=all&per_page=100&sort=updated&direction=desc'),
       gh('/contents/scoreboard/scoreboard.json').catch(() => null),
+      gh('/contents/scoreboard/last_attempt.json').catch(() => null),
     ]);
     let scoreboard = null;
     if (sbFile && sbFile.content) { try { scoreboard = JSON.parse(Buffer.from(sbFile.content, 'base64').toString('utf8')); } catch (e) { /* optional */ } }
+    let scoreboard_attempt = null;
+    if (attemptFile && attemptFile.content) { try { scoreboard_attempt = JSON.parse(Buffer.from(attemptFile.content, 'base64').toString('utf8')); } catch (e) { /* optional */ } }
     const items = issues.map((i) => {
       const labels = (i.labels || []).map((l) => (typeof l === 'string' ? l : l.name));
       const prefix = (String(i.title).match(/^\s*\[([a-z-]+)\]/i) || [])[1];
@@ -48,7 +51,7 @@ module.exports = async (req, res) => {
       };
     });
     const repoUrl = items.length ? items[0].url.replace(/\/(issues|pull)\/\d+$/, '') : 'https://github.com/' + REPO;
-    LAST = { repo: repoUrl, updated: new Date().toISOString(), items, scoreboard };
+    LAST = { repo: repoUrl, updated: new Date().toISOString(), items, scoreboard, scoreboard_attempt };
     res.statusCode = 200;
     res.setHeader('content-type', 'application/json; charset=utf-8');
     res.setHeader('access-control-allow-origin', '*');

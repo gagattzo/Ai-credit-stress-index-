@@ -11,6 +11,7 @@
 // with tests, run in the lab: github.com/gagattzo/acsi-lab, harness/dtcc.py.
 
 const zlib = require('zlib');
+const { validateColumns, validateRows, resolveLifecycle } = require('./_dtcc_lifecycle');
 
 const TIMEOUT_MS = 12000;
 const UA = 'ACSI/0.3 (AI Credit Stress Index; +https://github.com/gagattzo/ai-credit-stress-index-)';
@@ -55,16 +56,36 @@ async function getBuffer(url) {
   const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
   try {
     const res = await fetch(url, { signal: ctrl.signal, headers: { 'user-agent': UA } });
-    if (!res.ok) return null;
-    return Buffer.from(await res.arrayBuffer());
+    if (!res.ok) return { status: res.status === 404 ? 'missing' : 'error', http_status: res.status };
+    return { status: 'available', buffer: Buffer.from(await res.arrayBuffer()) };
   } catch (e) {
-    return null;
+    return { status: 'error', reason: e.name === 'AbortError' ? 'timeout' : 'transport_error' };
   } finally {
     clearTimeout(timer);
   }
 }
+async function readSourceFile(url) {
+  const fetched = await getBuffer(url);
+  if (fetched.status !== 'available') return fetched;
+  try {
+    return { status: 'available', rows: parseCSV(new TextDecoder('utf-8', { fatal: true }).decode(unzipFirst(fetched.buffer))) };
+  } catch (e) {
+    return { status: 'invalid', reason: 'source_schema_or_archive_invalid' };
+  }
+}
 
-// Minimal ZIP reader: returns the first entry's bytes (DEFLATE or STORED) using the central directory.
+// ZIP entry integrity is checked before interpreting the source as text.
+const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
+  let c = n;
+  for (let k = 0; k < 8; k += 1) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+  return c >>> 0;
+});
+function crc32(buf) {
+  let c = 0xffffffff;
+  for (const byte of buf) c = CRC_TABLE[(c ^ byte) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+// Returns the first entry's bytes (DEFLATE or STORED) using the central directory.
 function unzipFirst(buf) {
   let eocd = -1;
   for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i -= 1) {
@@ -73,20 +94,26 @@ function unzipFirst(buf) {
   if (eocd < 0) throw new Error('not a zip');
   const cdOffset = buf.readUInt32LE(eocd + 16);
   if (buf.readUInt32LE(cdOffset) !== 0x02014b50) throw new Error('bad central directory');
+  if (buf.readUInt16LE(cdOffset + 8) & 1) throw new Error('encrypted source zip');
   const method = buf.readUInt16LE(cdOffset + 10);
+  const expectedCrc = buf.readUInt32LE(cdOffset + 16);
+  const expectedSize = buf.readUInt32LE(cdOffset + 24);
   const compSize = buf.readUInt32LE(cdOffset + 20);
   const localOffset = buf.readUInt32LE(cdOffset + 42);
   const nameLen = buf.readUInt16LE(localOffset + 26);
   const extraLen = buf.readUInt16LE(localOffset + 28);
   const start = localOffset + 30 + nameLen + extraLen;
+  if (start + compSize > buf.length || expectedSize > 100 * 1024 * 1024) throw new Error('source zip bounds invalid');
   const data = buf.subarray(start, start + compSize);
-  if (method === 0) return data;
-  if (method === 8) return zlib.inflateRawSync(data);
-  throw new Error('unsupported zip method ' + method);
+  const decoded = method === 0 ? data : method === 8 ? zlib.inflateRawSync(data, { maxOutputLength: 100 * 1024 * 1024 }) : null;
+  if (!decoded) throw new Error('unsupported zip method ' + method);
+  if (decoded.length !== expectedSize || crc32(decoded) !== expectedCrc) throw new Error('source zip integrity mismatch');
+  return decoded;
 }
 
 // RFC 4180-style CSV parser (quoted fields, doubled quotes, commas and newlines inside quotes).
-function parseCSV(text) {
+function parseCSV(text, validateSource = true) {
+  text = text.replace(/^\uFEFF/, '');
   const rows = [];
   let row = [], field = '', q = false;
   for (let i = 0; i < text.length; i += 1) {
@@ -99,13 +126,18 @@ function parseCSV(text) {
     else if (ch === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
     else if (ch !== '\r') field += ch;
   }
+  if (q) throw new Error('DTCC malformed CSV: unterminated quoted field');
   if (field.length || row.length) { row.push(field); rows.push(row); }
   const head = rows.shift() || [];
-  return rows.map((r) => { const o = {}; head.forEach((h, i) => { o[h] = r[i] === undefined ? '' : r[i]; }); return o; });
+  if (validateSource) validateColumns(head);
+  if (rows.some((r) => r.length !== head.length)) throw new Error('DTCC row width does not match header');
+  const parsed = rows.map((r) => { const o = {}; head.forEach((h, i) => { o[h] = r[i] === undefined ? '' : r[i]; }); return o; });
+  if (validateSource) validateRows(parsed);
+  return parsed;
 }
 
 const DAY_MS = 86400000;
-const RATE = 0.045; // flat discount rate; reprices quoted-spread trades on the tape to within ~1 bp
+const RATE = 0.045; // fixed research-model assumption, not an independently validated ISDA curve
 function lastIMM(ms) {
   const d = new Date(ms);
   for (let y = d.getUTCFullYear(); y >= d.getUTCFullYear() - 1; y -= 1) {
@@ -133,20 +165,30 @@ function legs(lam, T, R = 0.4, r = RATE) {
   return { prot, rpv };
 }
 // Upfront (fraction of notional, paid by the protection buyer when positive) -> par spread.
-function spreadFromUpfront(upfront, C, T, accr) {
+function upfrontSolution(upfront, C, T, accr) {
+  if (![upfront, C, T, accr].every(Number.isFinite) || C <= 0 || T <= 0 || accr < 0) return { spread: null, error: 'invalid_model_input' };
   const target = upfront + C * accr;
-  let lo = 1e-6, hi = 3;
+  let lo = 0, hi = 3;
+  const tol = 1e-10, L0 = legs(lo, T), L1 = legs(hi, T);
+  const lower = L0.prot - C * L0.rpv, upper = L1.prot - C * L1.rpv;
+  if (![target, lower, upper].every(Number.isFinite) || upper <= lower) return { spread: null, error: 'invalid_model_domain' };
+  if (target < lower - tol) return { spread: null, error: 'no_nonnegative_hazard_root' };
+  // Exceeding the supported hazard bracket is not proof of economic impossibility.
+  if (target > upper + tol) return { spread: null, error: 'outside_model_domain' };
   for (let i = 0; i < 90; i += 1) {
     const m = (lo + hi) / 2, L = legs(m, T);
     if (L.prot - C * L.rpv < target) lo = m; else hi = m;
   }
   const L = legs((lo + hi) / 2, T);
-  return L.prot / L.rpv;
+  if (![L.prot, L.rpv].every(Number.isFinite) || L.rpv <= 0 || Math.abs(L.prot - C * L.rpv - target) > tol) return { spread: null, error: 'root_residual_failure' };
+  return { spread: L.prot / L.rpv, error: null };
 }
+function spreadFromUpfront(upfront, C, T, accr) { return upfrontSolution(upfront, C, T, accr).spread; }
 // Coupons are sometimes written in percent (1 = 1%): 0.5 or more is divided by 100, and only 0 < C <= 10% is kept.
 const couponOf = (v) => { let c = Number(String(v || '').trim()); if (!(c > 0)) return null; if (c >= 0.5) c /= 100; return c <= 0.10 ? c : null; };
-// Quoted spreads come as decimals (0.0365) or, rarely, raw bp (365). 0.5-5 is neither; 10-5,000 bp is kept.
-const quotedOf = (v) => { let q = Number(String(v || '').trim()); if (!(q > 0)) return null; if (q >= 5) q /= 10000; else if (q >= 0.5) return null; return q >= 0.001 && q <= 0.5 ? q : null; };
+// Decode the observed decimal/raw-bp conventions without an empirical spread floor.
+// Units in [0.5, 5) remain unresolved, so those values are rejected rather than guessed.
+const quotedOf = (v) => { let q = num(v); if (!(q > 0)) return null; if (q >= 5) q /= 10000; else if (q >= 0.5) return null; return Number.isFinite(q) && q > 0 ? q : null; };
 const median = (a) => { const s = [...a].sort((x, y) => x - y); const n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
 const num = (v) => { const s = String(v == null ? '' : v).trim().replace(/[,+]/g, ''); if (!s) return null; const x = Number(s); return Number.isFinite(x) ? x : null; };
 const isCdsRow = (r) => {
@@ -160,9 +202,6 @@ const isCdsRow = (r) => {
 // non-standard and post-priced terms, other currencies, other seniorities and odd lots price nothing.
 const MIN_NOTIONAL = 1e6;
 const STANDARD_COUPONS = [0.01, 0.05];
-// An unsigned upfront has two readings. The lower one is only plausible above this floor for its coupon: a name quoted on
-// a 5% coupon does not trade at 12 bp (that is the wrong sign of a 23% upfront), and nothing trades under 10 bp.
-const PLAUSIBLE_FLOOR = { '0.01': 0.001, '0.05': 0.01 };
 const flag = (v) => String(v == null ? '' : v).trim().toUpperCase() === 'TRUE';
 function eligible(r) {
   // Event type is blank in older files (the field was filled later); only an explicit non-trade event (NOVA) is out.
@@ -177,35 +216,33 @@ function eligible(r) {
   return n !== null && n >= MIN_NOTIONAL;
 }
 const standardCoupon = (c) => STANDARD_COUPONS.find((s) => c !== null && Math.abs(c - s) < 1e-9) || null;
-// {s, by} for an unsigned upfront: by = trade (the other reading is impossible for the coupon), reference (nearer the
-// day's eligible quotes, else the last official level), large_upfront (no reference; 2% or more read as wider than the
-// coupon) or ambiguous (s = null: dropped).
+// Resolve validated candidate roots. A quote, previous price or upfront size cannot
+// establish payment direction. Keep failure reasons: a missing numerical root is
+// not proof the other sign is impossible. c/ref/pct remain only for compatibility.
 function resolveUpfront(hi, lo, c, ref, pct) {
-  if (Math.abs(hi - lo) < 1e-9) return { s: hi, by: 'trade' }; // a zero upfront: the spread is the coupon
-  const floor = PLAUSIBLE_FLOOR[String(c)];
-  if (floor === undefined) return { s: null, by: 'ambiguous' };
-  const plausible = [hi, lo].filter((x) => x >= floor && x < 1);
-  if (plausible.length === 1) return { s: plausible[0], by: 'trade' };
-  if (!plausible.length) return { s: null, by: 'ambiguous' };
-  if (ref !== null) return { s: plausible.reduce((a, b) => (Math.abs(b - ref) < Math.abs(a - ref) ? b : a)), by: 'reference' };
-  return pct >= 0.02 ? { s: hi, by: 'large_upfront' } : { s: null, by: 'ambiguous' };
+  const candidates = [hi, lo].map((x) => x && typeof x === 'object' ? x : { spread: x, error: Number.isFinite(x) && x >= 0 ? null : 'unknown_root_failure' });
+  if (candidates.some((x) => (x.error !== null && x.error !== 'no_nonnegative_hazard_root') || (x.error === null && (!Number.isFinite(x.spread) || x.spread < 0)))) return { s: null, by: 'model_domain_error' };
+  const valid = candidates.filter((x) => x.error === null && Number.isFinite(x.spread) && x.spread >= 0).map((x) => x.spread);
+  if (!valid.length) return { s: null, by: 'model_domain_error' };
+  if (valid.length === 1 || Math.abs(valid[0] - valid[1]) < 1e-9) return { s: valid[0], by: 'trade' };
+  return { s: null, by: 'ambiguous' };
 }
 const entityOf = (r) => {
   const t = `${r['Underlying Asset Name'] || ''} ${r['UPI Underlier Name'] || ''} ${r['Underlier ID-Leg 1'] || ''}`.toUpperCase();
   const e = ENTITIES.find((x) => t.includes(x.match) || t.includes(x.red));
   return e ? e.id : null;
 };
-// Legs of one basket reported name by name: an upfront that matches, to a millionth of notional, a trade on another of
-// our names executed within 120 seconds is not a single-name price. On 21 Sep 2026 six such legs priced Oracle at 145 bp;
-// its other trades said 205-208 and the next day's quotes 212-215.
+// Quarantine suspected basket legs among eligible on-the-run CDS rows. Matching
+// payment fractions and timing are a heuristic, not proof of basket membership.
 const BASKET_MS = 120000;
 function basketLegs(rows) {
   const ups = [];
   for (const r of rows) {
     const e = entityOf(r);
-    if (!e || !eligible(r) || String(r['Other payment type'] || '').trim().toUpperCase() !== 'UFRO') continue;
+    if (!e || !eligible(r) || !isCdsRow(r) || !standardCoupon(couponOf(r['Fixed rate-Leg 1'])) || String(r['Other payment type'] || '').trim().toUpperCase() !== 'UFRO') continue;
     const n = num(r['Notional amount-Leg 1']), amt = num(r['Other payment amount']), ex = Date.parse(r['Execution Timestamp']);
-    if (n && n > 0 && amt && !Number.isNaN(ex)) ups.push({ p: Math.abs(amt / n), ex, e, id: r['Dissemination Identifier'] });
+    const exp = Date.parse(`${r['Expiration Date']}T00:00:00Z`);
+    if (n && n > 0 && amt && !Number.isNaN(ex) && exp === onTheRun5Y(ex)) ups.push({ p: Math.abs(amt / n), ex, e, id: r['Dissemination Identifier'] });
   }
   const out = new Set();
   for (let i = 0; i < ups.length; i += 1) {
@@ -216,51 +253,28 @@ function basketLegs(rows) {
   }
   return out;
 }
-// What the ledger needs from one file: every cancellation id, and the new and corrected trades of our names.
+// Keep lifecycle events before entity/eligibility filtering: a correction may remove a name or invalidate a price.
 function slim(rows) {
   const cancelled = new Set(rows.filter((r) => r['Action type'] === 'EROR').map((r) => r['Original Dissemination Identifier'] || r['Dissemination Identifier']));
-  return { cancelled, rows: rows.filter((r) => (r['Action type'] === 'NEWT' || r['Action type'] === 'CORR') && entityOf(r)) };
+  return { cancelled, rows };
 }
-// files: [{date, slim}] in date order. Applies every cancellation and correction in the window, whichever later file it
-// arrives in, and returns the surviving trades grouped by execution date (weekdays).
-function ledger(files) {
-  const cancelled = new Set();
-  files.forEach((f) => f.slim.cancelled.forEach((id) => cancelled.add(id)));
-  const keep = new Map();
-  for (const f of files) {
-    for (const r of f.slim.rows) {
-      const act = r['Action type'];
-      const key = act === 'CORR' ? (r['Original Dissemination Identifier'] || r['Dissemination Identifier']) : r['Dissemination Identifier'];
-      if (cancelled.has(key) || cancelled.has(r['Dissemination Identifier'])) continue;
-      if (act === 'NEWT' && keep.has(key)) continue;
-      keep.set(key, r);
-    }
-  }
+// A bounded graph of original ids and correction ids, independent of file and row order.
+function ledger(files, trackAll = false) {
+  const resolved = resolveLifecycle(files.flatMap((f) => f.slim.rows), trackAll ? () => true : entityOf);
   const byDay = new Map();
-  for (const r of keep.values()) {
+  for (const r of resolved.rows) {
     const d = String(r['Execution Timestamp'] || '').slice(0, 10);
     const t = /^\d{4}-\d{2}-\d{2}$/.test(d) ? Date.parse(d + 'T00:00:00Z') : NaN;
-    if (Number.isNaN(t) || [0, 6].includes(new Date(t).getUTCDay())) continue;
+    if (Number.isNaN(t) || new Date(t).toISOString().slice(0, 10) !== d) { resolved.quality.issue_counts.invalid_execution_date = (resolved.quality.issue_counts.invalid_execution_date || 0) + 1; resolved.quality.status = 'partial'; continue; }
+    if ([0, 6].includes(new Date(t).getUTCDay())) continue;
     if (!byDay.has(d)) byDay.set(d, []);
     byDay.get(d).push(r);
   }
+  byDay.quality = resolved.quality;
   return byDay;
 }
-
-// Clean one day's file: drop cancelled (EROR) trades, let corrections (CORR) replace the original record,
-// keep only trades executed on the file date. (Used for the model check; levels come from the ledger.)
 function cleanRows(rows, fileDate) {
-  const cancelled = new Set(rows.filter((r) => r['Action type'] === 'EROR').map((r) => r['Original Dissemination Identifier'] || r['Dissemination Identifier']));
-  const byId = new Map();
-  for (const r of rows) {
-    const act = r['Action type'];
-    if (act !== 'NEWT' && act !== 'CORR') continue;
-    const key = act === 'CORR' ? (r['Original Dissemination Identifier'] || r['Dissemination Identifier']) : r['Dissemination Identifier'];
-    if (cancelled.has(key) || cancelled.has(r['Dissemination Identifier'])) continue;
-    if (act === 'NEWT' && byId.has(key)) continue; // a correction already replaced it
-    byId.set(key, r);
-  }
-  return [...byId.values()].filter((r) => String(r['Execution Timestamp']).slice(0, 10) === fileDate);
+  return ledger([{ date: fileDate, slim: slim(rows) }], true).get(fileDate) || [];
 }
 
 function calibrate(rows) {
@@ -275,7 +289,8 @@ function calibrate(rows) {
     if (!(q > 0 && q < 1 && pct > 0)) continue;
     const T = (exp - exec - DAY_MS) / (365.25 * DAY_MS), accr = (exec + DAY_MS - lastIMM(exec)) / (360 * DAY_MS);
     const C0 = Number(r['Fixed rate-Leg 1']);
-    errs.push(Math.min(...(C0 > 0 ? [C0] : [0.01, 0.05]).map((Cc) => Math.abs(spreadFromUpfront(q > Cc ? pct : -pct, Cc, T, accr) - q))));
+    const candidates = (C0 > 0 ? [C0] : [0.01, 0.05]).map((Cc) => spreadFromUpfront(q > Cc ? pct : -pct, Cc, T, accr)).filter(Number.isFinite);
+    if (candidates.length) errs.push(Math.min(...candidates.map((s) => Math.abs(s - q))));
   }
   return errs.length ? { n: errs.length, median_abs_error_bp: Math.round(median(errs) * 10000 * 10) / 10 } : null;
 }
@@ -284,17 +299,18 @@ function calibrate(rows) {
 function levelsForDay(rawRows, day, prev, cleaned) {
   const rows = cleaned ? rawRows : cleanRows(rawRows, day);
   const baskets = basketLegs(rows);
-  const out = {};
+  const out = { _quality: {} };
   for (const e of ENTITIES) {
     const quoted = [], ups = [];
-    let nBasket = 0;
+    let nBasket = 0, nInvalid = 0, nDomain = 0;
+    const reasons = new Set(), candidates = [];
     for (const r of rows) {
       const t = `${r['Underlying Asset Name'] || ''} ${r['UPI Underlier Name'] || ''} ${r['Underlier ID-Leg 1'] || ''}`.toUpperCase();
       if (!((t.includes(e.match) || t.includes(e.red)) && isCdsRow(r) && eligible(r))) continue;
       const exec = Date.parse(r['Execution Timestamp']);
       const exp = Date.parse(`${r['Expiration Date']}T00:00:00Z`);
       if (Number.isNaN(exec) || Number.isNaN(exp) || exp !== onTheRun5Y(exec)) continue;
-      if (baskets.has(r['Dissemination Identifier'])) { nBasket += 1; continue; }
+      if (baskets.has(r['Dissemination Identifier'])) { nBasket += 1; reasons.add('suspected_basket_leg'); continue; }
       const C = couponOf(r['Fixed rate-Leg 1']);
       const stepIn = exec + DAY_MS, T = (exp - stepIn) / (365.25 * DAY_MS);
       const accr = (stepIn - lastIMM(exec)) / (360 * DAY_MS);
@@ -304,27 +320,37 @@ function levelsForDay(rawRows, day, prev, cleaned) {
       const ufro = String(r['Other payment type'] || '').trim().toUpperCase() === 'UFRO';
       const amt = ufro ? num(r['Other payment amount']) : null;
       const pct = ufro && N && N > 0 && amt !== null ? amt / N : null;
-      if (num(r['Spread-Leg 1'])) {
+      const rawQuote = String(r['Spread-Leg 1'] || '').trim();
+      // Zero is the source's no-quote sentinel, not a priced observation.
+      if (rawQuote && num(rawQuote) !== 0) {
         const q = quotedOf(r['Spread-Leg 1']);
         if (q !== null) quoted.push({ s: q, exec });
+        else { nInvalid += 1; reasons.add('invalid_or_unresolved_quote_units'); }
       } else if (pct !== null && standardCoupon(C)) {
         const Cs = standardCoupon(C);
         // DTCC upfronts are unsigned: compute both readings and resolve below.
-        ups.push({ hi: spreadFromUpfront(Math.abs(pct), Cs, T, accr), lo: spreadFromUpfront(-Math.abs(pct), Cs, T, accr), pct: Math.abs(pct), c: Cs, exec });
-      }
+        ups.push({ hi: upfrontSolution(Math.abs(pct), Cs, T, accr), lo: upfrontSolution(-Math.abs(pct), Cs, T, accr), exec });
+      } else if (pct !== null) { nDomain += 1; reasons.add('unsupported_coupon'); }
+      else reasons.add('missing_price');
     }
-    // Reference for two plausible readings: the day's eligible quotes (a $1 or odd-lot quote is not eligible), else the
-    // last official level.
-    const ref = quoted.length ? median(quoted.map((q) => q.s)) : (prev && prev[e.id] ? prev[e.id].bp1 / 10000 : null);
     const implied = [];
-    let nRef = 0, nAmb = 0;
+    let nAmb = 0;
     for (const u of ups) {
-      const { s, by } = resolveUpfront(u.hi, u.lo, u.c, ref, u.pct);
-      if (s === null) { nAmb += 1; continue; }
-      if (by !== 'trade') nRef += 1;
+      candidates.push(...[u.hi, u.lo].filter((x) => x.error === null).map((x) => x.spread));
+      const { s, by } = resolveUpfront(u.hi, u.lo);
+      if (s === null) {
+        if (by === 'ambiguous') { nAmb += 1; reasons.add('ambiguous_upfront_sign'); }
+        else { nDomain += 1; reasons.add('model_domain_error'); [u.hi, u.lo].forEach((x) => { if (x.error && x.error !== 'no_nonnegative_hazard_root') reasons.add(x.error); }); }
+        continue;
+      }
       implied.push({ s, exec: u.exec });
     }
     const priced = quoted.concat(implied);
+    if (!priced.length) reasons.add('no_accepted_price');
+    out._quality[e.id] = { accepted_trades: priced.length, ambiguous: nAmb, model_domain_errors: nDomain,
+      invalid_quotes: nInvalid, basket_legs: nBasket,
+      candidate_interval_bp: candidates.length ? { low: Math.round(Math.min(...candidates) * 100000) / 10, high: Math.round(Math.max(...candidates) * 100000) / 10 } : null,
+      reasons: [...reasons].sort() };
     if (!priced.length) { out[e.id] = null; continue; }
     const vals = priced.map((x) => x.s), med = median(vals);
     // Official level: median of all priced trades. Quoted and upfront-implied medians are reported apart, with the kind.
@@ -332,28 +358,47 @@ function levelsForDay(rawRows, day, prev, cleaned) {
     const kind = quoted.length && implied.length ? 'mixed' : quoted.length ? 'quoted' : 'upfront_implied';
     out[e.id] = { bp: Math.round(med * 10000), bp1: Math.round(med * 10000 * 10) / 10, kind, trades: vals.length, quoted: quoted.length,
       quoted_bp: bp1(quoted.map((q) => q.s)), upfront_implied_bp: bp1(implied.map((x) => x.s)),
-      last_trade: new Date(Math.max(...priced.map((x) => x.exec))).toISOString(), sign_from_reference: nRef, ambiguous: nAmb, basket_legs: nBasket };
+      last_trade: new Date(Math.max(...priced.map((x) => x.exec))).toISOString(), sign_from_reference: 0, ambiguous: nAmb, basket_legs: nBasket,
+      model_domain_errors: nDomain, invalid_quotes: nInvalid };
   }
   return out;
 }
 
-// All intraday files published so far for one day, concatenated. Files are numbered from 1 with no gaps;
-// a wave whose last file is missing is the end. Returns null if there are none.
+// Intraday is explicitly provisional. A hole, transport failure or hard stop can never imply a complete day.
 async function intradayFor(iso) {
   const stem = `https://pddata.dtcc.com/ppd/api/report/intraday/sec/SEC_SLICE_CREDITS_${iso.replace(/-/g, '_')}_`;
   const rows = [];
   let n = 1, count = 0;
   while (n <= SLICE_MAX) {
-    const batch = await Promise.all(Array.from({ length: SLICE_WAVE }, (_, i) => n + i).map(async (k) => {
-      const buf = await getBuffer(stem + k + '.zip');
-      if (!buf) return null;
-      try { return parseCSV(unzipFirst(buf).toString('utf8')); } catch (e) { return null; }
-    }));
-    batch.forEach((b) => { if (b) { count += 1; rows.push(...b); } });
-    if (!batch[batch.length - 1]) break;
+    const batch = await Promise.all(Array.from({ length: Math.min(SLICE_WAVE, SLICE_MAX - n + 1) }, (_, i) => readSourceFile(stem + (n + i) + '.zip')));
+    let sawMissing = false;
+    for (const f of batch) {
+      if (f.status === 'missing') { sawMissing = true; continue; }
+      if (f.status !== 'available' || sawMissing) return { rows: [], slices: count, status: 'invalid', reason: sawMissing ? 'intraday_slice_gap' : 'intraday_slice_error' };
+      rows.push(...f.rows); count += 1;
+    }
+    if (sawMissing) return { rows, slices: count, status: count ? 'provisional' : 'missing' };
     n += SLICE_WAVE;
   }
-  return count ? { rows, slices: count } : null;
+  return { rows: [], slices: count, status: 'invalid', reason: 'intraday_slice_limit' };
+}
+
+function sourceQuality(days, attempts, present, lifecycle) {
+  const reasons = [];
+  const invalid = attempts.filter((f) => f.status === 'invalid');
+  const missing = attempts.filter((f) => f.status === 'missing');
+  const errors = attempts.filter((f) => f.status === 'error');
+  if (invalid.length) reasons.push('invalid_source_file');
+  if (missing.length) reasons.push('requested_file_unavailable');
+  if (errors.length) reasons.push('source_transport_error');
+  if (present.some((f) => f.intraday)) reasons.push('intraday_provisional');
+  if (lifecycle.status !== 'complete') reasons.push('lifecycle_quarantine');
+  const status = invalid.length ? 'invalid' : !present.length ? 'unavailable' : reasons.length ? 'partial' : 'complete';
+  return { status, calculation_eligible: status === 'complete', reasons,
+    scope: 'requested_files_in_bounded_window', requested_dates: days.slice().sort(),
+    available_dates: present.map((f) => f.date), missing_dates: missing.map((f) => f.date),
+    invalid_dates: invalid.map((f) => f.date), error_dates: errors.map((f) => f.date),
+    lifecycle, bounded_history: true, point_in_time_verified: false, settlement_eligible: false };
 }
 
 module.exports = async (req, res) => {
@@ -364,21 +409,19 @@ module.exports = async (req, res) => {
     if (d.getUTCDay() === 0 || d.getUTCDay() === 6) continue;
     days.push(d.toISOString().slice(0, 10));
   }
-  const recent = days.slice(0, 2); // the two latest weekdays may not have an end-of-day file yet
-  const intraday = {};
-  const [files] = await Promise.all([
-    Promise.all(days.map(async (iso) => {
-      const name = `SEC_CUMULATIVE_CREDITS_${iso.replace(/-/g, '_')}.zip`;
-      const buf = await getBuffer(`https://pddata.dtcc.com/ppd/api/report/cumulative/sec/${name}`);
-      if (!buf) return null;
-      try { return { date: iso, rows: parseCSV(unzipFirst(buf).toString('utf8')) }; } catch (e) { return null; }
-    })),
-    Promise.all(recent.map(async (iso) => { intraday[iso] = await intradayFor(iso); })),
-  ]);
-  recent.forEach((iso) => {
+  const attempts = await Promise.all(days.map(async (iso) => {
+    const name = `SEC_CUMULATIVE_CREDITS_${iso.replace(/-/g, '_')}.zip`;
+    return { date: iso, ...await readSourceFile(`https://pddata.dtcc.com/ppd/api/report/cumulative/sec/${name}`) };
+  }));
+  const files = attempts.map((f) => f.status === 'available' ? f : null);
+  // Only ask for slices when a recent cumulative file is genuinely not published. Errors never become empty days.
+  await Promise.all(days.slice(0, 2).map(async (iso) => {
     const i = days.indexOf(iso);
-    if (!files[i] && intraday[iso]) files[i] = { date: iso, rows: intraday[iso].rows, intraday: true, slices: intraday[iso].slices };
-  });
+    if (attempts[i].status !== 'missing') return;
+    const f = await intradayFor(iso);
+    if (f.status === 'provisional') files[i] = { date: iso, rows: f.rows, intraday: true, slices: f.slices };
+    if (f.status === 'invalid') attempts[i] = { date: iso, status: 'invalid', reason: f.reason };
+  }));
   // One ledger over every file fetched: a cancellation or correction applies whichever later file it arrives in, and a
   // late report is priced on the day it was executed. The model check runs on each end-of-day file as published.
   const present = files.filter(Boolean).sort((a, b) => (a.date < b.date ? -1 : 1));
@@ -386,9 +429,9 @@ module.exports = async (req, res) => {
   const meta = new Map(present.map((f) => [f.date, f]));
   const got = [];
   let prev = null;
-  [...byDay.keys()].filter((d) => present.length && d >= present[0].date).sort().forEach((d) => {
+  [...new Set([...byDay.keys(), ...present.map((f) => f.date)])].filter((d) => present.length && d >= present[0].date).sort().forEach((d) => {
     const f = meta.get(d) || { date: d };
-    const levels = levelsForDay(byDay.get(d), d, prev, true);
+    const levels = levelsForDay(byDay.get(d) || [], d, prev, true);
     levels._calibration = f.rows && !f.intraday ? calibrate(cleanRows(f.rows, d)) : null;
     got.push({ date: d, levels, intraday: !!f.intraday, slices: f.slices || null });
     prev = Object.assign({}, prev || {}, ...ENTITIES.filter((e) => levels[e.id]).map((e) => ({ [e.id]: levels[e.id] })));
@@ -397,7 +440,8 @@ module.exports = async (req, res) => {
     const series = got.filter((f) => f.levels[e.id]).map((f) => Object.assign({ date: f.date, bp: f.levels[e.id].bp, trades: f.levels[e.id].trades, kind: f.levels[e.id].kind, sign_from_reference: f.levels[e.id].sign_from_reference }, f.intraday ? { intraday: true } : {}));
     const latest = series[series.length - 1] || null;
     const lastFile = got.filter((f) => f.levels[e.id]).pop();
-    return { id: e.id, name: e.name, red: e.red, tenor: '5Y', latest, rating: latest ? ratingFor(e.id, latest.bp) : null, last_trade: lastFile ? lastFile.levels[e.id].last_trade : null, series };
+    const quality_series = got.map((f) => ({ date: f.date, ...(f.levels._quality && f.levels._quality[e.id] || {}) }));
+    return { id: e.id, name: e.name, red: e.red, tenor: '5Y', latest, quality_series, rating: latest ? ratingFor(e.id, latest.bp) : null, last_trade: lastFile ? lastFile.levels[e.id].last_trade : null, series };
   });
   res.setHeader('content-type', 'application/json; charset=utf-8');
   const anyIntraday = got.some((f) => f.intraday);
@@ -405,6 +449,8 @@ module.exports = async (req, res) => {
   res.setHeader('access-control-allow-origin', '*');
   res.status(200).send(JSON.stringify({
     updated: new Date().toISOString(),
+    decoder_version: 'dtcc-strict-v1', research_only: true, settlement_eligible: false,
+    source_quality: sourceQuality(days, attempts, present, byDay.quality),
     source: 'DTCC Data Repository (U.S.) LLC, SEC public dissemination of security-based swaps',
     source_url: 'https://pddata.dtcc.com/ppd/secdashboard',
     files: present.map((f) => f.date),
@@ -418,10 +464,11 @@ module.exports = async (req, res) => {
       source: 'Groundbreaker, "Mark to Swap: How the Market is Mispricing the AI Boom" (20 Nov 2026), after Moody’s Market Implied Ratings',
       source_url: 'https://www.groundbrkr.com/p/mark-to-swap-how-the-market-is-mispricing',
     },
-    method: 'Median of the day’s eligible on-the-run 5-year trades: USD, senior, $1M or more, no package, novation, non-standard or post-priced terms, and no basket legs (an upfront matching a trade on another of these names within 120 seconds). One ledger across the files fetched: cancellations and corrections apply whichever later file they arrive in, and a late report counts on its execution day, so a day can be revised until the next file is in. Quoted spreads used as reported; upfront (UFRO) payments on 1% or 5% coupons converted with a flat-hazard model (40% recovery, 4.5% rate); coupons written in percent normalised. DTCC upfronts are unsigned: a reading under 10 bp (1% coupon) or 100 bp (5% coupon) is impossible, so the trade decides alone; otherwise the reading nearer the day’s quoted median, else the previous level, is taken, and sign_from_reference counts those trades. kind says what a level rests on: quoted, upfront_implied (a model) or mixed. CoreWeave has no quoted 5-year spread, so every CoreWeave level is upfront_implied. Days marked intraday use the trades published so far that day. Same rules and tests: github.com/gagattzo/acsi-lab (harness/dtcc.py).',
+    method: 'Research candidate: median of eligible on-the-run 5-year USD senior trades of $1M or more, excluding reported packages, novations, non-standard and post-priced terms. Matching upfront fractions across eligible names within 120 seconds are quarantined as suspected basket legs; this heuristic does not prove basket membership. Lifecycle chains are resolved within the fetched file window; late reports, corrections and cancellations can revise history. Unsigned UFRO payments on standard 1% or 5% coupons are inverted under fixed 40% recovery and 4.5% discount-rate assumptions. Two distinct feasible signs are ambiguous and excluded; quotes, previous levels and upfront size never choose the sign. A numerical-domain failure is excluded, not treated as an impossible economic sign. quality_series records exclusions even when no daily price exists. This simplified model is not independently ISDA validated, and the research series is not settlement eligible. kind distinguishes quoted, upfront_implied and mixed observations. Intraday observations are provisional.',
   }));
 };
 
 // Shared with /api/tape (not a route).
-module.exports.model = { spreadFromUpfront, lastIMM, onTheRun5Y };
-module.exports._test = { levelsForDay, ledger, slim, eligible, resolveUpfront, parseCSV, unzipFirst, impliedRating, ratingFor };
+module.exports.model = { spreadFromUpfront, upfrontSolution, resolveUpfront, quotedOf, lastIMM, onTheRun5Y };
+module.exports._test = { levelsForDay, ledger, slim, eligible, resolveUpfront, parseCSV, unzipFirst, impliedRating, ratingFor, sourceQuality, readSourceFile, intradayFor };
+Object.assign(module.exports._test, { upfrontSolution, spreadFromUpfront, legs, quotedOf });
