@@ -1,2 +1,10 @@
 node_modules/
 .vercel/
+private_data/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.pem
+!config/archive_public.pem
+
+source_archives/

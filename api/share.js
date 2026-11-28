@@ -1,22 +1,23 @@
 // GET /s/<stamp> (rewritten to /api/share?id=<stamp>) -> a tiny page whose link preview is the
 // live share card, then sends people on to the index. Each stamp is a new URL, so X, LinkedIn
 // and Telegram fetch a fresh card instead of a cached one.
-const { loadData, computeIndex, esc, baseUrl } = require('./_acsi');
+const { loadData, computeIndex, liveIndex, getLiveContext, esc, baseUrl } = require('./_acsi');
 
-module.exports = (req, res) => {
+module.exports = async (req, res) => {
   const base = baseUrl(req);
   const id = String((req.query && req.query.id) || '').replace(/[^0-9A-Za-z-]/g, '').slice(0, 32) || 'latest';
   let title = 'AI Credit Stress Index';
   let desc = 'Where the stress in AI infrastructure sits: in the debt that financed the build-out, or in what the GPUs earn. Weekly, with live CDS and crowd odds.';
   try {
     const I = computeIndex(loadData());
-    if (I.G !== null) {
-      title = 'AI Credit Stress Index: ' + I.state.toLowerCase() + ', live';
-      desc = 'The live stress gap between AI-infrastructure debt and GPU rents, re-priced with every DTCC CDS trade (method v0.2). ' + desc;
-    }
+    const live = await getLiveContext(baseUrl(req));
+    const L = liveIndex(I, live.cds);
+    title = 'AI Credit Stress Index: ' + (L ? L.gapText : I.gapText) + ' · ' + (L ? 'CDS as of ' + L.date : 'weekly ' + I.asOf);
+    desc = L ? 'Method v0.2. Oracle CDS observed ' + L.source_dates.ORCL + '; CoreWeave CDS observed ' + L.source_dates.CRWV + '. GPU inputs held at the weekly edition. Bond research is separate.' : 'Current CDS update unavailable. Frozen weekly edition ' + I.asOf + ', method ' + I.method + '.';
+
   } catch (e) { /* keep the generic text */ }
   const page = base + '/s/' + id;
-  const img = base + '/api/og?v=' + encodeURIComponent(id);
+  const img = base + '/api/og?release=20261128-repair&v=' + encodeURIComponent(id);
   const html = '<!doctype html><html lang="en"><head><meta charset="utf-8">'
     + '<meta name="viewport" content="width=device-width, initial-scale=1">'
     + '<title>' + esc(title) + '</title>'
@@ -39,6 +40,6 @@ module.exports = (req, res) => {
     + '<script>location.replace("/")</script></body></html>';
   res.statusCode = 200;
   res.setHeader('content-type', 'text/html; charset=utf-8');
-  res.setHeader('cache-control', 'public, s-maxage=86400');
+  res.setHeader('cache-control', 'public, s-maxage=60');
   res.end(html);
 };

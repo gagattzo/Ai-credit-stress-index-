@@ -53,7 +53,7 @@ function computeIndex(D) {
     asOf: ED.as_of, method: ED.method, label: ED.label,
     F, A, G, Fi: r0(F), Ai: r0(A), Gi: r0(G), gapText: signed(r0(G)),
     Fb: F === null ? 'Insufficient data' : band(F), Ab: A === null ? 'Insufficient data' : band(A), state,
-    fin, dead, inputs: D.inputs,
+    fin, dead, inputs: D.inputs, loanDate,
   };
 }
 
@@ -61,29 +61,7 @@ function computeIndex(D) {
 // CoreWeave's. No ceiling: past the distress line a score keeps rising. Loans and GPU rents hold at the edition.
 // Also returns the same day on v0.1 (capped at 100) and v0.2 on the edition date, so changes compare like with like.
 // Returns null when there is nothing to re-price.
-function liveIndex(I, cds, trace) {
-  if (!cds || !Array.isArray(cds.entities) || I.A === null || !I.fin || I.fin.length < 2) return null;
-  const ent = (id) => cds.entities.find((e) => e.id === id && e.latest);
-  const o = ent('ORCL');
-  const tLatest = trace && trace.daily && trace.daily.length ? trace.daily[trace.daily.length - 1] : null;
-  if (!o) return null;
-  const sc = (id, raw, cap) => { const r = I.inputs.find((x) => x.id === id); const calm = Number(r.calm), dis = Number(r.distress); const v = Math.max(0, (100 * (raw - calm)) / (dis - calm)); return cap ? Math.min(100, v) : v; };
-  const at = (e, d) => { let v = null; if (e && e.series) e.series.forEach((p) => { if (p.date <= d) v = p; }); return v; };
-  const traceAt = (d) => { let v = null; if (trace && trace.daily) trace.daily.forEach((p) => { if (p.date <= d) v = p; }); return v; };
-  
-  const calc = (po, pc_trace, cap) => {
-    const s = I.fin.map((r) => (r.id === 'F1' && pc_trace ? sc('F1', pc_trace.g_spread_issuer_capped_bp, cap) : r.id === 'F2' && po ? sc('F2', po.bp, cap) : cap ? r.score : r.open));
-    const F = s.reduce((t, v) => t + v, 0) / s.length; return { F, G: F - I.A };
-  };
-  
-  const now = calc(o.latest, tLatest, false), v01 = calc(o.latest, tLatest, true);
-  const ref = calc(at(o, I.asOf), traceAt(I.asOf), false);
-  const one = (v) => (v >= 0.05 ? '+' : v <= -0.05 ? '\u2212' : '') + Math.abs(v).toFixed(1);
-  const G = now.G, F = now.F;
-  const state = G >= I.dead ? 'Stress sits in the debt' : G <= -I.dead ? 'Stress sits in the GPUs' : 'Aligned';
-  return { method: 'v0.2', F, A: I.A, G, gapText: one(G), v01G: v01.G, v01Text: one(v01.G), refG: ref.G, refText: one(ref.G),
-    closeText: one(I.G), Fb: band(F), state, date: [o.latest.date, tLatest ? tLatest.date : null].filter(Boolean).sort().pop() };
-}
+const { liveIndex } = require('../headline');
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const fmtDay = (iso) => { const d = new Date(String(iso).slice(0, 10) + 'T00:00:00Z'); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()]; };
@@ -91,13 +69,14 @@ const fmtDay = (iso) => { const d = new Date(String(iso).slice(0, 10) + 'T00:00:
 // Live context for the card, read from this deployment's own cached endpoints. Never required.
 // Kept short: X's crawler gives up on slow images, so a fast card beats a complete one.
 async function getLiveContext(base, ms = 1800) {
-  const get = async (p) => {
+  const get = async (p, budget = ms) => {
     const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), ms);
+    const t = setTimeout(() => ctrl.abort(), budget);
     try { const r = await fetch(base + p, { signal: ctrl.signal }); return r.ok ? await r.json() : null; }
     catch (e) { return null; } finally { clearTimeout(t); }
   };
-  const [live, cds, trace] = await Promise.all([get('/api/live'), get('/api/cds'), get('/api/trace')]);
+  // Match the page's CDS deadline; an unrelated context request has a shorter budget.
+  const [live, cds] = await Promise.all([get('/api/live'), get('/api/cds', 12000)]);
   const out = { updated: null, items: [] };
   const m0 = live && live.polymarket && live.polymarket.markets && live.polymarket.markets[0];
   if (m0 && typeof m0.yes === 'number') {
@@ -106,16 +85,11 @@ async function getLiveContext(base, ms = 1800) {
   }
   const ent = (id) => cds && Array.isArray(cds.entities) ? cds.entities.find((e) => e.id === id && e.latest) : null;
   const fmtBp = (v) => Math.round(v).toLocaleString('en-US') + ' bp';
-  const oc = ent('ORCL');
-  if (trace && trace.daily && trace.daily.length) {
-    const latest = trace.daily[trace.daily.length - 1];
-    out.items.push({ k: 'trace', label: 'AI Infra G-Spread', long: '24-Bond AI Infra G-Spread (Issuer-Capped) ' + latest.g_spread_issuer_capped_bp + ' bp', value: latest.g_spread_issuer_capped_bp + ' bp' });
-    if (!out.updated) out.updated = trace.updated;
-  }
+  const cw = ent('CRWV'), oc = ent('ORCL');
+  if (cw) out.items.push({ k: 'crwv', label: 'CRWV 5Y CDS', long: 'CoreWeave 5Y CDS ' + fmtBp(cw.latest.bp) + ' (' + fmtDay(cw.latest.date) + ')', value: fmtBp(cw.latest.bp) });
   if (oc) out.items.push({ k: 'orcl', label: 'ORCL 5Y CDS', long: 'Oracle 5Y CDS ' + fmtBp(oc.latest.bp) + ' (' + fmtDay(oc.latest.date) + ')', value: fmtBp(oc.latest.bp) });
   if (!out.updated && cds) out.updated = cds.updated;
   out.cds = cds;
-  out.trace = trace;
   return out;
 }
 

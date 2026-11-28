@@ -15,18 +15,21 @@
   ],
   "functions": {
     "api/og.js": {
-      "includeFiles": "{data.js,api/_fonts/**}",
+      "includeFiles": "{data.js,headline.js,api/_fonts/**}",
       "memory": 1024,
       "maxDuration": 20
     },
     "api/share.js": {
-      "includeFiles": "data.js"
+      "includeFiles": "{data.js,headline.js}"
     },
     "api/cds.js": {
       "maxDuration": 30
     },
     "api/lab.js": {
       "maxDuration": 15
+    },
+    "api/trace.js": {
+      "includeFiles": "{data/acsi_bond_manifest.json,data/acsi_bond_spreads_daily.json,data/acsi_bond_universe_latest.json}"
     }
   }
 }

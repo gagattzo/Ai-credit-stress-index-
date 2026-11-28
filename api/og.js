@@ -54,16 +54,16 @@ function sideBlock(label, v, b) {
 }
 
 function card(I, live) {
-  const LV = live && live.cds ? liveIndex(I, live.cds, live.trace) : null;
+  const LV = live && live.cds ? liveIndex(I, live.cds) : null;
   const logo = h('svg', { width: 24, height: 24 }, { type: 'path', props: { d: 'M5 22 L12 15 L17 18.5 L27 8', stroke: C.green, strokeWidth: 3, fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } });
   logo.props.viewBox = '0 0 32 32';
-  const stateCol = I.state === 'Aligned' || I.G === null ? C.muted : C.orange;
+  const stateCol = (LV ? LV.state : I.state) === 'Aligned' || I.G === null ? C.muted : C.orange;
   const when = live && live.items.length ? stamp(live.updated) : null;
   const bottom = live && live.items.length
     ? h('div', { width: 1080, alignItems: 'center', flexWrap: 'wrap' },
         h('div', { alignItems: 'center', marginRight: 28 },
           h('div', { width: 12, height: 12, borderRadius: 6, backgroundColor: C.green, boxShadow: '0 0 0 5px rgba(69,176,140,.22)' }),
-          h('div', mono(16, C.green, 600, { marginLeft: 13, letterSpacing: 1 }), 'LIVE' + (when ? ' · ' + when : ''))),
+          h('div', mono(16, C.green, 600, { marginLeft: 13, letterSpacing: 1 }), 'SOURCE OBSERVATIONS')),
         live.items.map((it, i) => h('div', { alignItems: 'baseline', marginRight: i === live.items.length - 1 ? 0 : 28 },
           h('div', mono(16, C.muted, 400), it.label),
           h('div', mono(20, C.fg, 600, { marginLeft: 9 }), it.value))))
@@ -79,10 +79,10 @@ function card(I, live) {
       h('div', mono(18, C.muted, 400), 'aistress.si')),
     h('div', { width: 1080, flexGrow: 1, marginTop: 24 },
       h('div', { flexDirection: 'column', width: 562, justifyContent: 'center' },
-        h('div', mono(18, LV ? C.green : C.muted, LV ? 600 : 400, { letterSpacing: 2 }), LV ? 'STRESS GAP · LIVE · ' + longDate(LV.date) : 'STRESS GAP · WEEKLY · ' + longDate(I.asOf)),
+        h('div', mono(18, LV ? C.green : C.muted, LV ? 600 : 400, { letterSpacing: 2 }), LV ? 'STRESS GAP · CDS AS OF ' + longDate(LV.date) : 'STRESS GAP · WEEKLY · ' + longDate(I.asOf)),
         h('div', { fontFamily: 'Inter', fontWeight: 800, fontSize: LV ? 172 : 190, lineHeight: 1, letterSpacing: LV ? -8 : -9, color: C.fg, marginTop: 4 }, LV ? LV.gapText : I.gapText),
         h('div', { fontFamily: 'Inter', fontWeight: 700, fontSize: 40, letterSpacing: -1, color: stateCol, marginTop: 6 }, LV ? LV.state : I.state),
-        LV ? h('div', mono(17, C.muted, 400, { marginTop: 12, letterSpacing: 1 }), 'PRICED FROM DTCC CDS TRADES') : null),
+        LV ? h('div', mono(17, C.muted, 400, { marginTop: 12, letterSpacing: 1 }), 'METHOD v0.2 · ORCL ' + LV.source_dates.ORCL + ' · CRWV ' + LV.source_dates.CRWV) : null),
       h('div', { width: 518, flexDirection: 'column', justifyContent: 'center', paddingLeft: 47, borderLeft: '1px solid ' + C.line },
         sideBlock('FINANCING STRESS · DEBT', LV ? LV.F : I.F, LV ? LV.Fb : I.Fb),
         h('div', { height: 34 }),
@@ -101,13 +101,8 @@ module.exports = async (req, res) => {
     const buf = new Resvg(svg, { fitTo: { mode: 'width', value: 1200 } }).render().asPng();
     res.statusCode = 200;
     res.setHeader('content-type', 'image/png');
-    // A stamped share card (?v=) is a frozen moment: keep it at the edge for a week once it has
-    // the full live row. If the live row came back short (cold caches), keep it briefly so the
-    // next crawler fetch gets the fuller card.
-    const full = !live || live.items.length >= 3;
-    res.setHeader('cache-control', q.v && full
-      ? 'public, max-age=3600, s-maxage=604800, stale-while-revalidate=604800'
-      : 'public, s-maxage=120, stale-while-revalidate=3600');
+    // A stamped URL is not immutable storage. Never present a week-old cached live mark.
+    res.setHeader('cache-control', 'public, s-maxage=60, stale-while-revalidate=60');
     res.setHeader('content-length', String(buf.length));
     res.end(buf);
   } catch (e) {
