@@ -6,3 +6,5 @@ __pycache__/
 *.pyc
 *.pem
 !config/archive_public.pem
+
+source_archives/
