@@ -1991,6 +1991,14 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
       }
       meta.append((e.latest.intraday ? 'TODAY' : fmtShort(e.latest.date).toUpperCase()) + ' · ' + e.latest.trades + (e.latest.trades === 1 ? ' TRADE' : ' TRADES') + (prev ? ' · ' + (e.latest.bp >= prev.bp ? '▲ ' : '▼ ') + f0(Math.abs(e.latest.bp - prev.bp)) + ' VS ' + fmtShort(prev.date).toUpperCase() : ''));
       if (e.last_trade) { meta.appendChild(el('br')); meta.append('LAST TRADE ' + d3.utcFormat('%H:%M UTC')(new Date(e.last_trade)) + ' · '); var ag = el('span'); ag.setAttribute('data-ago', e.last_trade); meta.appendChild(ag); }
+      // The side of the coupon for an unsigned upfront came from a dated public mark: name it and link it.
+      var mk = e.latest.sign_mark_date && j.sign_attestations && Array.isArray(j.sign_attestations.marks) ? j.sign_attestations.marks.filter(function (m) { return m.entity === e.id && m.date === e.latest.sign_mark_date; })[0] : null;
+      if (mk) {
+        meta.appendChild(el('br')); meta.append('ABOVE ITS COUPON PER ');
+        if (mk.reported_bp < 500 && e.id === 'CRWV') meta.lastChild.textContent = meta.lastChild.textContent.replace('ABOVE', 'BELOW');
+        var ml = el('a', null, (mk.reported_by.split(',')[0] + ' ' + fmtShort(mk.date)).toUpperCase()); ml.href = mk.url; ml.rel = 'noopener'; ml.target = '_blank'; meta.appendChild(ml);
+        meta.append(' · ' + f0(mk.reported_bp) + ' BP');
+      }
       r.appendChild(meta); host.appendChild(r);
       if (e.id === 'ORCL' || e.id === 'CRWV') LIVE.cdsTick = (LIVE.cdsTick || []).filter(function (t) { return t.id !== e.id; }).concat([{ id: e.id, s: e.id === 'ORCL' ? 'Insure Oracle debt' : 'Insure CoreWeave debt', v: (e.latest.bp / 100).toFixed(e.id === 'ORCL' ? 2 : 1) + '%/yr', c: prev ? (e.latest.bp >= prev.bp ? '▲ ' : '▼ ') + (Math.abs(e.latest.bp - prev.bp) / 100).toFixed(e.id === 'ORCL' ? 2 : 1) : null, cc: prev && e.latest.bp >= prev.bp ? C.red : C.green, n: e.latest.intraday ? 'today' : fmtShort(e.latest.date) }]);
     });
@@ -2006,8 +2014,8 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     note.append('Daily median of on-the-run 5-year trades reported to DTCC under the SEC\u2019s swap rules: USD, senior, $1M or more, no packages or novations; cancellations and corrections count whenever they are filed (DTCC is one of two repositories, so some trades are missing). Quoted spreads are used as reported; upfront prices are converted with a simplified ISDA-style model (flat hazard, 40% recovery). ');
     if (j.calibration) note.append('Model check on ' + fmtShort(j.calibration.date) + ': ' + j.calibration.n + ' trades reported both a quote and an upfront, and the model reproduces the quote with a median error of ' + j.calibration.median_abs_error_bp + ' bp. ');
     if (j.rating_grid) note.append('"Priced like" is the rating whose median 5-year CDS sits closest on Groundbreaker’s grid (after Moody’s Market Implied Ratings), next to S&P’s rating. ');
-    note.append('Unsigned upfronts with two valid model prices are excluded; a nearby quote does not choose the sign. Days with few trades remain research observations, not a settlement fixing. ');
-    if(j.source_quality && j.source_quality.calculation_eligible===false) note.append('Source checks failed or coverage is incomplete; the headline uses its dated weekly edition. ');
+    note.append('DTCC upfronts are unsigned, so a trade can have two valid model prices, one on each side of its coupon. The side then comes from the latest dated public CDS mark for that name (linked above), at most 21 days old and clearly away from the coupon; near the coupon, or with no recent mark, the trade is excluded. The DTCC trades, not the mark, set the level, and a nearby quote never chooses the sign. Days with few trades remain research observations, not a settlement fixing. ');
+    if (j.source_quality && j.source_quality.calculation_eligible === false) note.append('Source checks flagged ' + ((j.source_quality.reasons || []).join(', ').replace(/_/g, ' ') || 'a problem') + '. The headline is withheld only when a flag can reach the CDS levels it uses; otherwise it is listed as a note in /api/index. ');
     if (j.intraday && j.intraday.length) note.append('Today\u2019s levels use the trades DTCC has published so far, a few minutes behind execution; dealers may report up to 24 hours late, and a name with no 5-year trade today keeps its last day. ');
     if (/DTCC/.test(f2.source)) note.append('The index\u2019s Oracle input comes from this tape: ' + f2.raw + ' bp on ' + fmtShort(f2.obs_date) + '. ');
     else if (same) note.append('Cross-check: the index uses ' + f2.raw + ' bp for Oracle on ' + fmtShort(f2.obs_date) + ' from a press report; the tape gives ' + f0(same.bp) + ' bp that day (' + same.trades + ' trades). ');

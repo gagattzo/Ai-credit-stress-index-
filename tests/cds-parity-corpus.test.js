@@ -24,7 +24,7 @@ function decode() {
   const days = {};
   let prev = null;
   for (const d of [...byDay.keys()].filter((x) => x >= corpus.files[0].date).sort()) {
-    const out = levelsForDay(byDay.get(d), d, prev, true);
+    const out = levelsForDay(byDay.get(d), d, prev, true, corpus.attestations);
     days[d] = out;
     prev = Object.assign({}, prev || {}, ...ENTITIES.filter((e) => out[e]).map((e) => ({ [e]: out[e] })));
   }
@@ -42,14 +42,16 @@ test('the fixture is intact and not empty', () => {
   const priced = Object.values(expected.days).flatMap((d) => ENTITIES.filter((e) => d[e].level));
   assert.ok(Object.keys(expected.days).length >= 5 && priced.length >= 9);
   assert.deepEqual([...new Set(priced)].sort(), ['CRWV', 'META', 'ORCL']);
-  assert.equal(expected.decoder_version, 'dtcc-strict-v2');
+  assert.equal(expected.decoder_version, 'dtcc-attested-v3');
+  assert.equal(require('../api/cds')._test.DECODER_VERSION, expected.decoder_version);
+  assert.ok(corpus.attestations && corpus.attestations.marks.length >= 4);
 });
 
 test('the JavaScript decoder reproduces the lab decoder on every day, name and diagnostic', () => {
   const { days, quality } = decode();
   assert.deepEqual(Object.keys(days).sort(), Object.keys(expected.days).sort());
   const lq = expected.ledger_quality;
-  for (const k of ['status', 'issue_counts', 'quarantined_lineages', 'orphan_lineages', 'cancelled_lineages', 'effective_trades']) {
+  for (const k of ['status', 'issue_counts', 'quarantined_lineages', 'orphan_lineages', 'cancelled_lineages', 'effective_trades', 'input_impact']) {
     assert.deepEqual(quality[k], lq[k], `ledger ${k}`);
   }
   let compared = 0;
@@ -62,10 +64,11 @@ test('the JavaScript decoder reproduces the lab decoder on every day, name and d
         assert.equal(got.kind, want.level.official_kind, where);
         assert.equal(got.trades, want.level.official_trades, where);
         assert.equal(got.quoted, want.level.quoted_trades, where);
+        assert.equal(got.sign_attested, want.level.n_sign_attested, `${where}: attested`);
         compared += 1;
       }
       const wq = want.quality;
-      for (const k of ['accepted_trades', 'ambiguous', 'model_domain_errors', 'invalid_quotes', 'basket_legs']) assert.equal(gq[k], wq[k], `${where}: ${k}`);
+      for (const k of ['accepted_trades', 'ambiguous', 'model_domain_errors', 'invalid_quotes', 'basket_legs', 'sign_attested']) assert.equal(gq[k], wq[k], `${where}: ${k}`);
       assert.deepEqual([...gq.reasons].sort(), [...wq.reasons].sort(), `${where}: reasons`);
       if (wq.candidate_interval_bp) {
         assert.ok(Math.abs(gq.candidate_interval_bp.low - wq.candidate_interval_bp.low) <= BP, `${where}: interval low`);

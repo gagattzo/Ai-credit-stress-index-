@@ -1,7 +1,7 @@
 // Synthetic integrity cases: sign direction is evidence, never a fitted floor/reference.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { levelsForDay, upfrontSolution, spreadFromUpfront, resolveUpfront, legs, quotedOf, quoteStatus, QUOTE_FLOOR } = require('../api/cds')._test;
+const { levelsForDay, upfrontSolution, spreadFromUpfront, resolveUpfront, legs, quotedOf, quoteStatus, QUOTE_FLOOR, SIGN_ATTESTATIONS } = require('../api/cds')._test;
 const { lastIMM } = require('../api/cds').model;
 const DAY = '2026-11-24';
 const row = (kw = {}) => ({
@@ -13,7 +13,10 @@ const row = (kw = {}) => ({
   'UPI FISN': 'NA/CDS Corp SN Sr', 'Package indicator': 'FALSE', 'Non-standardized term indicator': 'FALSE',
   'Post-priced swap indicator': 'false', ...kw,
 });
-const classify = (rows, prev = null) => levelsForDay(rows, DAY, prev, false);
+// These strict-resolver cases run without public marks: quotes and previous levels must not decide a sign.
+// tests/cds-attested-side.test.js covers the marks.
+const NO_MARKS = { ...SIGN_ATTESTATIONS, marks: [] };
+const classify = (rows, prev = null) => levelsForDay(rows, DAY, prev, false, NO_MARKS);
 
 test('inversion recovers supported roots including both boundaries', () => {
   for (const hazard of [0, .001, .02, .3, 3]) {
@@ -48,7 +51,7 @@ test('an ambiguous day has an interval and count even though its price is null',
   const q = out._quality.CRWV;
   assert.equal(q.accepted_trades, 0); assert.equal(q.ambiguous, 1);
   assert.ok(q.candidate_interval_bp.low < 100 && q.candidate_interval_bp.high > 100);
-  assert.deepEqual(q.reasons, ['ambiguous_upfront_sign', 'no_accepted_price']);
+  assert.deepEqual(q.reasons, ['ambiguous_upfront_sign', 'no_accepted_price', 'no_public_mark']);
 });
 test('a quote cannot resolve the unsigned upfront of another trade', () => {
   const out = classify([row({ 'Other payment amount': '2000000' }), row({ 'Dissemination Identifier': '2', 'Spread-Leg 1': '.005' })]);
@@ -111,11 +114,16 @@ test('an off-tenor, unsupported coupon or loan match cannot quarantine a valid q
 test('the context tape never displays one arbitrarily selected upfront sign', () => {
   const { terms } = require('../api/tape')._test;
   const trade = { fixedRateLeg1: '.05', spreadLeg1: '', notionalAmountLeg1: '10000000', otherPaymentAmount: '2309720',
-    otherPaymentType: 'UFRO', executionTimestamp: `${DAY}T15:00:00Z`, expirationDate: '2031-12-20' };
+    otherPaymentType: 'UFRO', executionTimestamp: '2026-09-15T15:00:00Z', expirationDate: '2031-12-20' };
+  // 15 Sep 2026: CoreWeave's latest public mark (28 Jul) is over 21 days old, so neither reading is shown.
   const out = terms(trade, { key: 'CRWV' });
   assert.equal(out.pricing_status, 'ambiguous_upfront_sign');
-  assert.equal(out.implied_spread_bp, undefined);
+  assert.equal(out.implied_spread_bp, undefined); assert.ok(out.pricing_reasons.includes('public_mark_stale'));
   assert.ok(out.candidate_interval_bp.low < 100 && out.candidate_interval_bp.high > 1000);
+  // 24 Nov 2026: the 6 Nov public mark (1,155 bp) puts it above the coupon, the same rule as the decoder.
+  const marked = terms({ ...trade, executionTimestamp: `${DAY}T15:00:00Z` }, { key: 'CRWV' });
+  assert.equal(marked.pricing_status, 'upfront_implied_attested_side'); assert.equal(marked.sign_mark_date, '2026-11-06');
+  assert.ok(marked.implied_spread_bp > 1000);
   assert.equal(terms({ ...trade, otherPaymentAmount: '' }, { key: 'CRWV' }).implied_spread_bp, undefined);
   const unsupported = terms({ ...trade, otherPaymentAmount: '7000000' }, { key: 'CRWV' });
   assert.equal(unsupported.pricing_status, 'model_domain_error'); assert.equal(unsupported.implied_spread_bp, undefined);

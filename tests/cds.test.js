@@ -4,7 +4,10 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { levelsForDay, ledger, slim, parseCSV, unzipFirst } = require('../api/cds')._test;
+const { levelsForDay, ledger, slim, parseCSV, unzipFirst, SIGN_ATTESTATIONS } = require('../api/cds')._test;
+// The synthetic trade-rule cases run without public marks (quotes and previous levels must not decide a sign); the
+// full-history comparison below uses the published marks, as the lab does. tests/cds-attested-side.test.js covers marks.
+const NO_MARKS = { ...SIGN_ATTESTATIONS, marks: [] };
 
 const DAY = '2026-11-24';
 const row = (kw = {}) => Object.assign({
@@ -17,7 +20,7 @@ const row = (kw = {}) => Object.assign({
   'Post-priced swap indicator': 'false',
 }, kw);
 const CRWV = { 'Underlying Asset Name': 'COREWEAVE, INC.', 'Underlier ID-Leg 1': '239FAV', 'Fixed rate-Leg 1': '0.05' };
-const lv = (rows, id = 'ORCL', prev = null) => levelsForDay(rows, DAY, prev, false)[id];
+const lv = (rows, id = 'ORCL', prev = null) => levelsForDay(rows, DAY, prev, false, NO_MARKS)[id];
 const prevOf = (id, bp1) => ({ [id]: { bp1 } });
 
 test('a quoted spread prices as reported', () => {
@@ -121,10 +124,11 @@ test('a late report is priced on its execution day; weekends are not trading day
 // lineages that touch a tracked name, which is everything the ledger's output depends on.
 const LAB = process.env.ACSI_LAB_DIR;
 test('site and lab agree on every entity-day of the full history', { skip: !LAB }, () => {
-  const { DECODER_VERSION, entityOf } = require('../api/cds')._test;
+  const { DECODER_VERSION, entityOf, ATTESTATIONS_SHA256 } = require('../api/cds')._test;
   const canon = path.join(LAB, 'data/canonical'), raw = path.join(LAB, 'data/raw/dtcc');
   const qdoc = JSON.parse(fs.readFileSync(path.join(canon, 'cds_source_quality.json'), 'utf8'));
   assert.equal(qdoc.decoder_version, DECODER_VERSION, 'lab tables were built by another decoder version');
+  assert.equal(qdoc.sign_attestations && qdoc.sign_attestations.sha256, ATTESTATIONS_SHA256, 'lab tables were built with other public marks');
   const dailyBytes = fs.readFileSync(path.join(canon, 'cds_daily.csv'));
   assert.equal(require('crypto').createHash('sha256').update(dailyBytes).digest('hex'), qdoc.canonical_sha256['cds_daily.csv'], 'cds_daily.csv does not match its recorded hash');
   const used = [...(qdoc.source_quality.available_dates || [])].sort();
@@ -158,6 +162,7 @@ test('site and lab agree on every entity-day of the full history', { skip: !LAB 
     return entityOf(r) || (ACTIONS.has(act) && id && roots.has(find(id)));
   })) }));
   const byDay = ledger(files);
+  assert.deepEqual(byDay.quality.input_impact, qdoc.source_quality.lifecycle.input_impact, 'quarantine input impact');
   let prev = null, n = 0, diag = 0;
   for (const d of [...byDay.keys()].filter((x) => x >= used[0]).sort()) {
     const out = levelsForDay(byDay.get(d), d, prev, true);
@@ -166,7 +171,7 @@ test('site and lab agree on every entity-day of the full history', { skip: !LAB 
       assert.equal(!!s, !!l, `${where}: site ${s && s.bp1} lab ${l && l.official_bp}`);
       const wq = qdoc.pricing_quality[d] && qdoc.pricing_quality[d][id];
       if (wq) {
-        for (const k of ['accepted_trades', 'ambiguous', 'model_domain_errors', 'invalid_quotes', 'basket_legs']) assert.equal(out._quality[id][k], wq[k], `${where}: ${k}`);
+        for (const k of ['accepted_trades', 'ambiguous', 'model_domain_errors', 'invalid_quotes', 'basket_legs', 'sign_attested']) assert.equal(out._quality[id][k], wq[k], `${where}: ${k}`);
         assert.deepEqual([...out._quality[id].reasons].sort(), [...wq.reasons].sort(), `${where}: reasons`);
         diag += 1;
       }
@@ -176,6 +181,7 @@ test('site and lab agree on every entity-day of the full history', { skip: !LAB 
       assert.equal(s.trades, Number(l.official_trades), where);
       assert.equal(s.basket_legs, Number(l.n_basket_legs), where); assert.equal(s.ambiguous, Number(l.n_ambiguous), where);
       assert.equal(s.invalid_quotes, Number(l.n_invalid_quotes), where);
+      assert.equal(s.sign_attested, Number(l.n_sign_attested), where);
       n += 1;
     }
     prev = Object.assign({}, prev || {}, ...['ORCL', 'CRWV', 'META'].filter((id) => out[id]).map((id) => ({ [id]: out[id] })));

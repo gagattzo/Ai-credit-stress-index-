@@ -13,14 +13,18 @@ on:
       - '.github/workflows/cds-parity.yml'
       - 'api/cds.js'
       - 'api/_dtcc_lifecycle.js'
+      - 'api/_sign_attestations.json'
       - 'api/tape.js'
+      - 'headline.js'
       - 'tests/**'
   pull_request:
     paths:
       - '.github/workflows/cds-parity.yml'
       - 'api/cds.js'
       - 'api/_dtcc_lifecycle.js'
+      - 'api/_sign_attestations.json'
       - 'api/tape.js'
+      - 'headline.js'
       - 'tests/**'
 permissions:
   contents: read
@@ -63,9 +67,15 @@ jobs:
               exit 1
             fi
           done
+      - name: The public CDS marks are the lab's marks
+        run: |
+          if ! cmp lab/harness/sign_attestations.json api/_sign_attestations.json; then
+            echo "::error::api/_sign_attestations.json differs from gagattzo/acsi-lab ${{ steps.lab.outputs.ref }} harness/sign_attestations.json. Copy the lab file here byte for byte."
+            exit 1
+          fi
       - name: The lab decoder reproduces the fixture
         run: python lab/tests/fixtures/dtcc_parity/build.py --check
       - name: The JavaScript decoder reproduces the lab decoder
         env:
           ACSI_LAB_DIR: lab
-        run: node --test tests/cds-parity-corpus.test.js tests/cds-pricing-quality.test.js tests/cds-lifecycle.test.js
+        run: node --test tests/cds-parity-corpus.test.js tests/cds-pricing-quality.test.js tests/cds-lifecycle.test.js tests/cds-attested-side.test.js tests/headline-gate.test.js

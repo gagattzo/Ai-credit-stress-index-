@@ -11,6 +11,9 @@
 // with tests, run in the lab: github.com/gagattzo/acsi-lab, harness/dtcc.py.
 
 const zlib = require('zlib');
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
 const { validateColumns, validateRows, resolveLifecycle } = require('./_dtcc_lifecycle');
 
 const TIMEOUT_MS = 12000;
@@ -191,7 +194,7 @@ const couponOf = (v) => { let c = Number(String(v || '').trim()); if (!(c > 0)) 
 // under 10 bp, all 0.81-9.0 bp on high-yield or distressed names (acsi-lab research/findings/
 // 2026-11-28-decoder-choices-evidence.md). There is no ceiling. This judges reported quotes only: it never rules out
 // the low-spread root of an unsigned upfront.
-const DECODER_VERSION = 'dtcc-strict-v2';
+const DECODER_VERSION = 'dtcc-attested-v3';
 const QUOTE_FLOOR = 0.001;
 function quoteStatus(v) {
   let q = num(v);
@@ -245,6 +248,55 @@ const entityOf = (r) => {
   const e = ENTITIES.find((x) => t.includes(x.match) || t.includes(x.red));
   return e ? e.id : null;
 };
+
+// --- the side of the coupon for a two-reading upfront (same rule and tests as acsi-lab harness/dtcc.py attested_side) ---
+// api/_sign_attestations.json is a byte-identical copy of the lab's harness/sign_attestations.json: dated public 5-year
+// CDS levels, one per published report. A mark decides which reading to keep only for its own name, for trades on or
+// after its date, while it is the latest mark and at most max_age_days old, if it sits at least decisive_factor times
+// away from the coupon, and only for readings at least min_reading_ratio apart. It never sets the level.
+const ATTESTATION_SCHEMA = 'acsi-sign-attestations-v1';
+const ATTESTATIONS_FILE = path.join(__dirname, '_sign_attestations.json');
+const isDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && new Date(Date.parse(d + 'T00:00:00Z')).toISOString().slice(0, 10) === d;
+function validateAttestations(doc) {
+  if (!doc || typeof doc !== 'object' || doc.schema !== ATTESTATION_SCHEMA) throw new Error('sign attestations: unknown schema');
+  for (const [k, low] of [['max_age_days', 0], ['decisive_factor', 1], ['min_reading_ratio', 1]]) {
+    if (typeof doc[k] !== 'number' || !Number.isFinite(doc[k]) || !(doc[k] > low)) throw new Error(`sign attestations: ${k} must be a number above ${low}`);
+  }
+  const seen = new Set();
+  for (const m of doc.marks || []) {
+    if (!ENTITIES.some((e) => e.id === m.entity)) throw new Error(`sign attestations: unknown entity ${m.entity}`);
+    let ok = false;
+    try { ok = isDay(String(m.date)); } catch (_) { ok = false; }
+    if (!ok || typeof m.reported_bp !== 'number' || !Number.isFinite(m.reported_bp) || !(m.reported_bp > 0)) throw new Error('sign attestations: bad date or level');
+    if (!String(m.url || '').startsWith('https://') || !String(m.reported_by || '').trim()) throw new Error('sign attestations: every mark needs reported_by and an https url');
+    const key = `${m.entity} ${m.date}`;
+    if (seen.has(key)) throw new Error(`sign attestations: two marks for ${key}`);
+    seen.add(key);
+  }
+  return doc;
+}
+const ATTESTATIONS_BYTES = fs.readFileSync(ATTESTATIONS_FILE);
+const SIGN_ATTESTATIONS = validateAttestations(JSON.parse(ATTESTATIONS_BYTES.toString('utf8')));
+const ATTESTATIONS_SHA256 = crypto.createHash('sha256').update(ATTESTATIONS_BYTES).digest('hex');
+const dayDiff = (a, b) => Math.round((Date.parse(a + 'T00:00:00Z') - Date.parse(b + 'T00:00:00Z')) / DAY_MS);
+// hi is the reading above the coupon (protection buyer pays the upfront), lo the one below.
+function attestedSide(entity, day, coupon, hi, lo, attestations) {
+  const a = attestations || SIGN_ATTESTATIONS;
+  const marks = a.marks.filter((m) => m.entity === entity && m.date <= day);
+  if (!marks.length) return { s: null, by: 'no_public_mark', mark: null };
+  const m = marks.reduce((x, y) => (y.date > x.date ? y : x));
+  if (dayDiff(day, m.date) > a.max_age_days) return { s: null, by: 'public_mark_stale', mark: m.date };
+  const cBp = coupon * 10000, k = a.decisive_factor;
+  if (!(m.reported_bp >= k * cBp || m.reported_bp <= cBp / k)) return { s: null, by: 'public_mark_near_coupon', mark: m.date };
+  if (!(hi >= a.min_reading_ratio * lo)) return { s: null, by: 'readings_near_coupon', mark: m.date };
+  return { s: m.reported_bp > cBp ? hi : lo, by: 'attested_side', mark: m.date };
+}
+// The latest mark per name, for display next to the level it decided.
+function latestMarks(attestations) {
+  const a = attestations || SIGN_ATTESTATIONS, out = {};
+  for (const m of a.marks) if (!out[m.entity] || m.date > out[m.entity].date) out[m.entity] = m;
+  return out;
+}
 // Quarantine suspected basket legs among eligible on-the-run CDS rows. Matching
 // payment fractions and timing are a heuristic, not proof of basket membership.
 const BASKET_MS = 120000;
@@ -273,7 +325,7 @@ function slim(rows) {
 }
 // A bounded graph of original ids and correction ids, independent of file and row order.
 function ledger(files, trackAll = false) {
-  const resolved = resolveLifecycle(files.flatMap((f) => f.slim.rows), trackAll ? () => true : entityOf);
+  const resolved = resolveLifecycle(files.flatMap((f) => f.slim.rows), trackAll ? () => true : entityOf, entityOf);
   const byDay = new Map();
   for (const r of resolved.rows) {
     const d = String(r['Execution Timestamp'] || '').slice(0, 10);
@@ -309,7 +361,8 @@ function calibrate(rows) {
 }
 
 // rows: one file's rows (cleaned here, same-day executions only) or, with cleaned = true, one ledger day.
-function levelsForDay(rawRows, day, prev, cleaned) {
+// attestations replaces api/_sign_attestations.json (tests and the parity corpus use their own marks).
+function levelsForDay(rawRows, day, prev, cleaned, attestations) {
   const rows = cleaned ? rawRows : cleanRows(rawRows, day);
   const baskets = basketLegs(rows);
   const out = { _quality: {} };
@@ -342,18 +395,21 @@ function levelsForDay(rawRows, day, prev, cleaned) {
       } else if (pct !== null && standardCoupon(C)) {
         const Cs = standardCoupon(C);
         // DTCC upfronts are unsigned: compute both readings and resolve below.
-        ups.push({ hi: upfrontSolution(Math.abs(pct), Cs, T, accr), lo: upfrontSolution(-Math.abs(pct), Cs, T, accr), exec });
+        ups.push({ hi: upfrontSolution(Math.abs(pct), Cs, T, accr), lo: upfrontSolution(-Math.abs(pct), Cs, T, accr), exec, C: Cs });
       } else if (pct !== null) { nDomain += 1; reasons.add('unsupported_coupon'); }
       else reasons.add('missing_price');
     }
     const implied = [];
-    let nAmb = 0;
+    let nAmb = 0, nAtt = 0, markUsed = null;
     for (const u of ups) {
       candidates.push(...[u.hi, u.lo].filter((x) => x.error === null).map((x) => x.spread));
-      const { s, by } = resolveUpfront(u.hi, u.lo);
-      if (s === null) {
-        if (by === 'ambiguous') { nAmb += 1; reasons.add('ambiguous_upfront_sign'); }
-        else { nDomain += 1; reasons.add('model_domain_error'); [u.hi, u.lo].forEach((x) => { if (x.error && x.error !== 'no_nonnegative_hazard_root') reasons.add(x.error); }); }
+      let { s, by } = resolveUpfront(u.hi, u.lo);
+      if (s === null && by === 'ambiguous') {
+        const a = attestedSide(e.id, day, u.C, u.hi.spread, u.lo.spread, attestations);
+        if (a.s === null) { nAmb += 1; reasons.add('ambiguous_upfront_sign'); reasons.add(a.by); continue; }
+        s = a.s; nAtt += 1; markUsed = a.mark;
+      } else if (s === null) {
+        nDomain += 1; reasons.add('model_domain_error'); [u.hi, u.lo].forEach((x) => { if (x.error && x.error !== 'no_nonnegative_hazard_root') reasons.add(x.error); });
         continue;
       }
       implied.push({ s, exec: u.exec });
@@ -361,7 +417,7 @@ function levelsForDay(rawRows, day, prev, cleaned) {
     const priced = quoted.concat(implied);
     if (!priced.length) reasons.add('no_accepted_price');
     out._quality[e.id] = { accepted_trades: priced.length, ambiguous: nAmb, model_domain_errors: nDomain,
-      invalid_quotes: nInvalid, basket_legs: nBasket,
+      invalid_quotes: nInvalid, basket_legs: nBasket, sign_attested: nAtt,
       candidate_interval_bp: candidates.length ? { low: Math.round(Math.min(...candidates) * 100000) / 10, high: Math.round(Math.max(...candidates) * 100000) / 10 } : null,
       reasons: [...reasons].sort() };
     if (!priced.length) { out[e.id] = null; continue; }
@@ -371,7 +427,8 @@ function levelsForDay(rawRows, day, prev, cleaned) {
     const kind = quoted.length && implied.length ? 'mixed' : quoted.length ? 'quoted' : 'upfront_implied';
     out[e.id] = { bp: Math.round(med * 10000), bp1: Math.round(med * 10000 * 10) / 10, kind, trades: vals.length, quoted: quoted.length,
       quoted_bp: bp1(quoted.map((q) => q.s)), upfront_implied_bp: bp1(implied.map((x) => x.s)),
-      last_trade: new Date(Math.max(...priced.map((x) => x.exec))).toISOString(), sign_from_reference: 0, ambiguous: nAmb, basket_legs: nBasket,
+      last_trade: new Date(Math.max(...priced.map((x) => x.exec))).toISOString(), sign_from_reference: 0, sign_attested: nAtt,
+      sign_mark_date: nAtt ? markUsed : null, ambiguous: nAmb, basket_legs: nBasket,
       model_domain_errors: nDomain, invalid_quotes: nInvalid };
   }
   return out;
@@ -450,7 +507,8 @@ module.exports = async (req, res) => {
     prev = Object.assign({}, prev || {}, ...ENTITIES.filter((e) => levels[e.id]).map((e) => ({ [e.id]: levels[e.id] })));
   });
   const entities = ENTITIES.map((e) => {
-    const series = got.filter((f) => f.levels[e.id]).map((f) => Object.assign({ date: f.date, bp: f.levels[e.id].bp, trades: f.levels[e.id].trades, kind: f.levels[e.id].kind, sign_from_reference: f.levels[e.id].sign_from_reference }, f.intraday ? { intraday: true } : {}));
+    const series = got.filter((f) => f.levels[e.id]).map((f) => Object.assign({ date: f.date, bp: f.levels[e.id].bp, trades: f.levels[e.id].trades, kind: f.levels[e.id].kind, sign_from_reference: f.levels[e.id].sign_from_reference, sign_attested: f.levels[e.id].sign_attested },
+      f.levels[e.id].sign_mark_date ? { sign_mark_date: f.levels[e.id].sign_mark_date } : {}, f.intraday ? { intraday: true } : {}));
     const latest = series[series.length - 1] || null;
     const lastFile = got.filter((f) => f.levels[e.id]).pop();
     const quality_series = got.map((f) => ({ date: f.date, ...(f.levels._quality && f.levels._quality[e.id] || {}) }));
@@ -468,6 +526,13 @@ module.exports = async (req, res) => {
     source_url: 'https://pddata.dtcc.com/ppd/secdashboard',
     files: present.map((f) => f.date),
     intraday: got.filter((f) => f.intraday).map((f) => ({ date: f.date, files: f.slices })),
+    sign_attestations: {
+      file: 'api/_sign_attestations.json (copy of acsi-lab harness/sign_attestations.json)', sha256: ATTESTATIONS_SHA256,
+      marks: SIGN_ATTESTATIONS.marks.length, max_age_days: SIGN_ATTESTATIONS.max_age_days,
+      decisive_factor: SIGN_ATTESTATIONS.decisive_factor, min_reading_ratio: SIGN_ATTESTATIONS.min_reading_ratio,
+      latest: latestMarks(),
+      rule: 'When an unsigned upfront has two feasible readings, one on each side of the coupon, the side comes from the name’s latest dated public 5-year CDS mark: on or before the trade day, at most max_age_days old, at least decisive_factor times away from the coupon, and only when the readings are at least min_reading_ratio apart. Otherwise the trade is ambiguous and prices nothing. The DTCC trade, not the mark, sets the level.',
+    },
     calibration: (() => { const full = got.filter((f) => !f.intraday && f.levels._calibration); const f = full[full.length - 1]; return f ? Object.assign({ date: f.date }, f.levels._calibration) : null; })(),
     entities,
     rating_grid: {
@@ -477,11 +542,12 @@ module.exports = async (req, res) => {
       source: 'Groundbreaker, "Mark to Swap: How the Market is Mispricing the AI Boom" (20 Nov 2026), after Moody’s Market Implied Ratings',
       source_url: 'https://www.groundbrkr.com/p/mark-to-swap-how-the-market-is-mispricing',
     },
-    method: 'Research candidate: median of eligible on-the-run 5-year USD senior trades of $1M or more, excluding reported packages, novations, non-standard and post-priced terms. Matching upfront fractions across eligible names within 120 seconds are quarantined as suspected basket legs; this heuristic does not prove basket membership. Lifecycle chains are resolved within the fetched file window; late reports, corrections and cancellations can revise history. Unsigned UFRO payments on standard 1% or 5% coupons are inverted under fixed 40% recovery and 4.5% discount-rate assumptions. Two distinct feasible signs are ambiguous and excluded; quotes, previous levels and upfront size never choose the sign. Reported quotes under 10 bp are rejected as reporting errors, with no ceiling; this quote-quality rule never rules out an upfront’s low-spread root. A numerical-domain failure is excluded, not treated as an impossible economic sign. quality_series records exclusions even when no daily price exists. This simplified model is not independently ISDA validated, and the research series is not settlement eligible. kind distinguishes quoted, upfront_implied and mixed observations. Intraday observations are provisional.',
+    method: 'Research candidate: median of eligible on-the-run 5-year USD senior trades of $1M or more, excluding reported packages, novations, non-standard and post-priced terms. Matching upfront fractions across eligible names within 120 seconds are quarantined as suspected basket legs; this heuristic does not prove basket membership. Lifecycle chains are resolved within the fetched file window; late reports, corrections and cancellations can revise history. Unsigned UFRO payments on standard 1% or 5% coupons are inverted under fixed 40% recovery and 4.5% discount-rate assumptions. When both signs are feasible, the side of the coupon comes from the name’s latest dated public 5-year CDS mark (sign_attestations), at most 21 days old, at least 1.5x away from the coupon and only for readings at least 2x apart; otherwise the trade is ambiguous and excluded. The DTCC trade sets the level; quotes, previous levels, ratings and upfront size never choose the sign. Reported quotes under 10 bp are rejected as reporting errors, with no ceiling; this quote-quality rule never rules out an upfront’s low-spread root. A numerical-domain failure is excluded, not treated as an impossible economic sign. quality_series records exclusions even when no daily price exists. This simplified model is not independently ISDA validated, and the research series is not settlement eligible. kind distinguishes quoted, upfront_implied and mixed observations. Intraday observations are provisional.',
   }));
 };
 
 // Shared with /api/tape (not a route).
-module.exports.model = { spreadFromUpfront, upfrontSolution, resolveUpfront, quotedOf, quoteStatus, QUOTE_FLOOR, lastIMM, onTheRun5Y };
+module.exports.model = { spreadFromUpfront, upfrontSolution, resolveUpfront, attestedSide, quotedOf, quoteStatus, QUOTE_FLOOR, lastIMM, onTheRun5Y };
 module.exports._test = { levelsForDay, ledger, slim, eligible, resolveUpfront, parseCSV, unzipFirst, impliedRating, ratingFor, sourceQuality, readSourceFile, intradayFor };
-Object.assign(module.exports._test, { upfrontSolution, spreadFromUpfront, legs, quotedOf, quoteStatus, QUOTE_FLOOR, DECODER_VERSION, entityOf });
+Object.assign(module.exports._test, { upfrontSolution, spreadFromUpfront, legs, quotedOf, quoteStatus, QUOTE_FLOOR, DECODER_VERSION, entityOf,
+  attestedSide, validateAttestations, latestMarks, SIGN_ATTESTATIONS, ATTESTATIONS_SHA256 });

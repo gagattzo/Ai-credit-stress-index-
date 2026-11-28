@@ -77,12 +77,18 @@ function terms(r, who) {
       if (!Number.isNaN(exec) && !Number.isNaN(exp) && exp > exec + D) {
         const T = (exp - exec - D) / (365.25 * D), accr = (exec + D - model.lastIMM(exec)) / (360 * D);
         const roots = [model.upfrontSolution(Math.abs(pct), cpn, T, accr), model.upfrontSolution(-Math.abs(pct), cpn, T, accr)];
-        const { s, by } = model.resolveUpfront(...roots);
+        let { s, by } = model.resolveUpfront(...roots);
         const candidates = roots.filter((x) => x.error === null).map((x) => x.spread * 10000);
-        out.pricing_status = by === 'ambiguous' ? 'ambiguous_upfront_sign' : by === 'trade' ? 'upfront_implied' : 'model_domain_error';
+        let why = null;
+        // Same side-of-coupon rule as the decoder: the name's latest dated public mark, never this trade's size or a quote.
+        if (s === null && by === 'ambiguous') {
+          const a = model.attestedSide(who.key, String(r.executionTimestamp || '').slice(0, 10), cpn, roots[0].spread, roots[1].spread);
+          if (a.s !== null) { s = a.s; by = 'attested_side'; out.sign_mark_date = a.mark; } else why = a.by;
+        }
+        out.pricing_status = by === 'ambiguous' ? 'ambiguous_upfront_sign' : by === 'trade' ? 'upfront_implied' : by === 'attested_side' ? 'upfront_implied_attested_side' : 'model_domain_error';
         if (candidates.length) out.candidate_interval_bp = { low: Math.round(Math.min(...candidates) * 10) / 10, high: Math.round(Math.max(...candidates) * 10) / 10 };
         if (s !== null) out.implied_spread_bp = Math.round(s * 10000);
-        else out.pricing_reasons = [...new Set(roots.map((x) => x.error).filter(Boolean))];
+        else out.pricing_reasons = [...new Set(roots.map((x) => x.error).filter(Boolean).concat(why ? [why] : []))];
       }
     }
   }
