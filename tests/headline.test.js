@@ -24,6 +24,12 @@ test('stale and future sources cannot produce current headline',()=>{
  const future=structuredClone(cds);future.entities[1].series=[{date:'2026-12-02',bp:1500}];
  assert.equal(core.liveIndex(I,future,now),null);
 });
+test('a CDS level carries 10 days, as in the lab method, then the headline goes dark',()=>{
+ assert.equal(core.CDS_CARRY_DAYS,10);
+ const old=structuredClone(cds);old.entities[0].series=[{date:'2026-11-17',bp:340}];
+ assert.equal(core.liveIndex(I,old,new Date('2026-11-27T12:00:00Z')).source_dates.ORCL,'2026-11-17');
+ assert.equal(core.liveIndex(I,old,new Date('2026-11-28T12:00:00Z')),null);
+});
 test('out-of-order input is deterministic and frozen weekly edition remains unchanged',()=>{
  const before=JSON.stringify(I),a=core.liveIndex(I,cds,now);
  const rev=structuredClone(cds);rev.entities.forEach(e=>e.series.reverse());
@@ -66,14 +72,14 @@ test('actual homepage rendering runs without undefined c and agrees with shared 
  assert.equal(nodes['lv-why'].children.length,2);
 });
 test('headline chart preserves missing points and rejects an expired latest constituent',()=>{
- const input=structuredClone(I);input.inputs.find(r=>r.id==='F1').window_days=1;
+ const later=new Date('2026-12-08T12:00:00Z');
  const data=structuredClone(cds);
- data.entities[0].series=[{date:'2026-11-24',bp:365},{date:'2026-11-26',bp:365},{date:'2026-11-28',bp:365}];
- data.entities[1].series=[{date:'2026-11-24',bp:1375},{date:'2026-11-28',bp:1375}];
- const a=core.liveIndex(input,data,now);
- assert.equal(a.pts.chart.find(p=>p.date==='2026-11-26').G,null);
+ data.entities[0].series=[{date:'2026-11-24',bp:365},{date:'2026-12-05',bp:365},{date:'2026-12-08',bp:365}];
+ data.entities[1].series=[{date:'2026-11-24',bp:1375},{date:'2026-12-08',bp:1375}];
+ const a=core.liveIndex(I,data,later);
+ assert.equal(a.pts.chart.find(p=>p.date==='2026-12-05').G,null); // CoreWeave's last level is 11 days old that day
  data.entities[1].series.pop();
- assert.equal(core.liveIndex(input,data,now),null);
+ assert.equal(core.liveIndex(I,data,later),null);
 });
 test('bond API preserves failed-run status without relabeling the previous source date',async()=>{
  const src=fs.readFileSync(require.resolve('../api/trace'),'utf8');

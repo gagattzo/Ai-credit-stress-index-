@@ -1996,7 +1996,7 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     var note = $('cds-note'); note.replaceChildren();
     var orcl = j.entities.filter(function (e) { return e.id === 'ORCL'; })[0], f2 = input('F2');
     var same = orcl && orcl.series.filter(function (s) { return s.date === f2.obs_date; })[0];
-    note.append('Daily median of new on-the-run 5-year trades reported to DTCC under the SEC\u2019s swap rules (cancelled trades removed, corrections applied; DTCC is one of two repositories, so some trades are missing). Quoted spreads are used as reported; upfront prices are converted with a simplified ISDA-style model (flat hazard, 40% recovery). ');
+    note.append('Daily median of on-the-run 5-year trades reported to DTCC under the SEC\u2019s swap rules: USD, senior, $1M or more, no packages or novations; cancellations and corrections count whenever they are filed (DTCC is one of two repositories, so some trades are missing). Quoted spreads are used as reported; upfront prices are converted with a simplified ISDA-style model (flat hazard, 40% recovery). ');
     if (j.calibration) note.append('Model check on ' + fmtShort(j.calibration.date) + ': ' + j.calibration.n + ' trades reported both a quote and an upfront, and the model reproduces the quote with a median error of ' + j.calibration.median_abs_error_bp + ' bp. ');
     if (j.rating_grid) note.append('"Priced like" is the rating whose median 5-year CDS sits closest on Groundbreaker’s grid (after Moody’s Market Implied Ratings), next to S&P’s rating. ');
     note.append('Days with few trades are noisy. ');

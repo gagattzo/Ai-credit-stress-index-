@@ -43,7 +43,7 @@ jobs:
       - name: Validate homepage when present
         run: |
           if [ -f tests/headline.test.js ]; then
-            node --test tests/headline.test.js
+            node --test tests/headline.test.js tests/cds.test.js
           fi
       - name: Report collection state
         run: |

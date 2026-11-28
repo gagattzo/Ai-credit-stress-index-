@@ -7,6 +7,9 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
   const DAY = 86400000;
+  // A CDS level (F1 CoreWeave, F2 Oracle) prices a day for at most this many calendar days after its last trade day:
+  // the lab method's max_carry_days (acsi-lab methods/v0.2-live.yaml). After that the headline goes dark.
+  const CDS_CARRY_DAYS = 10;
   const finite = x => typeof x === 'number' && Number.isFinite(x);
   const age = (to, from) => (Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')) / DAY;
   const at = (e, d) => (e && Array.isArray(e.series) ? e.series : [])
@@ -38,7 +41,7 @@
       const inp = id => E.inputs.find(r => r.id === id);
       const po=at(o,d), pc=at(c,d);
       if (!po || !pc) return null;
-      for (const [id,p] of [['F1',pc],['F2',po]]) if (age(d,p.date) > Number(inp(id).window_days)) return null;
+      for (const p of [pc,po]) if (age(d,p.date) > CDS_CARRY_DAYS) return null;
       const score = (id, raw, cap) => {
         const r=inp(id), v=Math.max(0,100*(raw-Number(r.calm))/(Number(r.distress)-Number(r.calm)));
         return cap ? Math.min(100,v) : v;
@@ -50,7 +53,7 @@
     const chart=dates.map(d=>point(d)||{date:d,G:null});
     const pts=chart.filter(p=>p.G!==null), last=pts[pts.length-1];
     if (!last) return [];
-    for (const [id,p] of [['F1',last.c],['F2',last.o]]) if (age(today,p.date)>Number(inputs(id).window_days)) return [];
+    for (const p of [last.c,last.o]) if (age(today,p.date)>CDS_CARRY_DAYS) return [];
     pts.chart=chart;
     pts.reference=point(I.asOf);
     return pts;
@@ -62,5 +65,5 @@
     const band=s=>s<25?'Calm':s<50?'Elevated':s<75?'Stressed':'Distressed';
     return {...L, method:'v0.2', A:I.A, pts, gapText:one(L.G),v01G:L.G1,v01Text:one(L.G1),refG:ref?ref.G:null,refText:ref?one(ref.G):'—',closeText:one(I.G),Fb:band(L.F),state:L.G>=I.dead?'Stress sits in the debt':L.G<=-I.dead?'Stress sits in the GPUs':'Aligned',source_dates:{ORCL:L.o.date,CRWV:L.c.date},freshness:age((now||new Date()).toISOString().slice(0,10),L.date)>0?'dated':'today'};
   }
-  return {timeline,liveIndex};
+  return {timeline,liveIndex,CDS_CARRY_DAYS};
 });

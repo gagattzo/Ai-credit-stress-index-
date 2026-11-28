@@ -1,0 +1,120 @@
+// Tests for /api/cds trade rules. The lab runs the same rules in Python (acsi-lab harness/dtcc.py, tests/test_dtcc.py);
+// the parity test at the bottom compares the two on real DTCC files when ACSI_LAB_DIR points at a built lab checkout.
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { levelsForDay, ledger, slim, parseCSV, unzipFirst } = require('../api/cds')._test;
+
+const DAY = '2026-11-24';
+const row = (kw = {}) => Object.assign({
+  'Action type': 'NEWT', 'Dissemination Identifier': '1', 'Original Dissemination Identifier': '',
+  'Execution Timestamp': `${DAY}T15:00:00Z`, 'Expiration Date': '2031-12-20', // on-the-run 5Y after 20 Sep 2026
+  'Underlying Asset Name': 'ORACLE CORPORATION', 'UPI Underlier Name': '', 'Underlier ID-Leg 1': '6EC42L',
+  'Fixed rate-Leg 1': '0.01', 'Spread-Leg 1': '', 'Notional amount-Leg 1': '10000000', 'Other payment amount': '',
+  'Other payment type': 'UFRO', 'Event type': 'TRAD', 'Notional currency-Leg 1': 'USD', 'Other payment currency': 'USD',
+  'UPI FISN': 'NA/CDS Corp SN Sr', 'Package indicator': 'FALSE', 'Non-standardized term indicator': 'FALSE',
+  'Post-priced swap indicator': 'false',
+}, kw);
+const CRWV = { 'Underlying Asset Name': 'COREWEAVE, INC.', 'Underlier ID-Leg 1': '239FAV', 'Fixed rate-Leg 1': '0.05' };
+const lv = (rows, id = 'ORCL', prev = null) => levelsForDay(rows, DAY, prev, false)[id];
+const prevOf = (id, bp1) => ({ [id]: { bp1 } });
+
+test('a quoted spread prices as reported', () => {
+  assert.equal(lv([row({ 'Spread-Leg 1': '0.0365' })]).bp1, 365);
+});
+
+for (const [field, value] of [
+  ['Notional amount-Leg 1', '500,000'], ['Notional currency-Leg 1', 'EUR'], ['Other payment currency', 'CHF'],
+  ['Event type', 'NOVA'], ['Package indicator', 'TRUE'], ['Non-standardized term indicator', 'TRUE'],
+  ['Post-priced swap indicator', 'true'], ['UPI FISN', 'NA/CDS Corp SN'], ['UPI FISN', 'NA/Cr Sw SN CDS Corp Ph'],
+]) {
+  test(`only standard USD senior trades of $1M or more price: ${field} = ${value} does not`, () => {
+    assert.equal(lv([row({ 'Spread-Leg 1': '0.0365', [field]: value })]), null);
+  });
+}
+
+test('a blank Event type (older files) is a trade', () => {
+  assert.equal(lv([row({ 'Spread-Leg 1': '0.0365', 'Event type': '' })]).bp1, 365);
+});
+
+test('a $1 quote cannot flip the sign of an upfront', () => {
+  const up = row(Object.assign({}, CRWV, { 'Dissemination Identifier': '2', 'Other payment amount': '2309720' }));
+  const bad = row(Object.assign({}, CRWV, { 'Dissemination Identifier': '3', 'Spread-Leg 1': '0.0050', 'Notional amount-Leg 1': '1' }));
+  const l = lv([up, bad], 'CRWV', prevOf('CRWV', 1138.6));
+  assert.equal(l.trades, 1);
+  assert.ok(l.bp > 1300 && l.bp < 1450, String(l.bp));
+});
+
+test('an impossible reading loses to any reference, even an eligible quote at 50 bp', () => {
+  const up = row(Object.assign({}, CRWV, { 'Dissemination Identifier': '2', 'Other payment amount': '2309720' }));
+  const bad = row(Object.assign({}, CRWV, { 'Dissemination Identifier': '3', 'Spread-Leg 1': '0.0050' }));
+  const l = lv([up, bad], 'CRWV', prevOf('CRWV', 1138.6));
+  assert.ok(l.upfront_implied_bp > 1300 && l.sign_from_reference === 0);
+});
+
+test('two plausible readings take the one nearer the reference, and say so', () => {
+  const rows = [row({ 'Dissemination Identifier': '2', 'Other payment amount': '220000' })];
+  const wide = lv(rows, 'ORCL', prevOf('ORCL', 150)), tight = lv(rows, 'ORCL', prevOf('ORCL', 60));
+  assert.ok(wide.bp > 130 && tight.bp < 70 && wide.sign_from_reference === 1);
+});
+
+test('a small upfront with no reference is dropped; a non-standard coupon is not converted', () => {
+  assert.equal(lv([row({ 'Dissemination Identifier': '2', 'Other payment amount': '50000' })]), null);
+  assert.equal(lv([row({ 'Fixed rate-Leg 1': '0.03', 'Other payment amount': '1030000' })], 'ORCL', prevOf('ORCL', 365)), null);
+});
+
+test('a blank upfront is missing, not zero; an unwind is not an upfront', () => {
+  assert.equal(lv([row()], 'ORCL', prevOf('ORCL', 365)), null);
+  assert.equal(lv([row({ 'Other payment type': 'UWIN', 'Other payment amount': '1030000' })], 'ORCL', prevOf('ORCL', 365)), null);
+});
+
+const file = (date, rows) => ({ date, slim: slim(rows) });
+const day = (byDay, d, prev = null) => levelsForDay(byDay.get(d) || [], d, prev, true).ORCL;
+
+test('a cancellation in a later file removes the trade', () => {
+  const cancel = row({ 'Action type': 'EROR', 'Dissemination Identifier': '9', 'Original Dissemination Identifier': '1' });
+  const byDay = ledger([file(DAY, [row({ 'Spread-Leg 1': '0.0365' })]), file('2026-11-25', [cancel])]);
+  assert.equal(day(byDay, DAY), null);
+});
+
+test('a correction in a later file replaces the trade', () => {
+  const fix = row({ 'Action type': 'CORR', 'Dissemination Identifier': '9', 'Original Dissemination Identifier': '1', 'Spread-Leg 1': '0.0365' });
+  const byDay = ledger([file(DAY, [row({ 'Spread-Leg 1': '0.0300' })]), file('2026-11-25', [fix])]);
+  const l = day(byDay, DAY);
+  assert.equal(l.bp1, 365); assert.equal(l.trades, 1);
+});
+
+test('a late report is priced on its execution day; weekends are not trading days', () => {
+  const byDay = ledger([file('2026-11-25', [row({ 'Spread-Leg 1': '0.0365' })])]);
+  assert.equal(byDay.get(DAY).length, 1); assert.ok(!byDay.has('2026-11-25'));
+  assert.equal(ledger([file('2026-11-30', [row({ 'Spread-Leg 1': '0.0365', 'Execution Timestamp': '2026-11-28T15:00:00Z' })])]).size, 0);
+});
+
+// Site vs lab on every entity-day of the lab's raw files. Run locally with ACSI_LAB_DIR=/path/to/acsi-lab after
+// `python harness/dtcc.py --offline` there; skipped in CI, which has no raw files.
+const LAB = process.env.ACSI_LAB_DIR;
+test('site and lab give the same level on every entity-day', { skip: !(LAB && fs.existsSync(path.join(LAB, 'data/canonical/cds_daily.csv'))) }, () => {
+  const lines = fs.readFileSync(path.join(LAB, 'data/canonical/cds_daily.csv'), 'utf8').trim().split(/\r?\n/);
+  const head = lines.shift().split(',');
+  const lab = new Map(lines.map((l) => { const v = l.split(','), o = {}; head.forEach((h, i) => { o[h] = v[i]; }); return [o.date + '|' + o.entity, o]; }));
+  const first = [...lab.values()].map((o) => o.date).sort()[0];
+  const raw = path.join(LAB, 'data/raw/dtcc');
+  const present = fs.readdirSync(raw).filter((f) => /^\d{4}-\d{2}-\d{2}\.zip$/.test(f) && f.slice(0, 10) >= first).sort()
+    .map((f) => ({ date: f.slice(0, 10), slim: slim(parseCSV(unzipFirst(fs.readFileSync(path.join(raw, f))).toString('utf8'))) }));
+  const byDay = ledger(present);
+  let prev = null, n = 0;
+  for (const d of [...byDay.keys()].filter((x) => x >= present[0].date).sort()) {
+    const out = levelsForDay(byDay.get(d), d, prev, true);
+    for (const id of ['ORCL', 'CRWV', 'META']) {
+      const s = out[id], l = lab.get(d + '|' + id);
+      assert.equal(!!s, !!l, `${d} ${id}: site ${s && s.bp1} lab ${l && l.official_bp}`);
+      if (!s) continue;
+      assert.ok(Math.abs(s.bp1 - Number(l.official_bp)) <= 0.1, `${d} ${id}: site ${s.bp1} lab ${l.official_bp}`);
+      assert.equal(s.trades, Number(l.official_trades)); assert.equal(s.sign_from_reference, Number(l.n_sign_from_reference));
+      n += 1;
+    }
+    prev = Object.assign({}, prev || {}, ...['ORCL', 'CRWV', 'META'].filter((id) => out[id]).map((id) => ({ [id]: out[id] })));
+  }
+  assert.equal(n, lab.size);
+});
