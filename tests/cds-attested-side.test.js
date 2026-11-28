@@ -97,3 +97,16 @@ test('a malformed marks file is rejected', () => {
     assert.throws(() => validateAttestations({ ...base, ...bad }), Error, JSON.stringify(bad));
   }
 });
+
+test('/api/cds lists every mark, so the homepage can link the one behind each level', async () => {
+  const original = global.fetch;
+  try {
+    global.fetch = async () => ({ ok: false, status: 404, arrayBuffer: async () => new ArrayBuffer(0) });
+    let body = null;
+    await require('../api/cds')({}, { setHeader() {}, status() { return this; }, send(s) { body = JSON.parse(s); } });
+    const a = body.sign_attestations;
+    assert.ok(Array.isArray(a.marks)); assert.equal(a.marks.length, a.marks_count); assert.equal(a.marks.length, SIGN_ATTESTATIONS.marks.length);
+    for (const m of a.marks) assert.ok(m.entity && m.date && m.reported_bp > 0 && /^https:\/\//.test(m.url) && m.reported_by);
+    assert.equal(a.sha256, ATTESTATIONS_SHA256);
+  } finally { global.fetch = original; }
+});
