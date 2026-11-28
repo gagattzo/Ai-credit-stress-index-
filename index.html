@@ -1927,7 +1927,7 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     $('lv-chg').hidden = true; $('lv-strip').hidden = true; $('lv-why').replaceChildren();
     $('wk-close-w').hidden = false;
     var reason = quality && quality.reasons && quality.reasons[0] && quality.reasons[0].message;
-    $('wk-close-w').textContent = 'Current headline inputs unavailable. ' + (reason ? reason + ' ' : '') + 'Showing frozen weekly edition ' + ED.as_of + ' · ' + ED.method + '.';
+    $('wk-close-w').textContent = 'Current headline inputs unavailable. ' + (reason ? reason + ' ' : '') + 'Showing frozen weekly edition ' + ED.as_of + ' · ' + ED.method + '. ';
     renderTicker((LIVE.cdsTick || []).concat(LIVE.tick || []).concat(TICK_BASE));
   };
   // Loader: same-origin API; falls back to an embedded, clearly labelled snapshot (used by offline previews only).

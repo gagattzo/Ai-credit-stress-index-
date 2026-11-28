@@ -27,6 +27,15 @@
     "Median reported yields minus same-date interpolated Treasury par yields; reported yield-to-call/maturity conventions are not independently verified.",
     "Equal issuer weights do not remove common tenant or guarantor exposure. No rating is assigned to the basket.",
     "No default/recovery fixing rule is calibrated: a declared default freezes basket publication pending methodology review.",
-    "Partial historical baskets have no published level; changes require the same fixed universe and method."
+    "Partial historical baskets have no published level; changes require the same fixed universe and method.",
+    "Public issue prices, yields, spreads and derived basket values are withheld pending separately recorded publication authorization."
+  ],
+  "public_market_data_authorized": false,
+  "publication_authorization_status": "unverified",
+  "publication_authorization_sha256": null,
+  "publication_authorization_valid_from": null,
+  "publication_authorization_valid_through": null,
+  "publication_blockers": [
+    "publication_rights_unverified"
   ]
 }
