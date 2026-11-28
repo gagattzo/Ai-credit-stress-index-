@@ -126,3 +126,33 @@ test('ticker follows the headline, retains live CDS quotes, and resets on a late
  assert.equal(row('Stress gap').children.at(-1).textContent,'Weekly '+I.asOf);
  assert.equal(nodes.ticker.children[1].attributes['aria-hidden'],'true');
 });
+
+test('an all-null bond history renders a compact preview without implying a live index',()=>{
+ const html=fs.readFileSync(require.resolve('../index.html'),'utf8');
+ const start=html.indexOf('  var renderTraceBasket = function');
+ const end=html.indexOf('  // ---------- data download',start);
+ const nodes={};
+ const node=(tag,text='')=>({tag,textContent:text,style:{},children:[],hidden:false,
+  set id(v){this._id=v;nodes[v]=this;},get id(){return this._id;},
+  appendChild(n){this.children.push(n);return n;},replaceChildren(){this.children=[];}});
+ const body=node('body'),tbody=node('tbody');
+ const ctx={$:id=>nodes[id],el:(tag,cls,text)=>node(tag,text),document:{body,querySelector:()=>tbody}};
+ vm.createContext(ctx);vm.runInContext(html.slice(start,end),ctx);
+ const input={status:{quality_status:'collection_error',warnings:['Diagnostic limitation.']},
+  daily:JSON.parse(fs.readFileSync(require.resolve('../data/acsi_bond_spreads_daily.json'),'utf8')),
+  universe:[{id:'TEST',issuer:'Test issuer',status:'carried',last_trade_date:'2026-11-25'}]};
+ // The fixture represents a failed launch: source coverage must not become a reading.
+ input.daily=input.daily.map(p=>({...p,status:'collection_error',g_spread_equal_weighted_bp:null,g_spread_issuer_capped_bp:null}));
+ ctx.renderTraceBasket(input);
+ assert.match(nodes['trace-status'].textContent,/No verified basket readings/);
+ assert.ok(!nodes['trace-status'].textContent.includes('collection_error'));
+ assert.equal(nodes['trace-chart'].hidden,true);
+ assert.equal(nodes['trace-chart'].children.length,0);
+ assert.equal(nodes['trace-details'].tag,'details');
+ assert.ok(!nodes['trace-details'].open);
+ assert.match(nodes['trace-diagnostics'].textContent,/collection_error/);
+ assert.equal(tbody.children.length,1);
+ ctx.renderTraceBasket(input);
+ assert.equal(body.children.length,1);
+ assert.equal(tbody.children.length,1);
+});
