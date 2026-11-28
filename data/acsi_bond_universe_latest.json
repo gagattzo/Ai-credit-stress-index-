@@ -11,11 +11,13 @@
     "last_trade_date": "2026-11-27",
     "stale_sessions": 0,
     "status": "active",
-    "latest_median_price": 79.5,
-    "latest_median_yield": 17.295086,
-    "latest_g_spread_bp": 1257.0,
+    "latest_median_price": null,
+    "latest_median_yield": null,
+    "latest_g_spread_bp": null,
     "eligible_prints": 3,
-    "settlement_eligible": false
+    "settlement_eligible": false,
+    "publication_eligible": false,
+    "market_data_withheld": true
   },
   {
     "id": "ACSI-BOND-02",
@@ -29,11 +31,13 @@
     "last_trade_date": "2026-11-27",
     "stale_sessions": 0,
     "status": "active",
-    "latest_median_price": 76.05,
-    "latest_median_yield": 17.280109,
-    "latest_g_spread_bp": 1254.8,
+    "latest_median_price": null,
+    "latest_median_yield": null,
+    "latest_g_spread_bp": null,
     "eligible_prints": 3,
-    "settlement_eligible": false
+    "settlement_eligible": false,
+    "publication_eligible": false,
+    "market_data_withheld": true
   },
   {
     "id": "ACSI-BOND-03",
@@ -47,11 +51,13 @@
     "last_trade_date": "2026-11-27",
     "stale_sessions": 0,
     "status": "active",
-    "latest_median_price": 75.765,
-    "latest_median_yield": 17.341842,
-    "latest_g_spread_bp": 1260.3,
+    "latest_median_price": null,
+    "latest_median_yield": null,
+    "latest_g_spread_bp": null,
     "eligible_prints": 4,
-    "settlement_eligible": false
+    "settlement_eligible": false,
+    "publication_eligible": false,
+    "market_data_withheld": true
   },
   {
     "id": "ACSI-BOND-04",
@@ -65,11 +71,13 @@
     "last_trade_date": "2026-11-27",
     "stale_sessions": 0,
     "status": "active",
-    "latest_median_price": 74.7205,
-    "latest_median_yield": 16.717005,
-    "latest_g_spread_bp": 1195.2,
+    "latest_median_price": null,
+    "latest_median_yield": null,
+    "latest_g_spread_bp": null,
     "eligible_prints": 4,
-    "settlement_eligible": false
+    "settlement_eligible": false,
+    "publication_eligible": false,
+    "market_data_withheld": true
   },
   {
     "id": "ACSI-BOND-05",
@@ -83,11 +91,13 @@
     "last_trade_date": "2026-11-24",
     "stale_sessions": 2,
     "status": "carried",
-    "latest_median_price": 102.544,
-    "latest_median_yield": 8.287009,
-    "latest_g_spread_bp": 360.6,
+    "latest_median_price": null,
+    "latest_median_yield": null,
+    "latest_g_spread_bp": null,
     "eligible_prints": 8,
-    "settlement_eligible": false
+    "settlement_eligible": false,
+    "publication_eligible": false,
+    "market_data_withheld": true
   },
   {
     "id": "ACSI-BOND-06",
@@ -101,11 +111,13 @@
     "last_trade_date": "2026-11-25",
     "stale_sessions": 1,
     "status": "carried",
-    "latest_median_price": 93.2195,
-    "latest_median_yield": 8.667608,
-    "latest_g_spread_bp": 402.1,
+    "latest_median_price": null,
+    "latest_median_yield": null,
+    "latest_g_spread_bp": null,
     "eligible_prints": 4,
-    "settlement_eligible": false
+    "settlement_eligible": false,
+    "publication_eligible": false,
+    "market_data_withheld": true
   },
   {
     "id": "ACSI-BOND-07",
@@ -119,11 +131,13 @@
     "last_trade_date": "2026-11-25",
     "stale_sessions": 1,
     "status": "carried",
-    "latest_median_price": 90.8894,
-    "latest_median_yield": 9.511273,
-    "latest_g_spread_bp": 486.4,
+    "latest_median_price": null,
+    "latest_median_yield": null,
+    "latest_g_spread_bp": null,
     "eligible_prints": 3,
-    "settlement_eligible": false
+    "settlement_eligible": false,
+    "publication_eligible": false,
+    "market_data_withheld": true
   },
   {
     "id": "ACSI-BOND-08",
@@ -137,11 +151,13 @@
     "last_trade_date": "2026-11-25",
     "stale_sessions": 1,
     "status": "carried",
-    "latest_median_price": 91.0,
-    "latest_median_yield": 10.313461,
-    "latest_g_spread_bp": 566.6,
+    "latest_median_price": null,
+    "latest_median_yield": null,
+    "latest_g_spread_bp": null,
     "eligible_prints": 15,
-    "settlement_eligible": false
+    "settlement_eligible": false,
+    "publication_eligible": false,
+    "market_data_withheld": true
   },
   {
     "id": "ACSI-BOND-09",
@@ -155,11 +171,13 @@
     "last_trade_date": "2026-11-25",
     "stale_sessions": 1,
     "status": "carried",
-    "latest_median_price": 102.1505,
-    "latest_median_yield": 6.910068,
-    "latest_g_spread_bp": 226.6,
+    "latest_median_price": null,
+    "latest_median_yield": null,
+    "latest_g_spread_bp": null,
     "eligible_prints": 6,
-    "settlement_eligible": false
+    "settlement_eligible": false,
+    "publication_eligible": false,
+    "market_data_withheld": true
   },
   {
     "id": "ACSI-BOND-10",
@@ -173,11 +191,13 @@
     "last_trade_date": "2026-11-25",
     "stale_sessions": 1,
     "status": "carried",
-    "latest_median_price": 98.75,
-    "latest_median_yield": 7.493905,
-    "latest_g_spread_bp": 284.9,
+    "latest_median_price": null,
+    "latest_median_yield": null,
+    "latest_g_spread_bp": null,
     "eligible_prints": 5,
-    "settlement_eligible": false
+    "settlement_eligible": false,
+    "publication_eligible": false,
+    "market_data_withheld": true
   },
   {
     "id": "ACSI-BOND-11",
@@ -191,11 +211,13 @@
     "last_trade_date": "2026-11-25",
     "stale_sessions": 1,
     "status": "carried",
-    "latest_median_price": 82.75,
-    "latest_median_yield": 12.712082,
-    "latest_g_spread_bp": 806.5,
+    "latest_median_price": null,
+    "latest_median_yield": null,
+    "latest_g_spread_bp": null,
     "eligible_prints": 9,
-    "settlement_eligible": false
+    "settlement_eligible": false,
+    "publication_eligible": false,
+    "market_data_withheld": true
   },
   {
     "id": "ACSI-BOND-12",
@@ -209,11 +231,13 @@
     "last_trade_date": "2026-11-25",
     "stale_sessions": 1,
     "status": "carried",
-    "latest_median_price": 91.75,
-    "latest_median_yield": 9.78769,
-    "latest_g_spread_bp": 514.0,
+    "latest_median_price": null,
+    "latest_median_yield": null,
+    "latest_g_spread_bp": null,
     "eligible_prints": 5,
-    "settlement_eligible": false
+    "settlement_eligible": false,
+    "publication_eligible": false,
+    "market_data_withheld": true
   },
   {
     "id": "ACSI-BOND-13",
@@ -227,11 +251,13 @@
     "last_trade_date": "2026-11-25",
     "stale_sessions": 1,
     "status": "carried",
-    "latest_median_price": 88.2614,
-    "latest_median_yield": 13.315569,
-    "latest_g_spread_bp": 866.7,
+    "latest_median_price": null,
+    "latest_median_yield": null,
+    "latest_g_spread_bp": null,
     "eligible_prints": 4,
-    "settlement_eligible": false
+    "settlement_eligible": false,
+    "publication_eligible": false,
+    "market_data_withheld": true
   },
   {
     "id": "ACSI-BOND-14",
@@ -245,11 +271,13 @@
     "last_trade_date": "2026-11-23",
     "stale_sessions": 3,
     "status": "carried",
-    "latest_median_price": 93.0,
-    "latest_median_yield": 10.758519,
-    "latest_g_spread_bp": 602.2,
+    "latest_median_price": null,
+    "latest_median_yield": null,
+    "latest_g_spread_bp": null,
     "eligible_prints": 7,
-    "settlement_eligible": false
+    "settlement_eligible": false,
+    "publication_eligible": false,
+    "market_data_withheld": true
   },
   {
     "id": "ACSI-BOND-15",
@@ -263,11 +291,13 @@
     "last_trade_date": "2026-11-25",
     "stale_sessions": 1,
     "status": "carried",
-    "latest_median_price": 97.25,
-    "latest_median_yield": 8.049016,
-    "latest_g_spread_bp": 340.4,
+    "latest_median_price": null,
+    "latest_median_yield": null,
+    "latest_g_spread_bp": null,
     "eligible_prints": 3,
-    "settlement_eligible": false
+    "settlement_eligible": false,
+    "publication_eligible": false,
+    "market_data_withheld": true
   },
   {
     "id": "ACSI-BOND-16",
@@ -281,11 +311,13 @@
     "last_trade_date": "2026-11-27",
     "stale_sessions": 0,
     "status": "active",
-    "latest_median_price": 91.0,
-    "latest_median_yield": 8.747816,
-    "latest_g_spread_bp": 401.4,
+    "latest_median_price": null,
+    "latest_median_yield": null,
+    "latest_g_spread_bp": null,
     "eligible_prints": 3,
-    "settlement_eligible": false
+    "settlement_eligible": false,
+    "publication_eligible": false,
+    "market_data_withheld": true
   },
   {
     "id": "ACSI-BOND-17",
@@ -299,11 +331,13 @@
     "last_trade_date": "2026-11-25",
     "stale_sessions": 1,
     "status": "carried",
-    "latest_median_price": 82.5955,
-    "latest_median_yield": 11.106364,
-    "latest_g_spread_bp": 646.0,
+    "latest_median_price": null,
+    "latest_median_yield": null,
+    "latest_g_spread_bp": null,
     "eligible_prints": 6,
-    "settlement_eligible": false
+    "settlement_eligible": false,
+    "publication_eligible": false,
+    "market_data_withheld": true
   },
   {
     "id": "ACSI-BOND-18",
@@ -317,11 +351,13 @@
     "last_trade_date": "2026-11-25",
     "stale_sessions": 1,
     "status": "carried",
-    "latest_median_price": 84.498,
-    "latest_median_yield": 11.014543,
-    "latest_g_spread_bp": 636.7,
+    "latest_median_price": null,
+    "latest_median_yield": null,
+    "latest_g_spread_bp": null,
     "eligible_prints": 3,
-    "settlement_eligible": false
+    "settlement_eligible": false,
+    "publication_eligible": false,
+    "market_data_withheld": true
   },
   {
     "id": "ACSI-BOND-19",
@@ -335,11 +371,13 @@
     "last_trade_date": "2026-11-25",
     "stale_sessions": 1,
     "status": "carried",
-    "latest_median_price": 86.973,
-    "latest_median_yield": 10.521246,
-    "latest_g_spread_bp": 587.3,
+    "latest_median_price": null,
+    "latest_median_yield": null,
+    "latest_g_spread_bp": null,
     "eligible_prints": 3,
-    "settlement_eligible": false
+    "settlement_eligible": false,
+    "publication_eligible": false,
+    "market_data_withheld": true
   },
   {
     "id": "ACSI-BOND-20",
@@ -353,11 +391,13 @@
     "last_trade_date": "2026-11-25",
     "stale_sessions": 1,
     "status": "carried",
-    "latest_median_price": 92.651,
-    "latest_median_yield": 11.012319,
-    "latest_g_spread_bp": 636.5,
+    "latest_median_price": null,
+    "latest_median_yield": null,
+    "latest_g_spread_bp": null,
     "eligible_prints": 3,
-    "settlement_eligible": false
+    "settlement_eligible": false,
+    "publication_eligible": false,
+    "market_data_withheld": true
   },
   {
     "id": "ACSI-BOND-21",
@@ -371,11 +411,13 @@
     "last_trade_date": "2026-11-25",
     "stale_sessions": 1,
     "status": "carried",
-    "latest_median_price": 82.375,
-    "latest_median_yield": 14.063668,
-    "latest_g_spread_bp": 941.5,
+    "latest_median_price": null,
+    "latest_median_yield": null,
+    "latest_g_spread_bp": null,
     "eligible_prints": 3,
-    "settlement_eligible": false
+    "settlement_eligible": false,
+    "publication_eligible": false,
+    "market_data_withheld": true
   },
   {
     "id": "ACSI-BOND-22",
@@ -389,11 +431,13 @@
     "last_trade_date": "2026-11-25",
     "stale_sessions": 1,
     "status": "carried",
-    "latest_median_price": 97.2175,
-    "latest_median_yield": 6.893404,
-    "latest_g_spread_bp": 224.7,
+    "latest_median_price": null,
+    "latest_median_yield": null,
+    "latest_g_spread_bp": null,
     "eligible_prints": 4,
-    "settlement_eligible": false
+    "settlement_eligible": false,
+    "publication_eligible": false,
+    "market_data_withheld": true
   },
   {
     "id": "ACSI-BOND-23",
@@ -407,11 +451,13 @@
     "last_trade_date": "2026-11-25",
     "stale_sessions": 1,
     "status": "carried",
-    "latest_median_price": 93.95,
-    "latest_median_yield": 7.59618,
-    "latest_g_spread_bp": 294.8,
+    "latest_median_price": null,
+    "latest_median_yield": null,
+    "latest_g_spread_bp": null,
     "eligible_prints": 3,
-    "settlement_eligible": false
+    "settlement_eligible": false,
+    "publication_eligible": false,
+    "market_data_withheld": true
   },
   {
     "id": "ACSI-BOND-24",
@@ -425,10 +471,12 @@
     "last_trade_date": "2026-11-27",
     "stale_sessions": 0,
     "status": "active",
-    "latest_median_price": 97.375,
-    "latest_median_yield": 8.543395,
-    "latest_g_spread_bp": 380.5,
+    "latest_median_price": null,
+    "latest_median_yield": null,
+    "latest_g_spread_bp": null,
     "eligible_prints": 5,
-    "settlement_eligible": false
+    "settlement_eligible": false,
+    "publication_eligible": false,
+    "market_data_withheld": true
   }
 ]
