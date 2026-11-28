@@ -1913,7 +1913,7 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     $('gap-lbl').textContent = 'STRESS GAP · WEEKLY ' + ED.as_of;
     $('lv-chg').hidden = true; $('lv-strip').hidden = true; $('lv-why').replaceChildren();
     $('wk-close-w').hidden = false;
-    $('wk-close-w').textContent = 'Current CDS update unavailable or outside its freshness window. Showing frozen weekly edition ' + ED.as_of + ' · ' + ED.method + '.';
+    $('wk-close-w').textContent = 'Current headline inputs unavailable or outside their freshness windows. Showing frozen weekly edition ' + ED.as_of + ' · ' + ED.method + '.';
   };
   // Loader: same-origin API; falls back to an embedded, clearly labelled snapshot (used by offline previews only).
   var SNAP = window.ACSI_SNAPSHOT || null;
@@ -1946,7 +1946,7 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     var e = d3.extent(pts, function (p) { return p.v; }), pad = (e[1] - e[0]) * 0.2 || 5;
     var y = d3.scaleLinear([e[0] - pad, e[1] + pad], [H - 3, 3]);
     var svg = d3.select(host).append('svg').attr('viewBox', '0 0 ' + W + ' ' + H);
-    svg.append('path').datum(chartPts).attr('fill', 'none').attr('stroke', color).attr('stroke-width', 1.8).attr('d', d3.line().x(function (p) { return x(p.t); }).y(function (p) { return y(p.v); }));
+    svg.append('path').datum(pts).attr('fill', 'none').attr('stroke', color).attr('stroke-width', 1.8).attr('d', d3.line().x(function (p) { return x(p.t); }).y(function (p) { return y(p.v); }));
     var l = pts[pts.length - 1];
     svg.append('circle').attr('cx', x(l.t)).attr('cy', y(l.v)).attr('r', 3).attr('fill', color);
     svg.append('circle').attr('class', 'ping').attr('cx', x(l.t)).attr('cy', y(l.v)).attr('r', 3).attr('fill', color);
@@ -1990,9 +1990,9 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     if (/DTCC/.test(f2.source)) note.append('The index\u2019s Oracle input comes from this tape: ' + f2.raw + ' bp on ' + fmtShort(f2.obs_date) + '. ');
     else if (same) note.append('Cross-check: the index uses ' + f2.raw + ' bp for Oracle on ' + fmtShort(f2.obs_date) + ' from a press report; the tape gives ' + f0(same.bp) + ' bp that day (' + same.trades + ' trades). ');
     link(note, 'DTCC SEC dashboard ↗', j.source_url);
-    drawCdsSparks();
-    if (LIVE.cdsTick) renderTicker(LIVE.cdsTick.concat(LIVE.tick || []).concat(TICK_BASE));
     try { renderAcsiLive(j); } catch (err) { showHeadlineUnavailable(); console.error("Headline rendering failed", err); }
+    try { drawCdsSparks(); } catch (err) { console.error('CDS sparkline rendering failed', err); }
+    if (LIVE.cdsTick) renderTicker(LIVE.cdsTick.concat(LIVE.tick || []).concat(TICK_BASE));
     renderPulse();
   };
 
@@ -2198,7 +2198,7 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
   var renderTraceBasket = function (j) {
     var host = $('trace-basket');
     if (!host) {
-      host=el('section','chart-section'); host.id='trace-basket';
+      host=el('section','board'); host.id='trace-basket';
       host.style.padding='24px';
       host.appendChild(el('h2',null,'AI infrastructure bond research'));
       host.appendChild(el('p',null,'Fixed 24-bond research basket in basis points. Equal bond weights and equal borrower-group weights. Separate from the CDS headline; not a perpetual settlement reference. Shared tenant exposure remains.'));
@@ -2209,8 +2209,8 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
       var head=el('thead'), tr=el('tr');
       ['ID','Issuer','Coupon','Maturity','Median price','Median yield','G-spread','Source date','Status'].forEach(function(t){tr.appendChild(el('th',null,t));});
       head.appendChild(tr);table.appendChild(head);table.appendChild(el('tbody'));wrap.appendChild(table);host.appendChild(wrap);
-      var anchors=$('t-anchors');
-      if(anchors&&anchors.parentNode&&anchors.parentNode.parentNode) anchors.parentNode.parentNode.insertBefore(host,anchors.parentNode);
+      var borrowers=$('borrowers');
+      if(borrowers&&borrowers.parentNode) borrowers.parentNode.insertBefore(host,borrowers.nextSibling);
       else document.body.appendChild(host);
     }
     var meta=j.status||{}, pts=j.daily||[], universe=j.universe||[];
