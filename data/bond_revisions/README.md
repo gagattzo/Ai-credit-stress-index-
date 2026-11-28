@@ -1,0 +1,1 @@
+Versioned prior public research outputs are retained here when same-method values are revised. Raw source originals are encrypted under source_archives/. Legacy unversioned output is preserved in Git history and is never spliced into bond-research-v1.
