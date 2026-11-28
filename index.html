@@ -2216,7 +2216,7 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     var meta=j.status||{}, pts=j.daily||[], universe=j.universe||[];
     var latest=pts.length?pts[pts.length-1]:null;
     var statusText='Quality: '+(meta.quality_status||meta.status||'unverified')+' · source market date: '+(meta.source_market_date||meta.as_of||'unavailable')+' · expected session: '+(meta.expected_market_date||meta.expected_session||'unavailable');
-    if(latest) statusText+=' · eligible coverage: '+latest.active_bonds_count+'/24 bonds, '+latest.active_issuers_count+'/19 borrower groups';
+    if(latest) statusText+=' · diagnostic input coverage: '+latest.active_bonds_count+'/24 bonds, '+latest.active_issuers_count+'/19 borrower groups · '+latest.bonds_traded_today+' same-session, '+latest.carried_bonds_count+' carried';
     statusText+=' · method: '+(meta.method_version||'unavailable')+'.';
     if(meta.warnings&&meta.warnings.length) statusText+=' '+meta.warnings.join(' ');
     $('trace-status').textContent=statusText;
