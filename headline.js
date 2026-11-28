@@ -12,31 +12,40 @@
   const at = (e, d) => (e && Array.isArray(e.series) ? e.series : [])
     .filter(p => p.date <= d && finite(p.bp) && p.bp >= 0)
     .sort((a,b) => a.date.localeCompare(b.date)).pop() || null;
+  const validEdition = E => !!E && typeof E.asOf === 'string' && finite(E.A) && Array.isArray(E.fin) && E.fin.length >= 2 && Array.isArray(E.inputs);
+  // An edition's held inputs (loans, GPU rents) can price day d only if they had been observed by d and were still
+  // within their windows on d. Current input availability must not silently redistribute the frozen edition weights.
+  const heldInputsOk = (E, d) => E.inputs
+    .filter(r => (r.side === 'asset' && r.raw != null) || (E.fin.some(f => f.id === r.id) && !['F1','F2'].includes(r.id)))
+    .every(r => { const obs = r.id === 'F3' ? E.loanDate : r.obs_date; return !!obs && age(d,obs) >= 0 && age(d,obs) <= Number(r.window_days); });
   function timeline(I, cds, now) {
-    if (!I || !finite(I.A) || !Array.isArray(I.fin) || I.fin.length < 2 || !cds || !Array.isArray(cds.entities)) return [];
+    if (!validEdition(I) || !cds || !Array.isArray(cds.entities)) return [];
     const o = cds.entities.find(e => e.id === 'ORCL'), c = cds.entities.find(e => e.id === 'CRWV');
     if (!o || !c) return [];
     const today = (now || new Date()).toISOString().slice(0,10);
     const inputs = id => I.inputs.find(r => r.id === id);
-    // Current input availability must not silently redistribute the frozen edition weights.
-    const base = I.inputs.filter(r => (r.side === 'asset' && r.raw != null) || (I.fin.some(f=>f.id===r.id) && !['F1','F2'].includes(r.id)));
-    for (const r of base) {
-      const obs = r.id === 'F3' ? I.loanDate : r.obs_date;
-      if (!obs || age(today,obs) < 0 || age(today,obs) > Number(r.window_days)) return [];
-    }
+    if (!heldInputsOk(I, today)) return [];
+    // Each day is scored with the weekly edition that was current that day (I.editions: earlier editions, optional).
+    // A later edition's loans or rents never price an earlier day; days before the first edition are not scored.
+    const eds = (Array.isArray(I.editions) ? I.editions : []).filter(e => validEdition(e) && e.asOf < I.asOf)
+      .concat([I]).sort((a,b) => a.asOf.localeCompare(b.asOf));
+    const editionOn = d => eds.filter(e => e.asOf <= d).pop() || null;
     const dates = [...new Set([...(o.series||[]), ...(c.series||[])].map(p=>p.date))]
-      .filter(d => d >= I.asOf && d <= today).sort();
+      .filter(d => d >= eds[0].asOf && d <= today).sort();
     function point(d) {
+      const E = editionOn(d);
+      if (!E || !heldInputsOk(E, d)) return null;
+      const inp = id => E.inputs.find(r => r.id === id);
       const po=at(o,d), pc=at(c,d);
       if (!po || !pc) return null;
-      for (const [id,p] of [['F1',pc],['F2',po]]) if (age(d,p.date) > Number(inputs(id).window_days)) return null;
+      for (const [id,p] of [['F1',pc],['F2',po]]) if (age(d,p.date) > Number(inp(id).window_days)) return null;
       const score = (id, raw, cap) => {
-        const r=inputs(id), v=Math.max(0,100*(raw-Number(r.calm))/(Number(r.distress)-Number(r.calm)));
+        const r=inp(id), v=Math.max(0,100*(raw-Number(r.calm))/(Number(r.distress)-Number(r.calm)));
         return cap ? Math.min(100,v) : v;
       };
-      const calc = cap => I.fin.reduce((sum,r)=>sum + (r.id==='F1' ? score('F1',pc.bp,cap) : r.id==='F2' ? score('F2',po.bp,cap) : cap ? r.score : r.open),0)/I.fin.length;
+      const calc = cap => E.fin.reduce((sum,r)=>sum + (r.id==='F1' ? score('F1',pc.bp,cap) : r.id==='F2' ? score('F2',po.bp,cap) : cap ? r.score : r.open),0)/E.fin.length;
       const F=calc(false), F1=calc(true);
-      return {date:d,F,G:F-I.A,G1:F1-I.A,o:po,c:pc,intraday:!!(po.intraday||pc.intraday)};
+      return {date:d,F,G:F-E.A,G1:F1-E.A,o:po,c:pc,edition:E.asOf,intraday:!!(po.intraday||pc.intraday)};
     }
     const chart=dates.map(d=>point(d)||{date:d,G:null});
     const pts=chart.filter(p=>p.G!==null), last=pts[pts.length-1];

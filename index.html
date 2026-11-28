@@ -182,7 +182,7 @@ body.is-live .eyebrow-row { display: none; }
 .lvchg { font-family: var(--mono); font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .lvchg small { font-family: var(--sans, inherit); font-weight: 400; color: var(--muted); font-size: 12.5px; }
 .gapnum.fl-up, .gapnum.fl-dn { border-radius: 10px; }
-.lvstrip[hidden] { display: none; }
+.lvstrip[hidden], .lvs-head[hidden], #lv-spark[hidden] { display: none; }
 .lvstrip { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
 .eyebrow b { white-space: nowrap; }
 @media (max-width: 560px) { body.is-live .nr-w { display: none; } }
@@ -502,7 +502,7 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
         </div>
       </div>
       <div class="lvstrip" id="lv-strip" hidden>
-        <div class="lvs-head"><span>ACSI Live, day by day</span><span id="lv-range"></span></div>
+        <div class="lvs-head" id="lv-head"><span>ACSI Live, day by day</span><span id="lv-range"></span></div>
         <div id="lv-spark"></div>
         <div class="lvwhy" id="lv-why"></div>
       </div>
@@ -2014,22 +2014,30 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
   // line and keeps rising past it (v0.1 stopped it at 100). Loans (F3) and GPU rents (A1, A2) hold at this edition until
   // their next print. Changes are measured against v0.2 on the edition date; the 24 Nov close itself is v0.1.
   var LIVEIDX = null;
+  // Earlier weekly editions (e/editions.json), so each past day is scored with the edition that was current that day.
+  var EDITIONS = [];
+  getLive('/e/editions.json', function (j) {
+    EDITIONS = (j && Array.isArray(j.editions) ? j.editions : []).filter(function (e) { return e && e.asOf < ED.as_of; });
+    if (EDITIONS.length && CDSD) { try { renderAcsiLive(CDSD); } catch (err) { showHeadlineUnavailable(); console.error('Headline rendering failed', err); } }
+  });
   var signed1 = function (v) { return (v >= 0.05 ? '+' : v <= -0.05 ? '−' : '') + Math.abs(v).toFixed(1); };
   var drawLiveSpark = function (pts) {
     var host = $('lv-spark'); host.replaceChildren();
     var W = Math.max(280, host.clientWidth || 600), H = 74, m = { l: 4, r: 112, t: 10, b: 18 };
     var chartPts=pts.chart||pts;
     var x = d3.scalePoint().domain(chartPts.map(function (p) { return p.date; })).range([m.l, W - m.r]);
-    var REF = pts.ref || pts[0];
-    var vals = pts.map(function (p) { return p.G; }).concat([REF.G]);
+    var REF = pts.ref || null;  // a real point a week earlier; none yet means no reference line
+    var vals = pts.map(function (p) { return p.G; }).concat(REF ? [REF.G] : []);
     var lo = d3.min(vals), hi = d3.max(vals), pad = Math.max(0.6, (hi - lo) * 0.15);
     var y = d3.scaleLinear().domain([lo - pad, hi + pad]).range([H - m.b, m.t]);
     var svg = d3.select(host).append('svg').attr('viewBox', '0 0 ' + W + ' ' + H).attr('role', 'img')
       .attr('aria-label', 'ACSI Live by day, from ' + signed1(pts[0].G) + ' to ' + signed1(pts[pts.length - 1].G));
-    svg.append('line').attr('x1', m.l).attr('x2', W - m.r + 8).attr('y1', y(REF.G)).attr('y2', y(REF.G))
-      .attr('stroke', C.dim).attr('stroke-dasharray', '3 4').attr('stroke-width', 1);
-    svg.append('text').attr('x', W - m.r + 14).attr('y', y(REF.G) + 4).attr('fill', C.muted).attr('font-size', 11.5)
-      .text(fmtShort(REF.date) + ' ' + signed1(REF.G));
+    if (REF) {
+      svg.append('line').attr('x1', m.l).attr('x2', W - m.r + 8).attr('y1', y(REF.G)).attr('y2', y(REF.G))
+        .attr('stroke', C.dim).attr('stroke-dasharray', '3 4').attr('stroke-width', 1);
+      svg.append('text').attr('x', W - m.r + 14).attr('y', y(REF.G) + 4).attr('fill', C.muted).attr('font-size', 11.5)
+        .text(fmtShort(REF.date) + ' ' + signed1(REF.G));
+    }
     svg.append('path').datum(chartPts).attr('fill', 'none').attr('stroke', C.orange).attr('stroke-width', 2)
       .attr('d', d3.line().defined(function(p){return typeof p.G==='number' && Number.isFinite(p.G);}).x(function (p) { return x(p.date); }).y(function (p) { return y(p.G); }));
     pts.forEach(function (p, i) {
@@ -2049,7 +2057,7 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     var fin = scores.filter(function (r) { return r.side === 'financing' && r.status !== 'excluded'; });
     if (fin.length < 2) return;
     var sharedInput = { A: IDX.A, G: IDX.G, asOf: ED.as_of, dead: IDX.dead, inputs: D.inputs, loanDate: loanMedian.latest_date,
-      fin: fin.map(function(r) { return {id:r.id,score:r.score_exact,open:r.score_open}; }) };
+      fin: fin.map(function(r) { return {id:r.id,score:r.score_exact,open:r.score_open}; }), editions: EDITIONS };
     var calculated = window.ACSI_HEADLINE.liveIndex(sharedInput, j);
     if (!calculated) { showHeadlineUnavailable(); return; }
     var pts = calculated.pts;
@@ -2104,8 +2112,12 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
 
     // day-by-day line and what moved it
     $('lv-strip').hidden = false;
-    $('lv-range').textContent = fmtShort(pts[0].date) + ' to ' + (L.intraday ? 'today' : fmtShort(L.date)) + ' · from DTCC trades';
-    drawLiveSpark(pts);
+    var enoughDays = pts.length >= 5;
+    $('lv-head').hidden = !enoughDays; $('lv-spark').hidden = !enoughDays;
+    if (enoughDays) {
+      $('lv-range').textContent = fmtShort(pts[0].date) + ' to ' + (L.intraday ? 'today' : fmtShort(L.date)) + ' · from DTCC trades';
+      drawLiveSpark(pts);
+    } else $('lv-spark').replaceChildren();
     // the two inputs that move live, one row each: name, swap-implied rating against S&P's, level
     var why = $('lv-why'); why.replaceChildren(); var f0 = d3.format(',.0f');
     [['Oracle', 'ORCL', L.o], ['CoreWeave', 'CRWV', L.c]].forEach(function (x) {

@@ -60,7 +60,7 @@ test('actual homepage rendering runs without undefined c and agrees with shared 
  const start=html.indexOf('  var renderAcsiLive = function');
  const end=html.indexOf('\n  (function () {',start);
  const nodes={};const node=()=>({textContent:'',style:{},classList:{add(){},remove(){}},children:[],replaceChildren(){this.children=[];},append(...v){this.children.push(...v);},appendChild(v){this.children.push(v);return v;}});
- const ctx={console,window:{ACSI_HEADLINE:{liveIndex:(i,c)=>core.liveIndex(i,c,now)}},D:api.loadData(),ED:api.loadData().edition[0],IDX:{...I},scores:I.fin.map(r=>({id:r.id,side:'financing',status:'fresh',score_exact:r.score,score_open:r.open})),loanMedian:{latest_date:I.loanDate},DAY:86400000,LIVEIDX:null,LIVE:{},C:{fg2:'',green:'',orange:''},BAND_C:{},document:{body:node()},$:id=>nodes[id]||(nodes[id]=node()),el:()=>node(),d3:{utcFormat:()=>d=>d.toISOString().slice(0,10),format:()=>x=>String(Math.round(x))},signed1:x=>(x>=0?'+':'')+x.toFixed(1),fmtShort:x=>x,band:()=>'',drawLiveSpark(){},swapRating(){return null;},showHeadlineUnavailable(){throw Error('unexpected fallback');}};
+ const ctx={console,window:{ACSI_HEADLINE:{liveIndex:(i,c)=>core.liveIndex(i,c,now)}},D:api.loadData(),ED:api.loadData().edition[0],IDX:{...I},scores:I.fin.map(r=>({id:r.id,side:'financing',status:'fresh',score_exact:r.score,score_open:r.open})),loanMedian:{latest_date:I.loanDate},DAY:86400000,LIVEIDX:null,EDITIONS:[],LIVE:{},C:{fg2:'',green:'',orange:''},BAND_C:{},document:{body:node()},$:id=>nodes[id]||(nodes[id]=node()),el:()=>node(),d3:{utcFormat:()=>d=>d.toISOString().slice(0,10),format:()=>x=>String(Math.round(x))},signed1:x=>(x>=0?'+':'')+x.toFixed(1),fmtShort:x=>x,band:()=>'',drawLiveSpark(){},swapRating(){return null;},showHeadlineUnavailable(){throw Error('unexpected fallback');}};
  vm.runInNewContext(html.slice(start,end)+'\nrenderAcsiLive('+JSON.stringify(cds)+');',ctx);
  assert.equal(nodes['gap-num'].textContent,core.liveIndex(I,cds,now).gapText);
  assert.equal(nodes['lv-why'].children.length,2);
@@ -155,4 +155,37 @@ test('an all-null bond history renders a compact preview without implying a live
  ctx.renderTraceBasket(input);
  assert.equal(body.children.length,1);
  assert.equal(tbody.children.length,1);
+});
+
+test('each past day is priced with the weekly edition current that day, never a later one',()=>{
+ const later={...structuredClone(I),asOf:'2026-11-27',A:I.A+20,editions:[I]};
+ const data=structuredClone(cds);
+ data.entities[0].series=[{date:'2026-11-24',bp:365},{date:'2026-11-25',bp:373},{date:'2026-11-27',bp:380}];
+ data.entities[1].series=[{date:'2026-11-24',bp:1300},{date:'2026-11-25',bp:1373},{date:'2026-11-27',bp:1400}];
+ data.entities.forEach(e=>{e.latest=e.series.at(-1);});
+ const chained=core.timeline(later,data,now),own=core.timeline(I,data,now);
+ const at=(pts,d)=>pts.find(p=>p.date===d);
+ assert.deepEqual(chained.map(p=>p.date),['2026-11-24','2026-11-25','2026-11-27']);
+ assert.equal(at(chained,'2026-11-25').edition,'2026-11-24');
+ assert.equal(at(chained,'2026-11-25').G,at(own,'2026-11-25').G);
+ assert.equal(at(chained,'2026-11-27').edition,'2026-11-27');
+ assert.ok(Math.abs(at(chained,'2026-11-27').F-at(chained,'2026-11-27').G-later.A)<1e-9);
+ const alone={...later,editions:[]};
+ assert.deepEqual(core.timeline(alone,data,now).map(p=>p.date),['2026-11-27']);
+ assert.equal(core.liveIndex(later,data,now).G,core.liveIndex(alone,data,now).G);
+ const ignoresLater={...I,editions:[later]};
+ assert.deepEqual(core.timeline(ignoresLater,data,now).map(p=>p.G),own.map(p=>p.G));
+});
+test('editions manifest matches every published edition',()=>{
+ const {build}=require('../build/editions');
+ const onDisk=JSON.parse(fs.readFileSync(require.resolve('../e/editions.json'),'utf8'));
+ assert.deepEqual(onDisk,JSON.parse(JSON.stringify(build())));
+ assert.ok(onDisk.editions.some(e=>e.asOf===I.asOf));
+});
+test('day-by-day chart waits for five scored days and draws no stand-in week-ago line',()=>{
+ const html=fs.readFileSync(require.resolve('../index.html'),'utf8');
+ assert.ok(html.includes('var enoughDays = pts.length >= 5;'));
+ assert.ok(html.includes('var REF = pts.ref || null;'));
+ assert.ok(!html.includes('pts.ref || pts[0]'));
+ assert.ok(html.includes("getLive('/e/editions.json'"));
 });

@@ -1,0 +1,77 @@
+{
+ "generated_by": "build/editions.js",
+ "editions": [
+  {
+   "asOf": "2026-11-24",
+   "method": "v0.1",
+   "A": 15.333333333333334,
+   "G": 42.62962962962963,
+   "dead": 15,
+   "loanDate": "2026-11-20",
+   "fin": [
+    {
+     "id": "F1",
+     "score": 100,
+     "open": 138.16
+    },
+    {
+     "id": "F2",
+     "score": 29.444444444444443,
+     "open": 29.444444444444443
+    },
+    {
+     "id": "F3",
+     "score": 44.44444444444444,
+     "open": 44.44444444444444
+    }
+   ],
+   "inputs": [
+    {
+     "id": "F1",
+     "side": "financing",
+     "raw": 1190.8,
+     "calm": 500,
+     "distress": 1000,
+     "window_days": 14,
+     "obs_date": "2026-11-24"
+    },
+    {
+     "id": "F2",
+     "side": "financing",
+     "raw": 365,
+     "calm": 100,
+     "distress": 1000,
+     "window_days": 21,
+     "obs_date": "2026-11-24"
+    },
+    {
+     "id": "F3",
+     "side": "financing",
+     "raw": null,
+     "calm": 98,
+     "distress": 80,
+     "window_days": 56,
+     "obs_date": ""
+    },
+    {
+     "id": "A1",
+     "side": "asset",
+     "raw": 3.1,
+     "calm": 3.56,
+     "distress": 2.06,
+     "window_days": 14,
+     "obs_date": "2026-11-24"
+    },
+    {
+     "id": "A2",
+     "side": "asset",
+     "raw": 29.5,
+     "calm": -8,
+     "distress": -40,
+     "window_days": 14,
+     "obs_date": "2026-11-24"
+    }
+   ]
+  }
+ ]
+}
