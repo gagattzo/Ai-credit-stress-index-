@@ -961,7 +961,19 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
 
   function renderTicker(items) {
     var track = $('ticker'); track.replaceChildren();
-    if (typeof LIVE !== 'undefined' && LIVE && LIVE.cdsTick && LIVE.cdsTick.length) items = items.filter(function (it) { return it.s !== 'Insure CoreWeave debt' && it.s !== 'Insure Oracle debt'; });
+    // Live items precede the weekly snapshot. Keep the first quote for each label.
+    var seen = Object.create(null), current = typeof LIVEIDX !== 'undefined' && LIVEIDX;
+    items = items.filter(function (it) { if (seen[it.s]) return false; seen[it.s] = true; return true; }).map(function (it) {
+      if (['Debt stress', 'GPU stress', 'Stress gap'].indexOf(it.s) < 0) return it;
+      var value = it.v, description = it.c, color = it.cc;
+      if (current) {
+        var score = it.s === 'Debt stress' ? current.F : it.s === 'GPU stress' ? IDX.A : current.G;
+        value = it.s === 'Stress gap' ? signed1(score) : score.toFixed(1);
+        description = (it.s === 'Stress gap' ? current.state : band(score)).toLowerCase();
+        color = it.s === 'Stress gap' ? (current.state === 'Aligned' ? C.dim : current.G < 0 ? C.green : C.orange) : BAND_C[band(score)];
+      }
+      return Object.assign({}, it, {v: value, c: description, cc: color, n: current ? 'CDS headline ' + current.date : 'Weekly ' + ED.as_of});
+    });
     for (var k = 0; k < 2; k += 1) {
       var set = el('div', 'ticker-set'); if (k) set.setAttribute('aria-hidden', 'true');
       items.forEach(function (it) {
@@ -1914,6 +1926,7 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     $('lv-chg').hidden = true; $('lv-strip').hidden = true; $('lv-why').replaceChildren();
     $('wk-close-w').hidden = false;
     $('wk-close-w').textContent = 'Current headline inputs unavailable or outside their freshness windows. Showing frozen weekly edition ' + ED.as_of + ' · ' + ED.method + '.';
+    renderTicker((LIVE.cdsTick || []).concat(LIVE.tick || []).concat(TICK_BASE));
   };
   // Loader: same-origin API; falls back to an embedded, clearly labelled snapshot (used by offline previews only).
   var SNAP = window.ACSI_SNAPSHOT || null;
