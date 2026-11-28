@@ -191,6 +191,7 @@ const couponOf = (v) => { let c = Number(String(v || '').trim()); if (!(c > 0)) 
 // under 10 bp, all 0.81-9.0 bp on high-yield or distressed names (acsi-lab research/findings/
 // 2026-11-28-decoder-choices-evidence.md). There is no ceiling. This judges reported quotes only: it never rules out
 // the low-spread root of an unsigned upfront.
+const DECODER_VERSION = 'dtcc-strict-v2';
 const QUOTE_FLOOR = 0.001;
 function quoteStatus(v) {
   let q = num(v);
@@ -461,7 +462,7 @@ module.exports = async (req, res) => {
   res.setHeader('access-control-allow-origin', '*');
   res.status(200).send(JSON.stringify({
     updated: new Date().toISOString(),
-    decoder_version: 'dtcc-strict-v2', research_only: true, settlement_eligible: false,
+    decoder_version: DECODER_VERSION, research_only: true, settlement_eligible: false,
     source_quality: sourceQuality(days, attempts, present, byDay.quality),
     source: 'DTCC Data Repository (U.S.) LLC, SEC public dissemination of security-based swaps',
     source_url: 'https://pddata.dtcc.com/ppd/secdashboard',
@@ -483,4 +484,4 @@ module.exports = async (req, res) => {
 // Shared with /api/tape (not a route).
 module.exports.model = { spreadFromUpfront, upfrontSolution, resolveUpfront, quotedOf, quoteStatus, QUOTE_FLOOR, lastIMM, onTheRun5Y };
 module.exports._test = { levelsForDay, ledger, slim, eligible, resolveUpfront, parseCSV, unzipFirst, impliedRating, ratingFor, sourceQuality, readSourceFile, intradayFor };
-Object.assign(module.exports._test, { upfrontSolution, spreadFromUpfront, legs, quotedOf, quoteStatus, QUOTE_FLOOR });
+Object.assign(module.exports._test, { upfrontSolution, spreadFromUpfront, legs, quotedOf, quoteStatus, QUOTE_FLOOR, DECODER_VERSION, entityOf });

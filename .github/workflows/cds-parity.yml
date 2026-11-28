@@ -1,0 +1,54 @@
+name: cds-parity
+# The website's CDS decoder (api/cds.js) must decode the shared parity corpus exactly as the lab's decoder does
+# (gagattzo/acsi-lab harness/dtcc.py). Runs on every relevant pull request and push, and daily, so a change merged in
+# the lab alone also fails here until the website follows. Never skipped: the corpus is committed, synthetic data.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * *'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cds-parity.yml'
+      - 'api/cds.js'
+      - 'api/_dtcc_lifecycle.js'
+      - 'api/tape.js'
+      - 'tests/**'
+  pull_request:
+    paths:
+      - '.github/workflows/cds-parity.yml'
+      - 'api/cds.js'
+      - 'api/_dtcc_lifecycle.js'
+      - 'api/tape.js'
+      - 'tests/**'
+permissions:
+  contents: read
+jobs:
+  parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fixture hashes match its files
+        working-directory: tests/fixtures/dtcc_parity
+        run: sha256sum -c SHA256SUMS
+      - name: Fixture matches the lab
+        # Pushes and the daily run compare with the lab's main branch. A pull request is compared with the lab branch
+        # of the same name when it exists, so a paired change can be reviewed before either side merges; merge the
+        # lab first, and the next run here compares with its main branch.
+        run: |
+          base=https://raw.githubusercontent.com/gagattzo/acsi-lab
+          file=tests/fixtures/dtcc_parity/SHA256SUMS
+          ref=main
+          if [ -n "${GITHUB_HEAD_REF:-}" ] && curl -fsSL -o /dev/null "$base/$GITHUB_HEAD_REF/$file"; then ref="$GITHUB_HEAD_REF"; fi
+          curl -fsSL --retry 3 "$base/$ref/$file" -o lab-SHA256SUMS
+          echo "Compared with acsi-lab $ref" >> "$GITHUB_STEP_SUMMARY"
+          if ! diff -u lab-SHA256SUMS "$file"; then
+            echo "::error::tests/fixtures/dtcc_parity differs from acsi-lab $ref. Copy the lab fixture here and update api/cds.js until the parity test passes."
+            exit 1
+          fi
+      - name: JavaScript decoder reproduces the lab decoder on the corpus
+        run: node --test tests/cds-parity-corpus.test.js tests/cds-pricing-quality.test.js tests/cds-lifecycle.test.js
