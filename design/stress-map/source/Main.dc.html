@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AISTRESS homepage — Stress Map placement</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#09090A}
+a{color:#C4C4CA}a:hover{color:#EDEDEF}
+</style>
+</helmet>
+<div ref="{{ setRoot }}" id="top" style="background:#09090A;color:#EDEDEF;font-family:Inter,ui-sans-serif,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;padding-bottom:64px">
+  <header style="position:sticky;top:0;z-index:20;background:rgba(9,9,10,.9);border-bottom:1px solid #212125">
+    <div style="max-width:1320px;margin:0 auto;padding:0 {{ gut }}px;display:flex;align-items:center;gap:{{ navGap }}px;height:64px;box-sizing:border-box">
+      <a href="#top" aria-label="AI Credit Stress Index" style="display:flex;align-items:center;gap:10px;color:#EDEDEF;text-decoration:none;flex:none">
+        <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8" fill="#141417" stroke="#2b2b30"></rect><path d="M7 21 L12.5 15 L16.5 18.5 L24 10" fill="none" stroke="#e2773f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="24" cy="10" r="2.4" fill="#45b08c"></circle></svg>
+        <sc-if value="{{ brandText }}" hint-placeholder-val="{{ true }}"><b style="font-weight:700;font-size:15.5px;letter-spacing:-.01em;white-space:nowrap">AI Credit Stress Index</b></sc-if>
+      </a>
+      <sc-if value="{{ wideNav }}" hint-placeholder-val="{{ true }}">
+        <nav aria-label="Sections" style="display:flex;gap:20px;font-size:14px">
+          <a href="#gap" style="color:#8A8A92;text-decoration:none">The gap</a>
+          <a href="#flip" style="color:#8A8A92;text-decoration:none">The flip</a>
+          <a href="#map" style="color:#EDEDEF;text-decoration:none">Stress map</a>
+          <a href="#borrowers" style="color:#8A8A92;text-decoration:none">Borrowers</a>
+          <a href="#live" style="color:#8A8A92;text-decoration:none">Live</a>
+          <a href="#method" style="color:#8A8A92;text-decoration:none">Method</a>
+          <a href="#lenders" style="color:#8A8A92;text-decoration:none">Lenders</a>
+          <a href="#lab" style="color:#8A8A92;text-decoration:none">Lab</a>
+        </nav>
+      </sc-if>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:10px">
+        <sc-if value="{{ wideNav }}" hint-placeholder-val="{{ true }}">
+          <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:#8A8A92">UTC</span>
+          <div role="group" aria-label="View" style="display:inline-flex;border:1px solid #2B2B30;border-radius:9px;padding:2px">
+            <button type="button" aria-pressed="true" style="appearance:none;border:0;background:#1D1D22;color:#EDEDEF;font:500 13px Inter,sans-serif;padding:6px 10px;border-radius:7px">Simple</button>
+            <button type="button" aria-pressed="false" style="appearance:none;border:0;background:transparent;color:#8A8A92;font:500 13px Inter,sans-serif;padding:6px 10px;border-radius:7px">Advanced</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ showGet }}" hint-placeholder-val="{{ true }}">
+          <button type="button" style="background:transparent;color:#EDEDEF;border:1px solid #2B2B30;border-radius:9px;padding:10px 15px;font:600 14px Inter,sans-serif">Get the data</button>
+        </sc-if>
+        <button type="button" style="background:#F4F4F5;color:#0A0A0B;border:0;border-radius:9px;padding:10px 15px;font:600 14px Inter,sans-serif;white-space:nowrap">{{ shareLabel }}</button>
+      </div>
+    </div>
+  </header>
+
+  <section aria-label="This week's reading" style="max-width:1320px;margin:0 auto;padding:28px {{ gut }}px 6px;box-sizing:border-box">
+    <div style="display:flex;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;font-size:13px;color:#C4C4CA">
+      <span style="display:inline-flex;align-items:center;gap:8px"><i style="width:7px;height:7px;border-radius:50%;background:#D8A03D;display:inline-block"></i><b style="color:#D8A03D;font-weight:600">This week's reading</b><span> · data to 27 Nov 2026</span></span>
+      <span>Next reading <b style="font-family:'JetBrains Mono',ui-monospace,monospace;color:#EDEDEF;font-weight:600">Friday</b></span>
+    </div>
+    <h1 style="font-size:{{ h1 }}px;line-height:1.06;letter-spacing:-.03em;font-weight:800;margin:14px 0 18px">AI Credit Stress Index</h1>
+    <div style="border:1px dashed #2B2B30;border-radius:18px;min-height:{{ heroH }}px;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;text-align:center">
+      <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12.5px;letter-spacing:.1em;color:#8A8A92">EXISTING HEADLINE, GAUGES &amp; WEEKLY EDITION — UNCHANGED</span>
+    </div>
+  </section>
+
+  <main id="map" style="max-width:1320px;margin:0 auto;padding:22px {{ gut }}px 0;box-sizing:border-box">
+    <dc-import name="StressMap" universe="{{ universe }}" init-mode="{{ initMode }}" init-sel="{{ initSel }}" init-sheet="{{ initSheet }}" init-evidence="{{ initEvidence }}" init-share="{{ initShare }}" hint-size="100%,1100px"></dc-import>
+
+    <section id="borrowers" aria-labelledby="b6" style="margin-top:22px;background:#0E0E10;border:1px solid #2B2B30;border-radius:18px;overflow:hidden">
+      <div style="display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid #212125;min-height:60px;box-sizing:border-box;flex-wrap:wrap">
+        <span style="font-family:'JetBrains Mono',ui-monospace,monospace;color:#8A8A92;font-size:12.5px;letter-spacing:.1em">BORROWERS</span>
+        <h2 id="b6" style="font-size:16px;font-weight:600;margin:0;letter-spacing:-.01em">Who's borrowing against AI</h2>
+        <span style="display:inline-flex;align-items:center;gap:8px;border:1px solid #2B2B30;border-radius:9px;padding:5px 10px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:#C4C4CA"><i style="width:7px;height:7px;border-radius:50%;background:#D8A03D;display:inline-block"></i>bonds</span>
+      </div>
+      <div style="padding:12px">
+        <div style="border:1px dashed #2B2B30;border-radius:16px;min-height:120px;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center">
+          <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12.5px;letter-spacing:.1em;color:#8A8A92">EXISTING PRICE LADDER &amp; BORROWER TABLES — UNCHANGED</span>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"universe":{"editor":"enum","options":["full","small","sparse","unavailable","feeddown","loading","empty"],"default":"full","section":"Prototype"},"initMode":{"editor":"enum","options":["change","level"],"default":"change","section":"Prototype"},"initSel":{"editor":"text","default":"","section":"Prototype"},"initSheet":{"editor":"boolean","default":false,"section":"Prototype"},"initEvidence":{"editor":"boolean","default":false,"section":"Prototype"},"initShare":{"editor":"boolean","default":false,"section":"Prototype"},"$preview":{"width":1440,"height":2000}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    this.measure();
+    if (window.ResizeObserver && this.root) {
+      this.ro = new ResizeObserver(() => this.measure());
+      this.ro.observe(this.root);
+    }
+  }
+  componentWillUnmount() { if (this.ro) this.ro.disconnect(); }
+  measure() {
+    const w = this.root ? this.root.offsetWidth : window.innerWidth;
+    const s = this.state || {};
+    if (w && w !== s.w) this.setState({ w });
+  }
+  renderVals() {
+    const s = this.state || {};
+    const p = this.props;
+    const w = s.w || (typeof window !== 'undefined' ? window.innerWidth : 1440) || 1440;
+    return {
+      setRoot: (el) => { this.root = el; },
+      gut: w < 600 ? 14 : 28,
+      navGap: w < 600 ? 12 : 24,
+      brandText: w >= 360,
+      shareLabel: w < 600 ? 'Share' : 'Share the gap',
+      wideNav: w >= 1100,
+      showGet: w >= 600,
+      h1: w < 600 ? 30 : (w < 1100 ? 38 : 46),
+      heroH: w < 600 ? 260 : 210,
+      universe: p.universe ?? 'full',
+      initMode: p.initMode ?? 'change',
+      initSel: p.initSel ?? '',
+      initSheet: p.initSheet ?? false,
+      initEvidence: p.initEvidence ?? false,
+      initShare: p.initShare ?? false
+    };
+  }
+}
+</script>
+</body>
+</html>

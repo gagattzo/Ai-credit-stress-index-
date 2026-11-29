@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Borrower tile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<button id="tile-{{ id }}" type="button" aria-pressed="{{ sel }}" aria-label="{{ aria }}" onClick="{{ pick }}" onMouseEnter="{{ enter }}" onMouseLeave="{{ leave }}" onFocus="{{ focus }}" onBlur="{{ blur }}" style="position:relative;display:flex;flex-direction:{{ flexDir }};justify-content:{{ justify }};gap:{{ gap }}px;width:100%;height:100%;min-height:{{ minH }}px;box-sizing:border-box;margin:0;padding:{{ pad }};text-align:left;border-radius:12px;border:1px {{ bs }} {{ bc }};background-color:{{ bg }};background-image:{{ hatch }};color:#EDEDEF;font-family:Inter,ui-sans-serif,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;cursor:pointer;outline:{{ outline }};outline-offset:{{ outOff }}px;opacity:{{ op }};transform:{{ tf }};transition:{{ trans }};-webkit-font-smoothing:antialiased;appearance:none;-webkit-appearance:none">
+
+  <sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}">
+    <span aria-hidden="true" style="display:flex;flex-direction:column;gap:10px;width:100%">
+      <span style="display:block;width:62%;height:12px;border-radius:4px;background:#1D1D21"></span>
+      <span style="display:block;width:46%;height:22px;border-radius:5px;background:#1D1D21;margin-top:4px"></span>
+      <span style="display:block;width:38%;height:10px;border-radius:4px;background:#18181C"></span>
+      <span style="display:block;width:70%;height:10px;border-radius:4px;background:#18181C;margin-top:14px"></span>
+    </span>
+  </sc-if>
+
+  <sc-if value="{{ isFull }}" hint-placeholder-val="{{ true }}">
+    <span style="font-size:13.5px;font-weight:600;line-height:1.25;letter-spacing:-.005em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{{ name }}</span>
+    <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:26px;font-weight:600;line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:{{ mainC }};margin-top:6px;white-space:nowrap">{{ main }}</span>
+    <span style="display:flex;align-items:center;gap:6px;min-height:22px;font-size:12px;font-weight:500;color:{{ subC }}">{{ dir }}<sc-if value="{{ hasChip }}" hint-placeholder-val="{{ false }}"><span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;font-weight:600;padding:1px 6px;border-radius:6px;border:1px solid {{ chipC }};color:{{ chipC }};background:{{ chipBg }};white-space:nowrap">{{ chip }}</span></sc-if></span>
+    <span style="margin-top:auto;padding-top:8px;border-top:1px solid {{ hair }};display:flex;flex-direction:column;gap:1px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;line-height:1.35;color:{{ subC }};font-variant-numeric:tabular-nums"><span>{{ f1 }}</span><span>{{ f2 }}</span></span>
+  </sc-if>
+
+  <sc-if value="{{ isRow }}" hint-placeholder-val="{{ false }}">
+    <span style="display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 auto">
+      <span style="font-size:13.5px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{{ name }}</span>
+      <span style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:{{ subC }}">{{ dir }}<sc-if value="{{ hasChip }}" hint-placeholder-val="{{ false }}"><span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;font-weight:600;padding:1px 6px;border-radius:6px;border:1px solid {{ chipC }};color:{{ chipC }};background:{{ chipBg }};white-space:nowrap">{{ chip }}</span></sc-if></span>
+      <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:{{ subC }}">{{ f2 }}</span>
+    </span>
+    <span style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none">
+      <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:22px;font-weight:600;letter-spacing:-.03em;color:{{ mainC }};white-space:nowrap">{{ main }}</span>
+      <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:{{ subC }};white-space:nowrap">{{ f1 }}</span>
+    </span>
+  </sc-if>
+
+  <sc-if value="{{ isCompact }}" hint-placeholder-val="{{ false }}">
+    <span style="font-size:13px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ name }}</span>
+    <span style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
+      <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:20px;font-weight:600;letter-spacing:-.03em;color:{{ mainC }};white-space:nowrap">{{ cmain }}</span>
+      <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:{{ cSideC }};white-space:nowrap">{{ cside }}</span>
+    </span>
+  </sc-if>
+
+  <sc-if value="{{ sel }}" hint-placeholder-val="{{ false }}">
+    <span aria-hidden="true" style="position:absolute;top:-6px;left:-6px;width:12px;height:12px;border-top:2px solid #D8A03D;border-left:2px solid #D8A03D;border-top-left-radius:5px"></span>
+    <span aria-hidden="true" style="position:absolute;top:-6px;right:-6px;width:12px;height:12px;border-top:2px solid #D8A03D;border-right:2px solid #D8A03D;border-top-right-radius:5px"></span>
+    <span aria-hidden="true" style="position:absolute;bottom:-6px;left:-6px;width:12px;height:12px;border-bottom:2px solid #D8A03D;border-left:2px solid #D8A03D;border-bottom-left-radius:5px"></span>
+    <span aria-hidden="true" style="position:absolute;bottom:-6px;right:-6px;width:12px;height:12px;border-bottom:2px solid #D8A03D;border-right:2px solid #D8A03D;border-bottom-right-radius:5px"></span>
+  </sc-if>
+</button>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"t":{"editor":null,"tsType":"object"},"mode":{"editor":"enum","options":["change","level"],"default":"change"},"sel":{"editor":"boolean","default":false},"loading":{"editor":"boolean","default":false},"compact":{"editor":"boolean","default":false},"row":{"editor":"boolean","default":false},"foc":{"editor":"boolean","default":false},"hov":{"editor":"boolean","default":false},"ready":{"editor":null},"delay":{"editor":null},"motion":{"editor":null},"onPick":{"editor":null},"onHov":{"editor":null},"onLeave":{"editor":null},"$preview":{"width":200,"height":160}}'>
+const W = ['#2A191B', '#442121', '#622A29', '#843532', '#AA403C'];
+const T = ['#172723', '#1C3A32', '#214A3E', '#275A49', '#2C6B56'];
+const LV = ['#1C1B1F', '#2A2024', '#3F2527', '#5E2B2A', '#843532', '#AA403C'];
+const CE = [10, 25, 50, 100], LE = [150, 300, 600, 1000, 1500];
+const OBS = '27 Nov 2026';
+const HATCH = 'repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 1px,transparent 1px 7px)';
+const DEF = { id: 'crwv', n: 'CoreWeave', st: 'f', d: 84, l: 1240, dt: OBS };
+function fmt(n) { return Math.round(n).toLocaleString('en-US'); }
+function sgn(n) { return n > 0 ? '+' + fmt(n) : n < 0 ? '−' + fmt(-n) : '0'; }
+function band(v, e) { let i = 0; while (i < e.length && v > e[i]) i++; return i; }
+function disp(t, mode) {
+  const st = t.st, lvl = t.l != null ? fmt(t.l) + ' bp' : '';
+  const o = { bg: '#111114', hatch: 'none', bs: 'solid', bc: '#2B2B30', main: '—', mainC: '#8A8A92', subC: '#C4C4CA', hair: '#2B2B30', dir: '', chip: '', chipC: '#C4C4CA', chipBg: 'transparent', f1: '', f2: t.dt || OBS, cmain: '—', cside: '', cSideC: '#C4C4CA', aria: '' };
+  if (st === 'c' || st === 'n' || st === 'w') { o.hatch = HATCH; o.bs = 'dashed'; o.bc = st === 'c' ? '#3A3A41' : '#2B2B30'; }
+  const arrow = t.d > 0 ? '↑' : t.d < 0 ? '↓' : '→';
+  const colour = (bg) => { o.bg = bg; o.bc = 'rgba(255,255,255,.09)'; o.subC = '#E2E2E6'; o.hair = 'rgba(255,255,255,.14)'; o.mainC = '#EDEDEF'; o.cSideC = '#E2E2E6'; };
+  if (mode === 'change') {
+    if (st === 'f') {
+      if (t.d > 0) { colour(W[band(t.d, CE)]); o.dir = '↑ Widening'; }
+      else if (t.d < 0) { colour(T[band(-t.d, CE)]); o.dir = '↓ Tightening'; }
+      else { o.bg = '#1D1D21'; o.bc = '#3A3A41'; o.mainC = '#EDEDEF'; o.dir = '→ Unchanged'; }
+      o.main = sgn(t.d) + ' bp'; o.cmain = o.main; o.f1 = lvl + ' current'; o.cside = lvl;
+      o.aria = t.n + '. Spread ' + (t.d > 0 ? 'widened ' + t.d : t.d < 0 ? 'tightened ' + (-t.d) : 'unchanged, 0') + ' bp over five trading days. Current spread ' + lvl + '. Observed ' + o.f2 + '.';
+    } else if (st === 'i') {
+      o.dir = 'Insufficient history'; o.f1 = lvl + ' current'; o.cside = lvl;
+      o.aria = t.n + '. Current spread ' + lvl + '. Insufficient history for a 5-day change. Observed ' + o.f2 + '.';
+    }
+  } else {
+    if (st === 'f' || st === 'i') {
+      const bi = band(t.l, LE);
+      if (bi === 0) { o.bg = LV[0]; o.bc = '#2B2B30'; o.mainC = '#EDEDEF'; } else colour(LV[bi]);
+      o.main = lvl; o.cmain = lvl;
+      o.dir = st === 'f' ? arrow + ' ' + sgn(t.d) + ' bp · 5d' : 'Insufficient history';
+      o.cside = st === 'f' ? '5d ' + sgn(t.d) : 'no 5d';
+      o.aria = t.n + '. Current spread ' + lvl + '. ' + (st === 'f' ? 'Five-day change ' + sgn(t.d) + ' bp.' : 'Insufficient history for a 5-day change.') + ' Observed ' + o.f2 + '.';
+    }
+  }
+  if (st === 'c') {
+    o.chip = 'Carried'; o.chipC = '#D8A03D'; o.chipBg = 'rgba(216,160,61,.12)';
+    o.f1 = 'Last observed'; o.f2 = t.dt || ''; o.cside = 'Carried · ' + (t.dt || '').replace(' 2026', ''); o.cSideC = '#D8A03D';
+    if (mode === 'level' && lvl) { o.main = lvl; o.cmain = lvl; }
+    o.aria = t.n + '. Carried observation. Last observed ' + (t.dt || '') + (lvl ? ' at ' + lvl : '') + '. No 5-day change.';
+  }
+  if (st === 'n') { o.dir = 'No eligible price'; o.f1 = 'No eligible trade'; o.cside = 'No eligible price'; o.aria = t.n + '. No eligible price on ' + o.f2 + '.'; }
+  if (st === 'w') { o.chip = 'Price withheld'; o.f1 = 'Reason in detail'; o.cside = 'Price withheld'; o.aria = t.n + '. Price withheld by quality checks on ' + o.f2 + '.'; }
+  return o;
+}
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props, s = this.state || {};
+    const t = p.t ?? DEF, mode = p.mode ?? 'change';
+    const loading = !!p.loading, compact = !loading && !!p.compact, row = !loading && !compact && !!p.row;
+    const o = loading ? { bg: '#111114', hatch: 'none', bs: 'solid', bc: '#212125', aria: 'Loading borrower' } : disp(t, mode);
+    const hov = !!p.hov || !!s.h, foc = !!p.foc || !!s.f, sel = !!p.sel;
+    let bc = o.bc;
+    if (hov && !loading) bc = o.bs === 'dashed' ? '#5A5A62' : 'rgba(255,255,255,.32)';
+    const motion = !!p.motion, ready = p.ready !== false, d = p.delay || 0;
+    return Object.assign({}, o, {
+      id: t.id, name: t.n, sel, bc,
+      isLoading: loading, isFull: !loading && !compact && !row, isRow: row, isCompact: compact,
+      hasChip: !!o.chip,
+      flexDir: row ? 'row' : 'column', justify: row ? 'space-between' : 'flex-start', gap: row ? 12 : compact ? 4 : 2,
+      minH: compact ? 74 : row ? 84 : 156, pad: compact ? '10px 12px' : row ? '11px 12px' : '12px 12px 10px',
+      outline: foc ? '2px solid #D8A03D' : sel ? '1px solid rgba(216,160,61,.6)' : '0 solid transparent',
+      outOff: foc ? 2 : 3,
+      op: ready ? 1 : 0, tf: ready ? 'none' : 'translateY(6px)',
+      trans: motion ? 'opacity .45s ease ' + d + 'ms, transform .45s ease ' + d + 'ms, background-color .5s ease ' + d + 'ms, border-color .2s ease' : 'none',
+      pick: () => { if (p.onPick) p.onPick(); },
+      enter: () => { this.setState({ h: true }); if (p.onHov) p.onHov(); },
+      leave: () => { this.setState({ h: false }); if (p.onLeave) p.onLeave(); },
+      focus: (e) => { let v = true; try { v = !e || !e.target || !e.target.matches || e.target.matches(':focus-visible'); } catch (x) { v = true; } this.setState({ f: v }); },
+      blur: () => this.setState({ f: false })
+    });
+  }
+}
+</script>
+</body>
+</html>

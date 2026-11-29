@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI Credit Stress Map module</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<section ref="{{ setRoot }}" aria-labelledby="sm-title" style="position:relative;min-height:{{ boardMin }}px;background:#0E0E10;border:1px solid #2B2B30;border-radius:18px;overflow:hidden;color:#EDEDEF;font-family:Inter,ui-sans-serif,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased">
+
+  <div style="display:flex;align-items:center;gap:10px 12px;padding:14px 18px;border-bottom:1px solid #212125;min-height:60px;box-sizing:border-box;flex-wrap:wrap">
+    <span style="font-family:'JetBrains Mono',ui-monospace,monospace;color:#8A8A92;font-size:12.5px;letter-spacing:.1em">STRESS MAP</span>
+    <h2 id="sm-title" style="font-size:16px;font-weight:600;margin:0;letter-spacing:-.01em;white-space:nowrap">AI Credit Stress Map</h2>
+    <span style="display:inline-flex;align-items:center;gap:8px;border:1px solid #2B2B30;border-radius:9px;padding:5px 10px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:#C4C4CA;white-space:nowrap"><i style="width:7px;height:7px;border-radius:50%;background:#D8A03D;display:inline-block"></i>Cash bonds · Research</span>
+    <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;font-weight:600;letter-spacing:.08em;padding:4px 8px;border-radius:7px;border:1px solid #D8A03D;color:#D8A03D;background:rgba(216,160,61,.12);white-space:nowrap">ILLUSTRATIVE DATA</span>
+    <div style="margin-left:auto">
+      <button type="button" onClick="{{ openShare }}" style="appearance:none;background:transparent;border:1px solid #2B2B30;border-radius:9px;color:#C4C4CA;font:500 12px 'JetBrains Mono',ui-monospace,monospace;padding:0 12px;min-height:40px;white-space:nowrap;cursor:pointer">Save image</button>
+    </div>
+  </div>
+
+  <div style="padding:12px;display:grid;gap:12px">
+    <sc-if value="{{ showIntro }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-end;justify-content:space-between;padding:10px 8px 4px">
+        <div style="display:flex;flex-direction:column;gap:10px;min-width:0;flex:1 1 380px">
+          <p style="margin:0;font-size:{{ qSize }}px;font-weight:700;letter-spacing:-.028em;line-height:1.08">Where is credit getting more expensive?</p>
+          <div style="display:flex;flex-wrap:wrap;gap:6px 16px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12.5px;color:#C4C4CA">
+            <span>{{ asOf }}</span>
+            <span style="color:#EDEDEF;font-weight:600">{{ covMain }}</span>
+            <span style="color:#8A8A92">{{ covAlt }}</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-start;max-width:100%">
+          <div role="group" aria-label="Metric" style="display:inline-flex;border:1px solid #2B2B30;border-radius:9px;padding:2px;background:#09090A">
+            <button type="button" aria-pressed="{{ isChange }}" onClick="{{ setChange }}" style="appearance:none;border:0;background:{{ chgBg }};color:{{ chgFg }};font:500 13px Inter,sans-serif;padding:0 14px;min-height:40px;border-radius:7px;cursor:pointer">5-day move</button>
+            <button type="button" aria-pressed="{{ isLevel }}" onClick="{{ setLevel }}" style="appearance:none;border:0;background:{{ lvlBg }};color:{{ lvlFg }};font:500 13px Inter,sans-serif;padding:0 14px;min-height:40px;border-radius:7px;cursor:pointer">Current spread</button>
+          </div>
+          <span style="font-size:12.5px;color:#8A8A92">{{ modeHelp }}</span>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ showRead }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:10px 12px;border-top:1px solid #212125;border-bottom:1px solid #212125;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12.5px;color:#C4C4CA">
+        <sc-if value="{{ hasLead }}" hint-placeholder-val="{{ true }}">
+          <span style="color:#8A8A92;letter-spacing:.06em;text-transform:uppercase;font-size:11.5px">{{ leadLabel }}</span>
+          <button type="button" onClick="{{ leadPick }}" style="appearance:none;background:transparent;border:0;padding:0;font:600 13px 'JetBrains Mono',ui-monospace,monospace;color:{{ leadColor }};cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:32px">{{ leadText }}</button>
+          <span aria-hidden="true" style="color:#3A3A41">/</span>
+        </sc-if>
+        <span>{{ readRest }}</span>
+      </div>
+    </sc-if>
+
+    <div style="display:flex;flex-direction:{{ rowDir }};align-items:{{ rowAlign }};gap:12px">
+      <sc-if value="{{ showMap }}" hint-placeholder-val="{{ true }}">
+        <div style="flex:1 1 0;min-width:0;width:{{ mapWidth }};display:flex;flex-direction:column;gap:16px">
+          <sc-if value="{{ feeddown }}" hint-placeholder-val="{{ false }}">
+            <div role="status" style="border:1px solid #3D3218;background:#14110A;border-radius:12px;padding:11px 14px;font-size:13.5px;line-height:1.5">
+              <b style="color:#D8A03D;font-weight:600">Price feed unavailable.</b>
+              <span style="color:#C4C4CA"> Showing the last published observations from 24 Nov 2026. They are stale, so no 5-day move is coloured. Last checked 28 Nov 2026, 06:10 UTC.</span>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+            <div style="border:1px dashed #2B2B30;border-radius:16px;padding:48px 24px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
+              <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:40px;font-weight:600;letter-spacing:-.02em">0 / 20</span>
+              <span style="font-size:16px;font-weight:600">No eligible observations for 27 Nov 2026</span>
+              <span style="font-size:13.5px;color:#C4C4CA;max-width:460px">No borrower has a price that passed eligibility checks today. Nothing is shown as calm or stressed until one does.</span>
+              <a href="#method" style="font-size:13px;color:#C4C4CA">How eligibility works ↗</a>
+            </div>
+          </sc-if>
+
+          <sc-for list="{{ groups }}" as="g" hint-placeholder-count="4">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;padding:0 2px">
+                <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;letter-spacing:.1em;color:#8A8A92;text-transform:uppercase">{{ g.label }}</span>
+                <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:#8A8A92">{{ g.stat }}</span>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:8px">
+                <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="5">
+                  <dc-import name="Tile" t="{{ it.t }}" mode="{{ it.mode }}" sel="{{ it.sel }}" loading="{{ it.loading }}" ready="{{ it.ready }}" delay="{{ it.delay }}" motion="{{ it.motion }}" row="{{ it.row }}" on-pick="{{ it.pick }}" on-hov="{{ it.hover }}" on-leave="{{ it.leave }}" hint-size="100%,136px"></dc-import>
+                </sc-for>
+              </div>
+            </div>
+          </sc-for>
+
+          <div style="border:1px solid #212125;border-radius:16px;background:#111114;padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 16px">
+              <span style="font-size:13px;font-weight:600">{{ lgTitle }} <span style="color:#8A8A92;font-weight:400">over</span> <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;color:#C4C4CA;border:1px dashed #3A3A41;border-radius:5px;padding:1px 6px">[benchmark]</span></span>
+              <span style="font-size:12px;color:#8A8A92">Fixed display bands · provisional, not risk thresholds</span>
+            </div>
+            <div style="position:relative;padding-top:34px">
+              <div style="position:absolute;left:0;right:0;top:0;height:30px">
+                <sc-for list="{{ ticks }}" as="k" hint-placeholder-count="12">
+                  <span aria-hidden="true" style="position:absolute;left:{{ k.left }}%;bottom:0;width:{{ k.w }}px;height:{{ k.h }}px;margin-left:-1px;background:{{ k.c }};border-radius:1px"></span>
+                </sc-for>
+                <sc-if value="{{ hasHi }}" hint-placeholder-val="{{ false }}">
+                  <span style="position:absolute;left:{{ hiLeft }}%;top:-4px;transform:translateX(-50%);white-space:nowrap;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:#D8A03D">{{ hiText }}</span>
+                </sc-if>
+              </div>
+              <div style="display:flex;height:12px;border-radius:4px;overflow:hidden;border:1px solid #2B2B30">
+                <sc-for list="{{ bands }}" as="b" hint-placeholder-count="10">
+                  <span style="flex:1 1 0;background:{{ b.c }};border-right:1px solid #0E0E10"></span>
+                </sc-for>
+              </div>
+              <div style="position:relative;height:18px;margin-top:6px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:#C4C4CA">
+                <sc-for list="{{ blabels }}" as="l" hint-placeholder-count="9">
+                  <span style="position:absolute;left:{{ l.left }}%;transform:translateX(-50%);white-space:nowrap">{{ l.t }}</span>
+                </sc-for>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;color:#8A8A92;margin-top:2px">
+                <span>{{ endL }}</span><span>{{ endR }}</span>
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12px;color:#C4C4CA;border-top:1px solid #212125;padding-top:12px">
+              <sc-if value="{{ isChange }}" hint-placeholder-val="{{ true }}">
+                <span style="display:inline-flex;align-items:center;gap:7px"><i style="width:16px;height:12px;border-radius:3px;background:#1D1D21;border:1px solid #3A3A41;display:inline-block"></i>Unchanged · 0 bp</span>
+                <span style="display:inline-flex;align-items:center;gap:7px"><i style="width:16px;height:12px;border-radius:3px;background:#111114;border:1px solid #2B2B30;display:inline-block"></i>Priced, no 5-day history</span>
+              </sc-if>
+              <span style="display:inline-flex;align-items:center;gap:7px"><i style="width:16px;height:12px;border-radius:3px;background-color:#111114;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.14) 0 1px,transparent 1px 4px);border:1px dashed #3A3A41;display:inline-block"></i>Carried · no eligible price · withheld</span>
+              <span style="display:inline-flex;align-items:center;gap:7px"><i style="width:14px;height:10px;border-top:2px solid #D8A03D;border-left:2px solid #D8A03D;display:inline-block"></i>Selected</span>
+              <span style="color:#8A8A92">Equal tiles: area is not debt size or index weight.</span>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showDet }}" hint-placeholder-val="{{ true }}">
+        <aside ref="{{ setDet }}" aria-label="Borrower detail" style="flex:{{ detFlex }};width:{{ detW }};position:{{ detPos }};top:76px;scroll-margin-top:76px">
+          <sc-if value="{{ showIdle }}" hint-placeholder-val="{{ true }}">
+            <div style="background:#111114;border:1px solid #212125;border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:16px">
+              <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;letter-spacing:.1em;color:#8A8A92">SELECT A BORROWER</span>
+              <p style="margin:-6px 0 0;font-size:15px;line-height:1.5">Tap a tile to see its spread history, the bonds behind it and the source.</p>
+              <sc-if value="{{ hasQuick }}" hint-placeholder-val="{{ true }}">
+                <div style="display:flex;flex-direction:column;border:1px solid #212125;border-radius:12px;overflow:hidden">
+                  <sc-for list="{{ quick }}" as="q" hint-placeholder-count="3">
+                    <button type="button" onClick="{{ q.pick }}" style="appearance:none;background:transparent;border:0;border-bottom:1px solid #212125;color:#EDEDEF;text-align:left;padding:10px 12px;min-height:52px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-family:Inter,sans-serif">
+                      <span style="display:flex;flex-direction:column;gap:2px;min-width:0">
+                        <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#8A8A92">{{ q.label }}</span>
+                        <span style="font-size:14px;font-weight:600">{{ q.name }}</span>
+                      </span>
+                      <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:14px;font-weight:600;color:{{ q.c }};white-space:nowrap">{{ q.val }} →</span>
+                    </button>
+                  </sc-for>
+                </div>
+              </sc-if>
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <sc-for list="{{ howTo }}" as="h" hint-placeholder-count="4">
+                  <div style="display:flex;gap:12px;font-size:13.5px;line-height:1.5;color:#C4C4CA">
+                    <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:#D8A03D;padding-top:1px">{{ h.n }}</span>
+                    <span>{{ h.t }}</span>
+                  </div>
+                </sc-for>
+              </div>
+              <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:#8A8A92;border-top:1px solid #212125;padding-top:12px">{{ idleFoot }}</span>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ showSel }}" hint-placeholder-val="{{ false }}">
+            <div style="background:#111114;border:1px solid #2B2B30;border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:16px">
+              <sc-if value="{{ narrow }}" hint-placeholder-val="{{ false }}">
+                <button type="button" onClick="{{ back }}" style="appearance:none;align-self:flex-start;background:transparent;border:1px solid #2B2B30;border-radius:9px;color:#EDEDEF;font:500 14px Inter,sans-serif;padding:0 14px;min-height:44px;cursor:pointer">← Back to map</button>
+              </sc-if>
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+                <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+                  <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;letter-spacing:.1em;color:#8A8A92">BORROWER · {{ d.group }}</span>
+                  <h3 style="font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em;line-height:1.15">{{ d.name }}</h3>
+                  <span style="display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:#C4C4CA"><i style="width:7px;height:7px;border-radius:50%;background:{{ d.dot }};border:1px solid {{ d.dotB }};display:inline-block"></i>{{ d.status }}</span>
+                </div>
+                <sc-if value="{{ notNarrow }}" hint-placeholder-val="{{ true }}">
+                  <button type="button" aria-label="Close borrower detail" onClick="{{ close }}" style="appearance:none;flex:none;width:44px;height:44px;border-radius:9px;border:1px solid #2B2B30;background:transparent;color:#C4C4CA;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2 L12 12 M12 2 L2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg></button>
+                </sc-if>
+              </div>
+
+              <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+                <div style="border:1px solid #212125;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;min-width:0">
+                  <span style="font-size:12px;color:#8A8A92">{{ d.curLabel }}</span>
+                  <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:24px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums">{{ d.curVal }}</span>
+                  <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:#C4C4CA">{{ d.curDate }}</span>
+                </div>
+                <div style="border:1px solid #212125;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;min-width:0">
+                  <span style="font-size:12px;color:#8A8A92">5-day change</span>
+                  <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:24px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:{{ d.chgC }}">{{ d.chgVal }}</span>
+                  <span style="font-size:12px;color:#C4C4CA">{{ d.chgDir }}</span>
+                </div>
+              </div>
+              <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:#8A8A92;margin-top:-8px">{{ d.cmp }}</span>
+
+              <p style="margin:0;font-size:15px;line-height:1.5">{{ d.summary }}</p>
+
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">
+                  <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;letter-spacing:.1em;color:#8A8A92">SPREAD HISTORY · BP · 30 TRADING DAYS</span>
+                  <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:#C4C4CA">{{ d.range }}</span>
+                </div>
+                <sc-if value="{{ d.hasHist }}" hint-placeholder-val="{{ true }}">
+                  <div style="position:relative;height:120px;border-bottom:1px solid #2B2B30">
+                    <svg viewBox="0 0 300 100" preserveAspectRatio="none" width="100%" height="120" role="img" aria-label="{{ d.chartAria }}" style="display:block;overflow:visible">
+                      <line x1="0" y1="8" x2="300" y2="8" stroke="#1B1B1F" stroke-width="1" vector-effect="non-scaling-stroke"></line>
+                      <line x1="0" y1="50" x2="300" y2="50" stroke="#1B1B1F" stroke-width="1" vector-effect="non-scaling-stroke"></line>
+                      <line x1="0" y1="92" x2="300" y2="92" stroke="#1B1B1F" stroke-width="1" vector-effect="non-scaling-stroke"></line>
+                      <rect x="{{ d.winX }}" y="0" width="{{ d.winW }}" height="100" fill="rgba(216,160,61,0.09)"></rect>
+                      <path d="{{ d.po }}" fill="none" stroke="#EDEDEF" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                      <path d="{{ d.pc }}" fill="none" stroke="#D8A03D" stroke-width="1.6" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"></path>
+                    </svg>
+                    <span aria-hidden="true" style="position:absolute;left:calc({{ d.dotX }}% - 4px);top:calc({{ d.dotY }}% - 4px);width:8px;height:8px;border-radius:50%;background:{{ d.dotC }};box-shadow:0 0 0 3px #111114"></span>
+                  </div>
+                  <div style="position:relative;height:16px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:#8A8A92">
+                    <span style="position:absolute;left:0">{{ d.x0 }}</span>
+                    <span style="position:absolute;left:{{ d.winPct }}%;transform:translateX(-100%);padding-right:6px;color:#D8A03D">{{ d.xw }}</span>
+                    <span style="position:absolute;right:0">{{ d.x1 }}</span>
+                  </div>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#C4C4CA">
+                    <span style="display:inline-flex;align-items:center;gap:6px"><i style="width:16px;height:2px;background:#EDEDEF;display:inline-block"></i>Observed</span>
+                    <span style="display:inline-flex;align-items:center;gap:6px"><i style="width:16px;height:0;border-top:2px dashed #D8A03D;display:inline-block"></i>Carried</span>
+                    <span style="display:inline-flex;align-items:center;gap:6px"><i style="width:12px;height:10px;background:rgba(216,160,61,.18);display:inline-block"></i>5-day window</span>
+                    <span>Breaks = no eligible price</span>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ d.noHist }}" hint-placeholder-val="{{ false }}">
+                  <div style="border:1px dashed #2B2B30;border-radius:10px;padding:18px;font-size:13px;color:#C4C4CA;text-align:center">No eligible observations in the last 30 trading days.</div>
+                </sc-if>
+              </div>
+
+              <sc-if value="{{ d.hasReason }}" hint-placeholder-val="{{ false }}">
+                <div style="border:1px solid #2B2B30;border-radius:12px;padding:11px 14px;font-size:13.5px;line-height:1.5;color:#C4C4CA"><b style="color:#EDEDEF;font-weight:600">{{ d.reasonHead }}</b> {{ d.reason }}</div>
+              </sc-if>
+
+              <div style="display:flex;flex-direction:column;gap:4px;border-top:1px solid #212125;padding-top:14px">
+                <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;letter-spacing:.1em;color:#8A8A92">EVIDENCE</span>
+                <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px">{{ d.ev1 }}</span>
+                <span style="font-size:12.5px;color:#C4C4CA">{{ d.ev2 }}</span>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <button type="button" aria-expanded="{{ ev }}" onClick="{{ toggleEv }}" style="appearance:none;background:transparent;border:1px solid #212125;border-radius:10px;color:#C4C4CA;text-align:left;font:500 13px 'JetBrains Mono',ui-monospace,monospace;padding:0 12px;min-height:44px;cursor:pointer;display:flex;align-items:center;gap:10px">
+                  <span aria-hidden="true" style="color:#8A8A92;display:inline-block;transform:rotate({{ evRot }}deg)">▸</span>Contributing instruments ({{ d.nInst }})
+                </button>
+                <sc-if value="{{ ev }}" hint-placeholder-val="{{ false }}">
+                  <div role="table" aria-label="Contributing instruments" style="border:1px solid #212125;border-radius:10px;overflow:hidden">
+                    <div role="row" style="display:grid;grid-template-columns:minmax(0,1.5fr) 74px 58px minmax(0,1fr);gap:8px;padding:9px 11px;border-bottom:1px solid #212125;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.06em;color:#8A8A92;text-transform:uppercase">
+                      <span role="columnheader">Instrument</span><span role="columnheader" style="text-align:right">Spread</span><span role="columnheader" style="text-align:right">Obs.</span><span role="columnheader">Status</span>
+                    </div>
+                    <sc-for list="{{ d.inst }}" as="r" hint-placeholder-count="3">
+                      <div role="row" style="display:grid;grid-template-columns:minmax(0,1.5fr) 74px 58px minmax(0,1fr);gap:8px;padding:9px 11px;border-bottom:1px solid #212125;font-size:12.5px;color:#C4C4CA">
+                        <span role="cell" style="color:#EDEDEF">{{ r.name }}</span>
+                        <span role="cell" style="text-align:right;font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums">{{ r.sp }}</span>
+                        <span role="cell" style="text-align:right;font-family:'JetBrains Mono',ui-monospace,monospace">{{ r.obs }}</span>
+                        <span role="cell" style="color:{{ r.c }}">{{ r.st }}</span>
+                      </div>
+                    </sc-for>
+                    <sc-if value="{{ d.more }}" hint-placeholder-val="{{ false }}">
+                      <div style="padding:9px 11px;font-size:12.5px;color:#8A8A92">{{ d.moreText }}</div>
+                    </sc-if>
+                  </div>
+                </sc-if>
+              </div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;align-items:center">
+                <a href="#source" style="color:#C4C4CA">Source &amp; eligibility ↗</a>
+                <a href="#method" style="color:#C4C4CA">Methodology ↗</a>
+                <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:#8A8A92">Last checked 28 Nov 2026, 06:10 UTC</span>
+              </div>
+            </div>
+          </sc-if>
+        </aside>
+      </sc-if>
+    </div>
+  </div>
+
+  <sc-if value="{{ share }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-label="Save image preview" style="position:absolute;inset:0;z-index:5;background:rgba(9,9,10,.94);display:flex;justify-content:center;align-items:flex-start;padding:{{ ovPad }}px;box-sizing:border-box;overflow:auto">
+      <div style="background:#111114;border:1px solid #2B2B30;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px;max-width:100%;box-sizing:border-box">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <span style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;letter-spacing:.1em;color:#8A8A92">SAVE IMAGE</span>
+            <span style="font-size:16px;font-weight:600">Share card · 1,200 × 630 PNG</span>
+          </div>
+          <button type="button" aria-label="Close preview" onClick="{{ closeShare }}" style="appearance:none;flex:none;width:44px;height:44px;border-radius:9px;border:1px solid #2B2B30;background:transparent;color:#C4C4CA;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2 L12 12 M12 2 L2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg></button>
+        </div>
+        <div style="width:{{ shW }}px;height:{{ shH }}px;overflow:hidden;border-radius:10px;border:1px solid #2B2B30">
+          <div style="width:1200px;height:630px;transform:scale({{ shS }});transform-origin:0 0">
+            <dc-import name="ShareImage" mode="{{ mode }}" rows="{{ shareRows }}" hint-size="1200px,630px"></dc-import>
+          </div>
+        </div>
+        <p style="margin:0;font-size:12.5px;line-height:1.55;color:#C4C4CA;max-width:{{ shW }}px">Includes the metric and period, observation date, legend, coverage, research status, aistress.si and the Illustrative data label. Stale and missing tiles export exactly as they appear.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button type="button" style="background:#F4F4F5;color:#0A0A0B;border:0;border-radius:9px;padding:0 15px;min-height:44px;font:600 14px Inter,sans-serif;cursor:pointer">Download PNG</button>
+          <button type="button" style="background:transparent;color:#EDEDEF;border:1px solid #2B2B30;border-radius:9px;padding:0 15px;min-height:44px;font:600 14px Inter,sans-serif;cursor:pointer">Copy image</button>
+          <button type="button" onClick="{{ closeShare }}" style="background:transparent;color:#C4C4CA;border:0;border-radius:9px;padding:0 12px;min-height:44px;font:500 14px Inter,sans-serif;cursor:pointer">Close</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"universe":{"editor":"enum","options":["full","small","sparse","unavailable","feeddown","loading","empty"],"default":"full","section":"Prototype"},"initMode":{"editor":"enum","options":["change","level"],"default":"change","section":"Prototype"},"initSel":{"editor":"text","default":"","section":"Prototype"},"initSheet":{"editor":"boolean","default":false,"section":"Prototype"},"initEvidence":{"editor":"boolean","default":false,"section":"Prototype"},"initShare":{"editor":"boolean","default":false,"section":"Prototype"},"$preview":{"width":1320,"height":1280}}'>
+const GROUPS = [['neo', 'Neoclouds & AI labs'], ['min', 'Miners turned AI hosts'], ['dev', 'AI campus developers'], ['hyp', 'Hyperscale & project finance']];
+// [id, name, group, status, 5d change bp, current spread bp, bonds, eligible trades]  — ILLUSTRATIVE ONLY
+const ROWS = [
+  ['crwv', 'CoreWeave', 'neo', 'f', 84, 1240, 3, 41],
+  ['nbis', 'Nebius', 'neo', 'f', 15, 450, 2, 11],
+  ['lmbd', 'Lambda', 'neo', 'n', null, null, 1, 0],
+  ['crso', 'Crusoe', 'neo', 'i', null, 560, 1, 4],
+  ['xai', 'xAI', 'neo', 'f', 41, 690, 2, 19],
+  ['wulf', 'TeraWulf', 'min', 'f', 33, 610, 2, 12],
+  ['cifr', 'Cipher Mining', 'min', 'f', -12, 540, 1, 9],
+  ['iren', 'IREN', 'min', 'f', 22, 480, 2, 17],
+  ['btdr', 'Bitdeer', 'min', 'f', 112, 1610, 2, 10],
+  ['hut8', 'Hut 8', 'min', 'w', null, null, 1, 2],
+  ['apld', 'Applied Digital', 'dev', 'f', -46, 1120, 2, 14],
+  ['corz', 'Core Scientific', 'dev', 'f', -9, 395, 1, 8],
+  ['glxy', 'Galaxy Digital (Helios)', 'dev', 'f', 29, 520, 1, 7],
+  ['algn', 'Aligned Data Centers', 'dev', 'c', null, 230, 2, 0],
+  ['vntg', 'Vantage Data Centers', 'dev', 'f', 0, 210, 3, 15],
+  ['orcl', 'Oracle', 'hyp', 'f', 18, 165, 9, 212],
+  ['bgnt', 'Beignet Investor LLC (Meta Hyperion)', 'hyp', 'f', 6, 118, 1, 27],
+  ['swch', 'Switch', 'hyp', 'f', -21, 260, 4, 22],
+  ['cyrs', 'CyrusOne', 'hyp', 'f', -4, 190, 3, 13],
+  ['dlr', 'Digital Realty', 'hyp', 'f', -3, 88, 6, 64]
+];
+const SPARSE = { nbis: 'c', lmbd: 'n', crso: 'i', xai: 'c', wulf: 'c', cifr: 'n', iren: 'w', hut8: 'n', apld: 'c', corz: 'n', glxy: 'w', algn: 'c', vntg: 'n', bgnt: 'c', cyrs: 'n' };
+const W = ['#2A191B', '#442121', '#622A29', '#843532', '#AA403C'];
+const T = ['#172723', '#1C3A32', '#214A3E', '#275A49', '#2C6B56'];
+const LV = ['#1C1B1F', '#2A2024', '#3F2527', '#5E2B2A', '#843532', '#AA403C'];
+const CE = [10, 25, 50, 100], CLO = [0, 10, 25, 50, 100], CHI = [10, 25, 50, 100, null];
+const LE = [150, 300, 600, 1000, 1500], LLO = [0, 150, 300, 600, 1000, 1500], LHI = [150, 300, 600, 1000, 1500, null];
+const OBS = '27 Nov 2026', LAST = '24 Nov 2026';
+const RED = '#E5534B', TEAL = '#45B08C';
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const DATES = (function () {
+  const out = [], hol = { '2026-11-26': 1, '2026-11-11': 1, '2026-10-12': 1 };
+  let t = Date.UTC(2026, 10, 27);
+  while (out.length < 30) {
+    const d = new Date(t), iso = d.toISOString().slice(0, 10), wd = d.getUTCDay();
+    if (wd !== 0 && wd !== 6 && !hol[iso]) out.unshift(d.getUTCDate() + ' ' + MON[d.getUTCMonth()]);
+    t -= 86400000;
+  }
+  return out;
+})();
+function fmt(n) { return Math.round(n).toLocaleString('en-US'); }
+function sgn(n) { return n > 0 ? '+' + fmt(n) : n < 0 ? '−' + fmt(-n) : '0'; }
+function band(v, e) { let i = 0; while (i < e.length && v > e[i]) i++; return i; }
+function rng(str) {
+  let h = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
+  return function () { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+}
+function posChange(v) {
+  if (v === 0) return 50;
+  const a = Math.abs(v), i = band(a, CE), f = CHI[i] ? (a - CLO[i]) / (CHI[i] - CLO[i]) : 0.5;
+  return v > 0 ? (5 + i + f) * 10 : (5 - i - f) * 10;
+}
+function posLevel(l) { const i = band(l, LE), f = LHI[i] ? (l - LLO[i]) / (LHI[i] - LLO[i]) : 0.5; return (i + f) / 6 * 100; }
+function rowsFor(u) {
+  let rows = ROWS.map((r) => ({ id: r[0], n: r[1], g: r[2], st: r[3], d: r[4], l: r[5], b: r[6], tr: r[7] }));
+  if (u === 'small') { const keep = ['crwv', 'xai', 'crso', 'wulf', 'btdr', 'apld', 'orcl', 'algn']; rows = rows.filter((r) => keep.indexOf(r.id) >= 0); }
+  if (u === 'sparse') rows = rows.map((r) => SPARSE[r.id] ? Object.assign({}, r, { st: SPARSE[r.id], d: null, l: (SPARSE[r.id] === 'n' || SPARSE[r.id] === 'w') ? null : r.l }) : r);
+  if (u === 'unavailable') rows = rows.map((r) => Object.assign({}, r, { st: r.id === 'hut8' || r.id === 'glxy' ? 'w' : (r.l != null && r.id.charCodeAt(1) % 2 ? 'c' : 'n'), d: null }));
+  if (u === 'feeddown') rows = rows.map((r) => Object.assign({}, r, { st: r.l != null ? 'c' : 'n', d: null }));
+  if (u === 'empty') rows = [];
+  return rows.map((r) => {
+    if (r.st === 'n' || r.st === 'w') r = Object.assign({}, r, { l: null });
+    if (r.st === 'c' && r.l == null) r = Object.assign({}, r, { st: 'n' });
+    return Object.assign(r, { dt: r.st === 'c' ? LAST : OBS, why: r.id === 'glxy' ? 'the print failed the outlier check against the issuer’s other bonds' : 'fewer than 3 eligible trades in the window' });
+  });
+}
+function series(b) {
+  const N = 30, r = rng(b.id), v = new Array(N).fill(null), kind = new Array(N).fill('o');
+  if (b.st === 'n') return { v, kind };
+  const L = b.l || 400;
+  const d = b.st === 'f' ? b.d : Math.round((r() - 0.45) * L * 0.06);
+  const end = b.st === 'c' ? N - 3 : b.st === 'w' ? N - 2 : N - 1;
+  const s5 = end - 5;
+  v[end] = L; v[s5] = L - d;
+  for (let i = s5 + 1; i < end; i++) { const f = (i - s5) / 5; v[i] = Math.round(v[s5] + (L - v[s5]) * f + (r() - 0.5) * L * 0.012); }
+  for (let i = s5 - 1; i >= 0; i--) v[i] = Math.round(v[i + 1] + (r() - 0.5) * L * 0.028 - (d / 30) * 0.5);
+  if (b.st === 'c') for (let i = end + 1; i < N; i++) { v[i] = L; kind[i] = 'c'; }
+  if (b.st === 'w') v[N - 1] = null;
+  if (b.st === 'i') for (let i = 0; i < N - 3; i++) v[i] = null;
+  if (b.st !== 'i' && r() < 0.55) { const g = 8 + Math.floor(r() * 8); v[g] = null; v[g + 1] = null; }
+  return { v, kind };
+}
+function chart(b) {
+  const s = series(b), v = s.v, kind = s.kind, N = v.length;
+  const vals = v.filter((x) => x != null);
+  if (!vals.length) return { hasHist: false, noHist: true, range: '' };
+  const rmn = Math.min.apply(null, vals), rmx = Math.max.apply(null, vals);
+  let mn = rmn, mx = rmx; if (mx - mn < 12) { mx += 6; mn -= 6; }
+  const X = (i) => i / (N - 1) * 300, Y = (x) => 8 + (1 - (x - mn) / (mx - mn)) * 84;
+  let po = '', pc = '', prev = false, lastPt = '', li = 0;
+  for (let i = 0; i < N; i++) {
+    if (v[i] == null) { prev = false; continue; }
+    const pt = X(i).toFixed(1) + ' ' + Y(v[i]).toFixed(1); li = i;
+    if (kind[i] === 'c') pc += pc ? ' L ' + pt : 'M ' + lastPt + ' L ' + pt;
+    else { po += (prev ? ' L ' : ' M ') + pt; prev = true; lastPt = pt; }
+  }
+  const fresh = b.st === 'f';
+  return {
+    hasHist: true, noHist: false, po: po.trim(), pc,
+    winX: fresh ? X(N - 6).toFixed(1) : '0', winW: fresh ? (300 - X(N - 6)).toFixed(1) : '0',
+    winPct: fresh ? (X(N - 6) / 3).toFixed(2) : '0', xw: fresh ? DATES[N - 6] : '',
+    dotX: (X(li) / 3).toFixed(2), dotY: Y(v[li]).toFixed(2),
+    dotC: kind[li] === 'c' ? '#D8A03D' : fresh && b.d > 0 ? RED : fresh && b.d < 0 ? TEAL : '#EDEDEF',
+    x0: DATES[0], x1: DATES[N - 1],
+    range: 'High ' + fmt(rmx) + ' · Low ' + fmt(rmn),
+    chartAria: 'Spread history for ' + b.n + ', ' + DATES[0] + ' to ' + DATES[N - 1] + ' 2026, between ' + fmt(rmn) + ' and ' + fmt(rmx) + ' bp.'
+  };
+}
+function instruments(b) {
+  const r = rng(b.id + 'x'), n = Math.max(1, b.b), show = Math.min(n, 6), out = [];
+  for (let k = 0; k < show; k++) {
+    const yr = 2028 + k * 2 + (r() < 0.5 ? 0 : 1);
+    const name = b.id === 'bgnt' ? 'Project bond · 2049' : 'Senior notes · ' + yr;
+    let sp = '—', obs = '—', st = 'No eligible trade', c = '#8A8A92';
+    const off = Math.round((r() - 0.5) * (b.l || 400) * 0.12);
+    if (b.st === 'f') {
+      if (n >= 3 && k === show - 1) { st = 'Excluded · 2 trades'; obs = '21 Nov'; }
+      else { sp = fmt(b.l + off); obs = '27 Nov'; st = 'Eligible'; c = '#C4C4CA'; }
+    } else if (b.st === 'c') { sp = fmt(b.l + off); obs = '24 Nov'; st = 'Carried'; c = '#D8A03D'; }
+    else if (b.st === 'i') { sp = fmt(b.l + off); obs = '27 Nov'; st = 'Eligible · new issue'; c = '#C4C4CA'; }
+    else if (b.st === 'w') { obs = '25 Nov'; st = 'Withheld'; }
+    out.push({ name, sp, obs, st, c });
+  }
+  return { inst: out, more: n > show, moreText: '+ ' + (n - show) + ' more instruments' };
+}
+function detail(b) {
+  const g = GROUPS.find((x) => x[0] === b.g);
+  const fresh = b.st === 'f';
+  const o = {
+    name: b.n, group: g ? g[1].toUpperCase() : '',
+    dot: fresh ? '#EDEDEF' : b.st === 'c' ? '#D8A03D' : 'transparent', dotB: fresh ? '#EDEDEF' : b.st === 'c' ? '#D8A03D' : '#8A8A92',
+    status: fresh ? 'Fresh · observed ' + OBS : b.st === 'c' ? 'Carried · last observed ' + LAST : b.st === 'i' ? 'Priced · insufficient history' : b.st === 'w' ? 'Price withheld · ' + OBS : 'No eligible price · ' + OBS,
+    curLabel: b.st === 'c' ? 'Last observed spread' : 'Current spread',
+    curVal: b.l != null ? fmt(b.l) + ' bp' : '—',
+    curDate: b.l != null ? (b.st === 'c' ? LAST : OBS) : 'Not priced',
+    chgVal: fresh ? sgn(b.d) + ' bp' : '—',
+    chgC: fresh && b.d > 0 ? RED : fresh && b.d < 0 ? TEAL : '#EDEDEF',
+    chgDir: fresh ? (b.d > 0 ? '↑ Widening' : b.d < 0 ? '↓ Tightening' : '→ Unchanged') : b.st === 'i' ? 'Insufficient history' : 'Not calculated',
+    cmp: fresh ? 'Compared ' + DATES[24] + ' → ' + OBS + ' · 5 trading days' : b.st === 'i' ? 'First eligible trade ' + DATES[27] + ' 2026' : 'No comparison for this date',
+    summary: '', hasReason: false, reasonHead: '', reason: '',
+    ev1: b.b + (b.b === 1 ? ' bond · ' : ' bonds · ') + b.tr + ' eligible trades',
+    ev2: 'Window ' + DATES[24] + ' → ' + OBS + ' (5 trading days) · bond→borrower grouping from integration'
+  };
+  if (fresh) {
+    o.summary = b.d > 0 ? 'Spread widened by ' + b.d + ' bp over five trading days.' : b.d < 0 ? 'Spread tightened by ' + (-b.d) + ' bp over five trading days.' + (b.l >= 600 ? ' The current spread is still ' + fmt(b.l) + ' bp.' : '') : 'Spread unchanged over five trading days.';
+  } else if (b.st === 'c') {
+    o.summary = 'No eligible trade since ' + LAST + '. The last observed level is shown; no 5-day change is calculated.';
+  } else if (b.st === 'i') {
+    o.summary = 'Priced today, with fewer than five trading days of history, so there is no 5-day change yet.';
+  } else if (b.st === 'w') {
+    o.summary = 'No accepted price today.'; o.hasReason = true; o.reasonHead = 'Withheld by quality checks:'; o.reason = b.why + '.';
+  } else {
+    o.summary = 'No eligible price.'; o.hasReason = true; o.reasonHead = 'Why:'; o.reason = 'no bond for this borrower traded at an eligible size in the window. Nothing is coloured.';
+  }
+  return Object.assign(o, chart(b), instruments(b), { nInst: Math.max(1, b.b) });
+}
+
+class Component extends DCLogic {
+  componentDidMount() {
+    this.measure();
+    if (window.ResizeObserver && this.root) { this.ro = new ResizeObserver(() => this.measure()); this.ro.observe(this.root); }
+    this.tm = setTimeout(() => this.setState({ ready: true }), 40);
+  }
+  componentWillUnmount() { if (this.ro) this.ro.disconnect(); clearTimeout(this.tm); }
+  componentDidUpdate() {
+    if (this.wantDet && this.det && this.det.scrollIntoView) { this.det.scrollIntoView({ block: 'start' }); }
+    if (this.wantTile) { const el = document.getElementById('tile-' + this.wantTile); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' }); }
+    this.wantDet = false; this.wantTile = null;
+  }
+  measure() { const w = this.root ? this.root.offsetWidth : window.innerWidth; if (w && w !== (this.state || {}).w) this.setState({ w }); }
+  pick(id, narrow) { if (narrow) this.wantDet = true; this.setState({ sel: id, sheet: true, ev: false }); }
+  renderVals() {
+    const p = this.props, s = this.state || {};
+    const u = p.universe ?? 'full';
+    if (this.cacheU !== u) { this.cacheU = u; this.rows = rowsFor(u); }
+    const rows = this.rows;
+    const mode = s.mode ?? p.initMode ?? 'change', isChange = mode === 'change';
+    const selId = s.sel !== undefined ? s.sel : (p.initSel || null);
+    const sheet = s.sheet !== undefined ? s.sheet : !!p.initSheet;
+    const ev = s.ev !== undefined ? s.ev : !!p.initEvidence;
+    const share = s.share !== undefined ? s.share : !!p.initShare;
+    const w = s.w || window.innerWidth || 1320;
+    const wide = w >= 1080, narrow = w < 600;
+    const loading = u === 'loading', empty = u === 'empty', feeddown = u === 'feeddown';
+    const N = empty ? 20 : rows.length;
+    const comp = rows.filter((r) => r.st === 'f'), priced = rows.filter((r) => r.st === 'f' || r.st === 'i');
+    const selB = rows.find((r) => r.id === selId) || null;
+    const sheetOn = narrow && sheet && !!selB;
+    const motion = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const mapW = wide ? w - 2 - 24 - 380 - 12 : w - 2 - 24;
+    const cols = Math.max(1, Math.floor((mapW + 8) / 160));
+    const hl = s.hov || selId;
+
+    let rowOff = 0;
+    const groups = GROUPS.map((gr) => {
+      const items = rows.filter((r) => r.g === gr[0]);
+      if (!items.length) return null;
+      const wid = items.filter((r) => r.st === 'f' && r.d > 0).length, tig = items.filter((r) => r.st === 'f' && r.d < 0).length;
+      const pr = items.filter((r) => r.st === 'f' || r.st === 'i').length;
+      const out = {
+        label: gr[1],
+        stat: loading ? '' : isChange ? wid + ' widening · ' + tig + ' tightening' : pr + ' / ' + items.length + ' priced',
+        items: items.map((r, i) => {
+          const rr = rowOff + Math.floor(i / cols), cc = i % cols;
+          return {
+            t: r, mode, sel: r.id === selId, loading, ready: !!s.ready || !motion, motion,
+            delay: Math.min((rr + cc) * 26, 520), row: cols === 1,
+            pick: () => this.pick(r.id, narrow),
+            hover: () => { if ((this.state || {}).hov !== r.id) this.setState({ hov: r.id }); },
+            leave: () => { if ((this.state || {}).hov === r.id) this.setState({ hov: null }); }
+          };
+        })
+      };
+      rowOff += Math.ceil(items.length / cols);
+      return out;
+    }).filter(Boolean);
+
+    let lead = null, readRest = '';
+    if (isChange) {
+      const up = comp.filter((r) => r.d > 0).sort((a, b) => b.d - a.d);
+      lead = up[0] ? { label: 'Largest widening', text: up[0].n + ' ' + sgn(up[0].d) + ' bp', id: up[0].id, c: '#F08A84' } : null;
+      readRest = comp.length ? 'Widening ' + up.length + ' · Tightening ' + comp.filter((r) => r.d < 0).length + ' · Unchanged ' + comp.filter((r) => r.d === 0).length : 'No comparable borrowers on ' + OBS + ' — nothing is coloured as a move.';
+    } else {
+      const byL = priced.slice().sort((a, b) => b.l - a.l);
+      lead = byL[0] ? { label: 'Highest spread', text: byL[0].n + ' ' + fmt(byL[0].l) + ' bp', id: byL[0].id, c: '#F08A84' } : null;
+      readRest = byL.length ? 'Lowest ' + byL[byL.length - 1].n + ' ' + fmt(byL[byL.length - 1].l) + ' bp' : 'No priced borrowers on ' + OBS + '.';
+    }
+
+    let bands, blabels, ticks, endL, endR, hiText = '', hiLeft = 50, hasHi = false;
+    if (isChange) {
+      bands = [T[4], T[3], T[2], T[1], T[0], W[0], W[1], W[2], W[3], W[4]].map((c) => ({ c }));
+      const lab = ['−100', '−50', '−25', '−10', '0', '+10', '+25', '+50', '+100'];
+      blabels = lab.map((t, i) => ({ t, left: (i + 1) * 10 })).filter((x, i) => !narrow || i % 2 === 0);
+      ticks = comp.map((r) => ({ id: r.id, left: posChange(r.d).toFixed(2), v: sgn(r.d) + ' bp', n: r.n }));
+      endL = '← Tightening'; endR = 'Widening →';
+    } else {
+      bands = LV.map((c) => ({ c }));
+      blabels = ['150', '300', '600', '1,000', '1,500'].map((t, i) => ({ t, left: ((i + 1) / 6 * 100).toFixed(2) }));
+      ticks = priced.map((r) => ({ id: r.id, left: posLevel(r.l).toFixed(2), v: fmt(r.l) + ' bp', n: r.n }));
+      endL = '← Lower spread'; endR = 'Higher spread →';
+    }
+    ticks = ticks.map((k) => {
+      const on = k.id === hl;
+      if (on) { hasHi = true; hiText = k.n + ' ' + k.v; hiLeft = Math.min(84, Math.max(16, parseFloat(k.left))); }
+      return { left: k.left, w: on ? 3 : 2, h: on ? 30 : 14, c: on ? '#D8A03D' : 'rgba(237,237,239,.55)' };
+    });
+
+    const quick = [];
+    if (!loading && comp.length) {
+      if (isChange) {
+        const sorted = comp.slice().sort((a, b) => b.d - a.d);
+        if (sorted[0].d > 0) quick.push({ label: 'Largest widening', r: sorted[0], val: sgn(sorted[0].d) + ' bp', c: '#F08A84' });
+        const lo = sorted[sorted.length - 1]; if (lo.d < 0) quick.push({ label: 'Largest tightening', r: lo, val: sgn(lo.d) + ' bp', c: TEAL });
+        const hiT = comp.filter((r) => r.d < 0).sort((a, b) => b.l - a.l)[0]; if (hiT && hiT.l >= 600) quick.push({ label: 'High spread, tightening', r: hiT, val: fmt(hiT.l) + ' bp', c: '#EDEDEF' });
+      } else {
+        const byL = priced.slice().sort((a, b) => b.l - a.l);
+        quick.push({ label: 'Highest spread', r: byL[0], val: fmt(byL[0].l) + ' bp', c: '#F08A84' });
+        quick.push({ label: 'Lowest spread', r: byL[byL.length - 1], val: fmt(byL[byL.length - 1].l) + ' bp', c: '#EDEDEF' });
+      }
+    }
+    const howTo = (isChange ? [
+      'Red: the spread widened, so credit got more expensive. Teal: it tightened. Stronger colour, bigger move.',
+      'Teal is not “safe”. Every tile keeps its current spread — read it.',
+      'Hatched tiles have no fresh eligible price. They are never coloured as a move.',
+      'Every tile is the same size. Area is not debt outstanding or index weight.'
+    ] : [
+      'Darker red: higher current spread over the benchmark. This is a level map, not a change map.',
+      'The 5-day move stays on every tile as the smaller line.',
+      'Hatched tiles have no fresh eligible price, so they get no level colour.',
+      'Every tile is the same size. Area is not debt outstanding or index weight.'
+    ]).map((t, i) => ({ n: '0' + (i + 1), t }));
+
+    const shW = Math.max(240, Math.min(720, w - 2 - (narrow ? 24 : 48) - 38));
+    const shS = shW / 1200, shH = Math.round(630 * shS);
+
+    return {
+      setRoot: (el) => { this.root = el; },
+      setDet: (el) => { this.det = el; },
+      boardMin: share ? shH + 330 : 0,
+      openShare: () => this.setState({ share: true }),
+      closeShare: () => this.setState({ share: false }),
+      share, ovPad: narrow ? 12 : 24, shW, shH, shS: shS.toFixed(4), mode, shareRows: (loading || empty) ? [] : rows,
+      showIntro: !sheetOn, qSize: narrow ? 22 : wide ? 30 : 26,
+      asOf: loading ? 'Loading observations…' : feeddown ? 'Last published 24 Nov 2026' : 'Observed ' + OBS,
+      covMain: loading ? 'Checking coverage…' : isChange ? 'Comparable: ' + comp.length + ' / ' + N + ' borrowers' : 'Priced: ' + priced.length + ' / ' + N + ' borrowers',
+      covAlt: loading ? '' : isChange ? 'Priced ' + priced.length + ' / ' + N : 'Comparable ' + comp.length + ' / ' + N,
+      isChange, isLevel: !isChange,
+      setChange: () => this.setState({ mode: 'change' }), setLevel: () => this.setState({ mode: 'level' }),
+      chgBg: isChange ? '#1D1D22' : 'transparent', chgFg: isChange ? '#EDEDEF' : '#8A8A92',
+      lvlBg: isChange ? 'transparent' : '#1D1D22', lvlFg: isChange ? '#8A8A92' : '#EDEDEF',
+      modeHelp: isChange ? '5-day move = change over five trading days, ' + DATES[24] + ' → ' + OBS + '.' : 'Spread on the observation date, ' + OBS + '.',
+      showRead: !loading && !empty && !sheetOn, hasLead: !!lead,
+      leadLabel: lead ? lead.label : '', leadText: lead ? lead.text : '', leadColor: lead ? lead.c : '#EDEDEF',
+      leadPick: () => lead && this.pick(lead.id, narrow), readRest,
+      rowDir: wide ? 'row' : 'column', rowAlign: wide ? 'flex-start' : 'stretch', mapWidth: wide ? 'auto' : '100%',
+      showMap: !sheetOn, feeddown, empty, groups,
+      lgTitle: isChange ? '5-day spread change, bp' : 'Current spread, bp',
+      bands, blabels, ticks, endL, endR, hasHi, hiText, hiLeft: hiLeft.toFixed(2),
+      showDet: wide || !!selB,
+      detFlex: wide ? '0 0 380px' : '0 0 auto', detW: wide ? '380px' : '100%', detPos: wide ? 'sticky' : 'static',
+      showIdle: wide && !selB, hasQuick: quick.length > 0,
+      quick: quick.map((q) => ({ label: q.label, name: q.r.n, val: q.val, c: q.c, pick: () => this.pick(q.r.id, narrow) })),
+      howTo,
+      idleFoot: loading ? 'Last checked —' : 'Observed ' + OBS + ' · Last checked 28 Nov 2026, 06:10 UTC',
+      showSel: !!selB, narrow, notNarrow: !narrow,
+      d: selB ? detail(selB) : { inst: [] },
+      back: () => { this.wantTile = selId; this.setState({ sheet: false }); },
+      close: () => this.setState({ sel: null, sheet: false, ev: false }),
+      ev, evRot: ev ? 90 : 0, toggleEv: () => this.setState({ ev: !ev })
+    };
+  }
+}
+</script>
+</body>
+</html>

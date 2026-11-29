@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aistress.si/design/stress-map.schema.json",
+  "title": "AI Credit Stress Map payload",
+  "description": "One document per observation date. The front end renders only what this says: it never computes changes, eligibility or status itself. data/illustrative/*.json follow this shape.",
+  "type": "object",
+  "required": ["module_status", "observation_date", "coverage", "legend", "segments", "borrowers"],
+  "properties": {
+    "illustrative": { "type": "boolean", "description": "true for design data. The UI must show the ILLUSTRATIVE DATA label when true." },
+    "module_status": {
+      "enum": ["ok", "feed_unavailable", "publication_withheld", "empty"],
+      "description": "ok: render tiles. feed_unavailable: banner + last published values as carried. publication_withheld: statuses only, no numbers, no colour. empty: 0 / N empty state. 'loading' is client state, never sent."
+    },
+    "method_version": { "type": "string" },
+    "observation_date": { "type": ["string", "null"], "format": "date", "description": "Valuation/observation date shown as the as-of. Never the page refresh time." },
+    "last_published_date": { "type": ["string", "null"], "format": "date" },
+    "last_checked": { "type": ["string", "null"], "format": "date-time", "description": "Secondary detail only." },
+    "benchmark_label": { "type": "string", "description": "e.g. the Treasury-relative proxy name. Never OAS, CDS, rating or default probability." },
+    "coverage": {
+      "type": "object",
+      "required": ["total", "priced", "comparable"],
+      "properties": {
+        "total": { "type": "integer" },
+        "priced": { "type": "integer", "description": "Groups with a valid current spread (fresh or insufficient_history)." },
+        "comparable": { "type": "integer", "description": "Groups with a valid 5-day change (fresh)." }
+      }
+    },
+    "legend": {
+      "type": "object",
+      "properties": {
+        "change_edges_bp": { "type": "array", "items": { "type": "number" } },
+        "level_edges_bp": { "type": "array", "items": { "type": "number" } },
+        "provisional": { "type": "boolean" }
+      }
+    },
+    "trading_dates": { "type": "array", "items": { "type": "string", "format": "date" } },
+    "segments": {
+      "type": "array",
+      "items": { "type": "object", "required": ["id", "label"], "properties": { "id": { "type": "string" }, "label": { "type": "string" } } }
+    },
+    "borrowers": {
+      "type": "array",
+      "description": "Stable order. Positions must not change between metric modes.",
+      "items": {
+        "type": "object",
+        "required": ["id", "display_name", "segment_id", "status"],
+        "properties": {
+          "id": { "type": "string" },
+          "display_name": { "type": "string" },
+          "segment_id": { "type": "string" },
+          "status": { "enum": ["fresh", "carried", "insufficient_history", "no_eligible_price", "withheld"] },
+          "spread_bp": { "type": ["number", "null"], "description": "Current spread; set for fresh and insufficient_history only." },
+          "last_observed_spread_bp": { "type": ["number", "null"], "description": "Carried only. Shown muted, never coloured." },
+          "change_5d_bp": { "type": ["number", "null"], "description": "Fresh only. Never 0 as a placeholder: 0 means a real unchanged value." },
+          "observation_date": { "type": ["string", "null"], "format": "date" },
+          "last_observed_date": { "type": ["string", "null"], "format": "date" },
+          "comparison_start_date": { "type": ["string", "null"], "format": "date" },
+          "withheld_reason": { "type": ["string", "null"], "description": "Short, human-readable; shown in the detail panel." },
+          "bonds_count": { "type": "integer" },
+          "eligible_trades": { "type": "integer" },
+          "window": {
+            "type": "object",
+            "properties": { "start": { "type": "string", "format": "date" }, "end": { "type": "string", "format": "date" }, "trading_days": { "type": "integer" } }
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["date", "kind"],
+              "properties": {
+                "date": { "type": "string", "format": "date" },
+                "spread_bp": { "type": ["number", "null"] },
+                "kind": { "enum": ["observed", "carried", "missing"], "description": "missing = gap in the line; carried = dashed amber; never interpolate." }
+              }
+            }
+          },
+          "instruments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string" },
+                "description": { "type": "string" },
+                "maturity_year": { "type": "integer" },
+                "spread_bp": { "type": ["number", "null"] },
+                "observation_date": { "type": ["string", "null"], "format": "date" },
+                "status": { "enum": ["eligible", "carried", "excluded", "withheld", "no_eligible_trade"] },
+                "status_note": { "type": "string" }
+              }
+            }
+          },
+          "instruments_total": { "type": "integer" }
+        }
+      }
+    }
+  }
+}

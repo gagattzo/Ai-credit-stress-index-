@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AISTRESS Stress Map — synthetic browser QA</title>
+<link rel="stylesheet" href="/assets/stress-map.css">
+<style>
+:root{color-scheme:dark;--bg:#09090a;--panel:#0e0e10;--card:#111114;--line:#212125;--line2:#2b2b30;--grid:#1b1b1f;--fg:#ededef;--fg2:#c4c4ca;--muted:#8a8a92;--dim:#7c7c86;--amber:#d8a03d;--red:#e5534b;--green:#45b08c;--sans:Inter,Arial,sans-serif;--mono:'JetBrains Mono',monospace}
+body{margin:0;padding:24px;background:var(--bg);color:var(--fg);font:14px/1.5 var(--sans)}
+.qa-controls{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:20px;max-width:1260px}
+.qa-controls strong{color:var(--amber)}label{display:flex;gap:8px;align-items:center}select{font:inherit;min-height:44px;border:1px solid var(--line2);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px}
+#qa-frame{width:1260px;max-width:none}.qa-note{margin:0 0 16px;color:var(--fg2);max-width:80ch}
+</style>
+</head>
+<body>
+<div class="qa-controls"><strong>INTERNAL QA · ILLUSTRATIVE DATA</strong><label for="qa-width">Component width<select id="qa-width"><option value="320">320 px</option><option value="390">390 px</option><option value="768">768 px</option><option value="1260" selected>1260 px</option></select></label><span id="qa-size" aria-live="polite">1260 px</span></div>
+<p class="qa-note">Four fictional borrowers and synthetic figures. This page is a local browser test fixture, not market data or a production route. The width selector changes the component itself.</p>
+<div id="qa-frame"><div id="qa-map"></div></div>
+<script src="/assets/stress-map.js"></script>
+<script>
+(() => {
+  const days=['2026-11-19','2026-11-20','2026-11-23','2026-11-24','2026-11-25','2026-11-27'];
+  const item=(id,name,status,level,change,history)=>({id,display_name:name,segment_id:'synthetic',status,
+    spread_bp:status==='fresh'?level:null,last_observed_spread_bp:status==='carried'?level:null,change_5d_bp:status==='fresh'?change:null,
+    observation_date:status==='fresh'?'2026-11-27':null,last_observed_date:status==='carried'?'2026-11-24':null,
+    comparison_start_date:status==='fresh'?'2026-11-19':null,bonds_count:status==='no_eligible_price'?0:1,eligible_trades:status==='fresh'?3:0,
+    window:{start:'2026-11-19',end:'2026-11-27',trading_days:5},evidence_window:{start:'2026-11-27',end:'2026-11-27',trading_days:1},
+    history:days.map((date,i)=>({date,spread_bp:history[i],kind:history[i]===null?'missing':status==='carried'&&i>=4?'carried':'observed'})),
+    instruments_total:1,instruments:[{id:id+'-bond',description:'Fictional instrument · synthetic example',status:status==='fresh'?'eligible':status==='carried'?'carried':'no_eligible_trade',spread_bp:level,observation_date:status==='fresh'?'2026-11-27':status==='carried'?'2026-11-24':null}]});
+  const payload={illustrative:true,module_status:'ok',method_version:'synthetic-browser-qa',observation_date:'2026-11-27',last_checked:'2026-11-28T10:00:00Z',benchmark_label:'Synthetic Treasury-relative spread example',
+    source_url:'https://aistress.si/manual.html',methodology_url:'/docs/stress-map-research-v1.md',
+    coverage:{total:4,priced:2,comparable:2},legend:{change_edges_bp:[10,25,50,100],level_edges_bp:[150,300,600,1000,1500],provisional:true},trading_dates:days,
+    segments:[{id:'synthetic',label:'Fictional QA borrowers'}],borrowers:[
+      item('qa-alpha','Synthetic Alpha','fresh',240,36,[204,210,214,223,231,240]),
+      item('qa-beta','Synthetic Beta','fresh',880,-42,[922,911,null,902,895,880]),
+      item('qa-gamma','Synthetic Gamma','carried',450,null,[430,439,447,450,450,450]),
+      item('qa-delta','Synthetic Delta','no_eligible_price',null,null,[null,null,null,null,null,null])
+    ]};
+  window.stressMapQA=AIStressMap.mount(document.getElementById('qa-map'),{data:payload,allowIllustrative:true,headingId:'qa-title'});
+  document.getElementById('qa-width').addEventListener('change',event=>{document.getElementById('qa-frame').style.width=event.target.value+'px';document.getElementById('qa-size').textContent=event.target.value+' px';});
+})();
+</script>
+</body>
+</html>
