@@ -52,3 +52,7 @@ Update the dated files in `build/`, run `python3 build/make_data.py`, and review
 - [Archived first repair report](docs/production-repair-2026-11-28.md)
 
 This is research. A working calculation, source hash or passed software test does not establish institutional approval, redistribution rights, manipulation resistance or an executable derivative payoff.
+
+## Hourly GPU catalogue monitor
+
+The dashboard now shows H100 SXM, H200 SXM, B200 and B300 advertised prices by provider and cloud tier, with dated history and availability. It has zero weight in the existing index. See [method and operations](docs/gpu-monitor-v1.md). The hourly workflow stores normalized observations on the `gpu-observations` branch; `/api/gpu-monitor` serves that history with visible stale-data and source-error states.
