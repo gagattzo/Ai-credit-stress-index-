@@ -8,3 +8,6 @@ __pycache__/
 !config/archive_public.pem
 
 source_archives/
+
+data/gpu/.collector.lock
+.gpu-state/

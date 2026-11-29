@@ -25,6 +25,7 @@
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js" integrity="sha384-LxfWGZyh6PaLjBRPf7NWiEYs9Mn0UQ6ZmqbLLZhxlOBBNWF2a2K0Pfc5efkrNnhQ" crossorigin="anonymous"></script>
 <script src="data.js"></script>
 <script src="headline.js"></script>
+<link rel="stylesheet" href="gpu-monitor.css">
 <style>
 :root {
   --bg: #09090a; --panel: #0e0e10; --card: #111114; --line: #212125; --line2: #2b2b30; --grid: #1b1b1f;
@@ -699,16 +700,24 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
         <div id="hl-rows"></div>
         <p class="mnote" id="hl-note"></p>
       </article>
-      <article class="card" id="c-live" hidden>
-        <div class="card-head"><h3>Live H100 asking price</h3><span class="pill"><i class="dot glow pulse"></i><span id="lv-age">LIVE</span></span></div>
-        <div class="big"><span class="num lg" id="lv-num">—</span><span class="of">/GPU-hr · median of <span id="lv-n">—</span> public marketplaces</span></div>
-        <div class="lv" id="lv-src"></div>
-        <p class="mnote" id="lv-note">Asking and list prices on public GPU marketplaces, refreshed every few minutes. These are not contract rates and not an index input; the index uses Silicon Data's weekly H100 print.</p>
-      </article>
-      <p class="mnote" style="margin:0 6px 4px">Live data is fetched by this site from public APIs: perps every few seconds, the swap tape every 20 seconds, CDS levels every 5 minutes, the rest every minute. Nothing is interpolated or simulated: a number changes only when its market prints. None of it feeds the weekly index: these are faster, noisier markets shown next to it. Thin markets can be moved by a single trader; liquidity is shown on each card.</p>
+      <p class="mnote" style="margin:0 6px 4px">Live data is fetched by this site from public APIs: perps every few seconds, the swap tape every 20 seconds, CDS levels every 5 minutes, other live cards every minute. GPU catalogue prices below are collected hourly. Values are observed trades, quotes or advertised prices as labelled; no changes are simulated. The dated weekly edition is unchanged. Thin markets can be moved by a single trader; liquidity is shown on each card.</p>
     </div>
   </section>
 
+
+  <section class="board" id="gpu-monitor" aria-labelledby="gm-title">
+    <div class="board-head"><span class="tag">COMPUTE</span><h2 id="gm-title">GPU price &amp; availability monitor</h2><span class="pill" id="gm-quality">CHECKING</span></div>
+    <div class="board-body"><article class="card">
+      <p class="gm-intro">What GPU providers are asking, and what they say is available. Compare the same hardware and cloud tier over time.</p>
+      <div class="gm-controls"><label for="gm-horizon">Price change<select id="gm-horizon"><option value="1d">1 day</option><option value="7d">7 days</option><option value="30d">30 days</option></select></label><span class="gm-status" id="gm-status" role="status">Loading dated observations…</span></div>
+      <p class="mnote gm-error" id="gm-warning" hidden></p>
+      <div class="gm-grid" id="gm-grid"></div>
+      <p class="mnote">USD per GPU-hour. Green = asking price rose; orange = fell. Select a cell for its history. Unknown stock is not zero availability. Scheduled hourly checks can be delayed.</p>
+      <div class="gm-detail" id="gm-detail"></div>
+      <div class="gm-shadow" id="gm-shadow"></div>
+      <p class="mnote">Research only · 0% weight in the headline and credit reference. Each RunPod price index holds four models at fixed 25% weights within one cloud tier. A missing input withholds the basket. These are advertised prices, not executed rentals, realized revenue or credit spreads. Akash stays separate because its offer mix can change.</p>
+    </article></div>
+  </section>
 
   <section class="board" id="inputs" aria-labelledby="b2">
     <div class="board-head"><span class="tag">INPUTS</span><h2 id="b2">What's in the reading</h2><span class="pill"><i class="dot"></i><span id="live-n">—</span></span></div>
@@ -2209,34 +2218,6 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     load(); setInterval(load, 60000);
   })();
 
-  (function () {
-    var card = $('c-live');
-    if (!card) return;
-    var a1 = input('A1');
-    var render = function (j) {
-      if (!j || j.median_usd_per_gpu_hr == null || !Array.isArray(j.sources) || !j.sources.length) return;
-      var med = Number(j.median_usd_per_gpu_hr);
-      if (!isFinite(med)) return;
-      card.hidden = false; showLiveBoard(); LIVE.gpu = j; renderPulse();
-      $('lv-num').textContent = '$' + med.toFixed(2);
-      $('lv-n').textContent = String(j.sources.length);
-      var src = $('lv-src'); src.replaceChildren();
-      j.sources.forEach(function (s) {
-        var r = el('div', 'lv-row'); var a = el('span'); link(a, String(s.name) + ' ↗', s.url); r.appendChild(a);
-        r.appendChild(el('span', 'k', String(s.kind || '')));
-        r.appendChild(el('b', null, '$' + Number(s.usd_per_gpu_hr).toFixed(2))); src.appendChild(r);
-      });
-      var t = new Date(j.updated);
-      $('lv-age').textContent = isNaN(t) ? 'LIVE' : (LIVE.snapshot ? 'SNAPSHOT · ' : 'LIVE · ') + d3.utcFormat('%H:%M UTC')(t);
-      $('lv-note').textContent = 'Asking and list prices on public GPU marketplaces, refreshed every few minutes. These are not contract rates and not an index input; marketplace asks are a cheaper tier than the Silicon Data index the index uses ($' + Number(a1.raw).toFixed(2) + ' on ' + fmtShort(a1.obs_date) + ').';
-    };
-    var load = function () { getLive('/api/gpu', render); };
-    load();
-    setInterval(load, 60000);
-  })();
-
-
-
   var renderTraceBasket = function (j) {
     var host = $('trace-basket');
     if (!host) {
@@ -2344,5 +2325,6 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
   document.addEventListener('pointerdown', function (e) { if (!e.target.closest('.chart')) tip.style.display = 'none'; });
 })();
 </script>
+<script src="gpu-monitor.js"></script>
 </body>
 </html>

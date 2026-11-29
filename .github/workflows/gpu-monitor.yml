@@ -1,0 +1,69 @@
+name: GPU price monitor
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 * * * *'
+  push:
+    branches: [main]
+    paths: ['harness/gpu_monitor.py', 'api/gpu-monitor.js', 'gpu-monitor.js', 'tests/test_gpu_monitor.py', 'tests/gpu-monitor.test.js', '.github/workflows/gpu-monitor.yml']
+  pull_request:
+    paths: ['harness/gpu_monitor.py', 'api/gpu-monitor.js', 'gpu-monitor.js', 'tests/test_gpu_monitor.py', 'tests/gpu-monitor.test.js', '.github/workflows/gpu-monitor.yml']
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m unittest discover -s tests -p test_gpu_monitor.py
+      - run: node --test tests/gpu-monitor.test.js tests/headline.test.js tests/headline-gate.test.js
+  collect:
+    if: github.event_name != 'pull_request'
+    needs: tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency:
+      group: gpu-observations
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: gpu-observations
+          path: .gpu-state
+          sparse-checkout: data/gpu
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Read free public catalogues and preserve independent source progress
+        id: collect
+        run: |
+          set +e
+          python harness/gpu_monitor.py --data-dir .gpu-state/data/gpu
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          exit 0
+      - name: Persist observations including upstream failure records
+        working-directory: .gpu-state
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/gpu/latest.json data/gpu/observations/*.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Record hourly public GPU catalogue observation'
+            git push origin HEAD:gpu-observations
+          fi
+      - name: Report collection failure after preserving data
+        if: steps.collect.outputs.code != '0'
+        run: |
+          echo '::error::GPU collection was incomplete. Available inputs and source errors were preserved; inspect data/gpu/latest.json on gpu-observations.'
+          exit 1
