@@ -3,6 +3,11 @@
   "private": true,
   "description": "AI Credit Stress Index: static site plus Vercel functions for live data and the share card.",
   "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "node harness/stress_map_dev.js",
+    "test:stress-map": "node --test tests/stress-map*.test.js tests/trace-privacy.test.js",
+    "preview:stress-map:private": "node harness/stress_map_preview.js"
+  },
   "dependencies": {
     "@resvg/resvg-js": "2.6.2",
     "satori": "0.63.2"

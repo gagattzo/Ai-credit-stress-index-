@@ -14,6 +14,10 @@
     }
   ],
   "functions": {
+    "api/stress-map.js": {
+      "includeFiles": "{data/acsi_bond_manifest.json,data/acsi_bond_spreads_daily.json,data/acsi_bond_universe_latest.json,data/acsi_bond_inputs_daily.json,config/bond_calendar.json,config/bond_universe.json,config/default_events.json}",
+      "maxDuration": 10
+    },
     "api/index.js": {
       "includeFiles": "{data.js,headline.js}",
       "maxDuration": 30

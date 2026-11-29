@@ -1,0 +1,53 @@
+name: stress-map
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'api/stress-map.js'
+      - 'lib/stress-map.js'
+      - 'assets/stress-map*.js'
+      - 'assets/stress-map.css'
+      - 'harness/stress_map*.js'
+      - 'tests/stress-map*.test.js'
+      - 'tests/trace-privacy.test.js'
+      - 'data/acsi_bond*.json'
+      - 'config/bond*.json'
+      - 'config/default_events.json'
+      - 'vercel.json'
+      - '.vercelignore'
+      - '.github/workflows/stress-map.yml'
+  pull_request:
+    paths:
+      - 'api/stress-map.js'
+      - 'lib/stress-map.js'
+      - 'assets/stress-map*.js'
+      - 'assets/stress-map.css'
+      - 'harness/stress_map*.js'
+      - 'tests/stress-map*.test.js'
+      - 'tests/trace-privacy.test.js'
+      - 'data/acsi_bond*.json'
+      - 'config/bond*.json'
+      - 'config/default_events.json'
+      - 'vercel.json'
+      - '.vercelignore'
+      - '.github/workflows/stress-map.yml'
+permissions:
+  contents: read
+jobs:
+  research-map:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify map calculations and public data boundary
+        run: npm run test:stress-map
+      - name: Check browser and preview scripts
+        run: |
+          node --check assets/stress-map.js
+          node --check assets/stress-map-init.js
+          node --check harness/stress_map_preview.js
+          node --check harness/stress_map_dev.js

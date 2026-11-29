@@ -25,6 +25,9 @@
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js" integrity="sha384-LxfWGZyh6PaLjBRPf7NWiEYs9Mn0UQ6ZmqbLLZhxlOBBNWF2a2K0Pfc5efkrNnhQ" crossorigin="anonymous"></script>
 <script src="data.js"></script>
 <script src="headline.js"></script>
+<link rel="stylesheet" href="/assets/stress-map.css">
+<script src="/assets/stress-map.js" defer></script>
+<script src="/assets/stress-map-init.js" defer></script>
 <style>
 :root {
   --bg: #09090a; --panel: #0e0e10; --card: #111114; --line: #212125; --line2: #2b2b30; --grid: #1b1b1f;
@@ -555,6 +558,11 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     <div><span class="k">1</span><b>Two scores, 0 to 100.</b> 0 is business as usual; 100 is the level markets treat as distress.</div>
     <div><span class="k">2</span><b>The gap is the story.</b> Debt stress minus GPU stress. Above +15, the worry is in the financing, not the hardware.</div>
     <div><span class="k">3</span><b>Weekly score, live context.</b> The score updates weekly. Live markets show where it may go next.</div>
+  </section>
+
+  <section class="board" id="stress-map" aria-labelledby="b10">
+    <div id="stress-map-root"></div>
+    <noscript><p class="note">Enable JavaScript to explore the AI Credit Stress Map. <a href="/docs/stress-map-research-v1.md">Read the research method</a>.</p></noscript>
   </section>
 
   <a class="newbar" href="/bdc" aria-label="New: who lends to AI infrastructure">

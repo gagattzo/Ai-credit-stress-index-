@@ -2,6 +2,9 @@ private_data/
 source_archives/
 harness/
 tests/
-config/
+config/*
+!config/bond_calendar.json
+!config/bond_universe.json
+!config/default_events.json
 .git/
 design/
