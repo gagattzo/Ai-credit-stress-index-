@@ -306,5 +306,313 @@
         "attempts": 1
       }
     ]
+  },
+  {
+    "method": "gpu-list-research-v1",
+    "checked_at": "2026-11-30T15:51:57Z",
+    "rows": [
+      {
+        "id": "runpod:h100-sxm:secure",
+        "provider": "RunPod",
+        "model": "H100 SXM",
+        "gpu_id": "NVIDIA H100 80GB HBM3",
+        "tier": "secure",
+        "region": "global catalogue; location unspecified",
+        "rental_terms": "on-demand",
+        "unit": "USD/GPU-hour",
+        "price_kind": "advertised list",
+        "usd_per_gpu_hr": 4.39,
+        "quality": "observed",
+        "observed_at": "2026-11-30T15:51:57Z",
+        "source_url": "https://www.runpod.io/pricing",
+        "availability": {
+          "status": "high",
+          "gpu_count_query": 1,
+          "available_gpu_counts": null,
+          "scope": "best reported stock across locations; not a reservation",
+          "observed_at": "2026-11-30T15:51:57Z",
+          "source_status": "ok"
+        }
+      },
+      {
+        "id": "runpod:h100-sxm:community",
+        "provider": "RunPod",
+        "model": "H100 SXM",
+        "gpu_id": "NVIDIA H100 80GB HBM3",
+        "tier": "community",
+        "region": "global catalogue; location unspecified",
+        "rental_terms": "on-demand",
+        "unit": "USD/GPU-hour",
+        "price_kind": "advertised list",
+        "usd_per_gpu_hr": 2.69,
+        "quality": "observed",
+        "observed_at": "2026-11-30T15:51:57Z",
+        "source_url": "https://www.runpod.io/pricing",
+        "availability": {
+          "status": "unknown",
+          "gpu_count_query": 1,
+          "available_gpu_counts": null,
+          "scope": "best reported stock across locations; not a reservation",
+          "observed_at": "2026-11-30T15:51:57Z",
+          "source_status": "ok"
+        }
+      },
+      {
+        "id": "akash:h100-sxm:marketplace",
+        "provider": "Akash",
+        "model": "H100 SXM",
+        "gpu_id": "nvidia/h100/SXM5/80Gi",
+        "tier": "marketplace",
+        "region": "global marketplace; location unspecified",
+        "rental_terms": "on-demand",
+        "unit": "USD/GPU-hour",
+        "price_kind": "marketplace median ask; offer mix varies",
+        "usd_per_gpu_hr": 2.56,
+        "quality": "observed",
+        "observed_at": "2026-11-30T15:51:57Z",
+        "source_url": "https://akash.network/pricing/gpus/",
+        "availability": {
+          "status": "available",
+          "available_gpus": 15,
+          "total_gpus": 64,
+          "scope": "advertised marketplace capacity; not utilization",
+          "observed_at": "2026-11-30T15:51:57Z",
+          "source_status": "ok"
+        }
+      },
+      {
+        "id": "runpod:h200-sxm:secure",
+        "provider": "RunPod",
+        "model": "H200 SXM",
+        "gpu_id": "NVIDIA H200",
+        "tier": "secure",
+        "region": "global catalogue; location unspecified",
+        "rental_terms": "on-demand",
+        "unit": "USD/GPU-hour",
+        "price_kind": "advertised list",
+        "usd_per_gpu_hr": 5.29,
+        "quality": "observed",
+        "observed_at": "2026-11-30T15:51:57Z",
+        "source_url": "https://www.runpod.io/pricing",
+        "availability": {
+          "status": "medium",
+          "gpu_count_query": 1,
+          "available_gpu_counts": null,
+          "scope": "best reported stock across locations; not a reservation",
+          "observed_at": "2026-11-30T15:51:57Z",
+          "source_status": "ok"
+        }
+      },
+      {
+        "id": "runpod:h200-sxm:community",
+        "provider": "RunPod",
+        "model": "H200 SXM",
+        "gpu_id": "NVIDIA H200",
+        "tier": "community",
+        "region": "global catalogue; location unspecified",
+        "rental_terms": "on-demand",
+        "unit": "USD/GPU-hour",
+        "price_kind": "advertised list",
+        "usd_per_gpu_hr": 3.59,
+        "quality": "observed",
+        "observed_at": "2026-11-30T15:51:57Z",
+        "source_url": "https://www.runpod.io/pricing",
+        "availability": {
+          "status": "unknown",
+          "gpu_count_query": 1,
+          "available_gpu_counts": null,
+          "scope": "best reported stock across locations; not a reservation",
+          "observed_at": "2026-11-30T15:51:57Z",
+          "source_status": "ok"
+        }
+      },
+      {
+        "id": "akash:h200-sxm:marketplace",
+        "provider": "Akash",
+        "model": "H200 SXM",
+        "gpu_id": "nvidia/h200/SXM5/141Gi",
+        "tier": "marketplace",
+        "region": "global marketplace; location unspecified",
+        "rental_terms": "on-demand",
+        "unit": "USD/GPU-hour",
+        "price_kind": "marketplace median ask; offer mix varies",
+        "usd_per_gpu_hr": null,
+        "quality": "not_listed",
+        "observed_at": "2026-11-30T15:51:57Z",
+        "source_url": "https://akash.network/pricing/gpus/",
+        "availability": {
+          "status": "unknown",
+          "available_gpus": null,
+          "total_gpus": null,
+          "scope": "advertised marketplace capacity; not utilization",
+          "observed_at": "2026-11-30T15:51:57Z",
+          "source_status": "ok"
+        }
+      },
+      {
+        "id": "runpod:b200:secure",
+        "provider": "RunPod",
+        "model": "B200",
+        "gpu_id": "NVIDIA B200",
+        "tier": "secure",
+        "region": "global catalogue; location unspecified",
+        "rental_terms": "on-demand",
+        "unit": "USD/GPU-hour",
+        "price_kind": "advertised list",
+        "usd_per_gpu_hr": 8.99,
+        "quality": "observed",
+        "observed_at": "2026-11-30T15:51:57Z",
+        "source_url": "https://www.runpod.io/pricing",
+        "availability": {
+          "status": "low",
+          "gpu_count_query": 1,
+          "available_gpu_counts": null,
+          "scope": "best reported stock across locations; not a reservation",
+          "observed_at": "2026-11-30T15:51:57Z",
+          "source_status": "ok"
+        }
+      },
+      {
+        "id": "runpod:b200:community",
+        "provider": "RunPod",
+        "model": "B200",
+        "gpu_id": "NVIDIA B200",
+        "tier": "community",
+        "region": "global catalogue; location unspecified",
+        "rental_terms": "on-demand",
+        "unit": "USD/GPU-hour",
+        "price_kind": "advertised list",
+        "usd_per_gpu_hr": 5.98,
+        "quality": "observed",
+        "observed_at": "2026-11-30T15:51:57Z",
+        "source_url": "https://www.runpod.io/pricing",
+        "availability": {
+          "status": "unknown",
+          "gpu_count_query": 1,
+          "available_gpu_counts": null,
+          "scope": "best reported stock across locations; not a reservation",
+          "observed_at": "2026-11-30T15:51:57Z",
+          "source_status": "ok"
+        }
+      },
+      {
+        "id": "akash:b200:marketplace",
+        "provider": "Akash",
+        "model": "B200",
+        "gpu_id": "nvidia/b200/SXM6/180Gi",
+        "tier": "marketplace",
+        "region": "global marketplace; location unspecified",
+        "rental_terms": "on-demand",
+        "unit": "USD/GPU-hour",
+        "price_kind": "marketplace median ask; offer mix varies",
+        "usd_per_gpu_hr": null,
+        "quality": "not_listed",
+        "observed_at": "2026-11-30T15:51:57Z",
+        "source_url": "https://akash.network/pricing/gpus/",
+        "availability": {
+          "status": "unknown",
+          "available_gpus": null,
+          "total_gpus": null,
+          "scope": "advertised marketplace capacity; not utilization",
+          "observed_at": "2026-11-30T15:51:57Z",
+          "source_status": "ok"
+        }
+      },
+      {
+        "id": "runpod:b300:secure",
+        "provider": "RunPod",
+        "model": "B300",
+        "gpu_id": "NVIDIA B300 SXM6 AC",
+        "tier": "secure",
+        "region": "global catalogue; location unspecified",
+        "rental_terms": "on-demand",
+        "unit": "USD/GPU-hour",
+        "price_kind": "advertised list",
+        "usd_per_gpu_hr": 10.49,
+        "quality": "observed",
+        "observed_at": "2026-11-30T15:51:57Z",
+        "source_url": "https://www.runpod.io/pricing",
+        "availability": {
+          "status": "low",
+          "gpu_count_query": 1,
+          "available_gpu_counts": null,
+          "scope": "best reported stock across locations; not a reservation",
+          "observed_at": "2026-11-30T15:51:57Z",
+          "source_status": "ok"
+        }
+      },
+      {
+        "id": "runpod:b300:community",
+        "provider": "RunPod",
+        "model": "B300",
+        "gpu_id": "NVIDIA B300 SXM6 AC",
+        "tier": "community",
+        "region": "global catalogue; location unspecified",
+        "rental_terms": "on-demand",
+        "unit": "USD/GPU-hour",
+        "price_kind": "advertised list",
+        "usd_per_gpu_hr": 6.94,
+        "quality": "observed",
+        "observed_at": "2026-11-30T15:51:57Z",
+        "source_url": "https://www.runpod.io/pricing",
+        "availability": {
+          "status": "unknown",
+          "gpu_count_query": 1,
+          "available_gpu_counts": null,
+          "scope": "best reported stock across locations; not a reservation",
+          "observed_at": "2026-11-30T15:51:57Z",
+          "source_status": "ok"
+        }
+      },
+      {
+        "id": "akash:b300:marketplace",
+        "provider": "Akash",
+        "model": "B300",
+        "gpu_id": "nvidia/b300/SXM6/288Gi",
+        "tier": "marketplace",
+        "region": "global marketplace; location unspecified",
+        "rental_terms": "on-demand",
+        "unit": "USD/GPU-hour",
+        "price_kind": "marketplace median ask; offer mix varies",
+        "usd_per_gpu_hr": null,
+        "quality": "missing_price",
+        "observed_at": "2026-11-30T15:51:57Z",
+        "source_url": "https://akash.network/pricing/gpus/",
+        "availability": {
+          "status": "none",
+          "available_gpus": 0,
+          "total_gpus": 16,
+          "scope": "advertised marketplace capacity; not utilization",
+          "observed_at": "2026-11-30T15:51:57Z",
+          "source_status": "ok"
+        }
+      }
+    ],
+    "sources": [
+      {
+        "source": "runpod_prices",
+        "url": "https://api.runpod.io/graphql",
+        "status": "ok",
+        "observed_at": "2026-11-30T15:51:57Z",
+        "sha256": "158ee7cd86a8592541d592f2f588796bb8b75c8fd39d7fab300ded74c5b3137f",
+        "attempts": 1
+      },
+      {
+        "source": "runpod_stock",
+        "url": "https://api.runpod.io/graphql",
+        "status": "ok",
+        "observed_at": "2026-11-30T15:51:57Z",
+        "sha256": "d45a190d029a2ca3e81421b9b698b89d8aba7bc74319002b613005d6674c1588",
+        "attempts": 1
+      },
+      {
+        "source": "akash",
+        "url": "https://console-api.akash.network/v1/gpu-prices",
+        "status": "ok",
+        "observed_at": "2026-11-30T15:51:57Z",
+        "sha256": "15ef99031a132f2414e49be15a397a60b346ed7eac6448ca82bef4c871677471",
+        "attempts": 1
+      }
+    ]
   }
 ]
