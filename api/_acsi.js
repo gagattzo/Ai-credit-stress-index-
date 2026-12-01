@@ -1,6 +1,8 @@
 // Shared helpers for the share card and share pages (files starting with "_" are not routes).
 // The index arithmetic mirrors index.html exactly. The weekly edition of 24 Nov 2026 is method v0.1 (scores stop at
-// 100 at the distress line); the live index is method v0.2 from 27 Nov 2026 (no ceiling, floor still 0).
+// 100 at the distress line); the live index is method v0.2 from 27 Nov 2026 (no ceiling, floor still 0), and so is every
+// later weekly edition, each from a Friday close (build/weekly_edition.js).
+const CAPPED_METHODS = new Set(['v0.1']);
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -28,6 +30,7 @@ function computeIndex(D) {
   const loanMedian = n === 0 ? null : n % 2 ? loans[(n - 1) / 2] : (loans[n / 2 - 1] + loans[n / 2]) / 2;
   const loanDate = D.loan_prints.filter((l) => (asOf - new Date(l.date + 'T00:00:00Z')) / DAY <= 56).map((l) => l.date).sort().pop() || null;
 
+  const capped = CAPPED_METHODS.has(ED.method);
   const scores = D.inputs.map((r) => {
     let raw = r.raw === null || r.raw === undefined || r.raw === '' ? null : Number(r.raw);
     let obs = r.obs_date;
@@ -36,7 +39,7 @@ function computeIndex(D) {
     const age = obs ? Math.round((asOf - new Date(obs + 'T00:00:00Z')) / DAY) : null;
     const excluded = raw === null || age === null || age > Number(r.window_days);
     const open = raw === null ? null : Math.max(0, (100 * (raw - calm)) / (distress - calm));
-    const s = open === null ? null : Math.min(100, open);
+    const s = open === null ? null : capped ? Math.min(100, open) : open;
     return { id: r.id, side: r.side, score: s, open, excluded };
   });
   const live = (side) => scores.filter((r) => r.side === side && !r.excluded);

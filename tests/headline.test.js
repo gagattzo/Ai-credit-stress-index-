@@ -4,7 +4,8 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const api=require('../api/_acsi');
 const core=require('../headline');
-const I=api.computeIndex(api.loadData());
+const W48=require('./fixtures/w48');
+const I=api.computeIndex(W48());
 const cds={entities:[{id:'ORCL',latest:{date:'2026-11-27',bp:365},series:[{date:'2026-11-24',bp:365},{date:'2026-11-27',bp:365}]},{id:'CRWV',latest:{date:'2026-11-27',bp:1375},series:[{date:'2026-11-24',bp:1300},{date:'2026-11-27',bp:1375}]}]};
 const now=new Date('2026-11-28T12:00:00Z');
 test('browser and server use the identical calculation and dates',()=>{
@@ -66,7 +67,7 @@ test('actual homepage rendering runs without undefined c and agrees with shared 
  const start=html.indexOf('  var renderAcsiLive = function');
  const end=html.indexOf('\n  (function () {',start);
  const nodes={};const node=()=>({textContent:'',style:{},classList:{add(){},remove(){},toggle(){}},children:[],replaceChildren(){this.children=[];},append(...v){this.children.push(...v);},appendChild(v){this.children.push(v);return v;}});
- const ctx={console,window:{ACSI_HEADLINE:{liveIndex:(i,c)=>core.liveIndex(i,c,now)}},D:api.loadData(),ED:api.loadData().edition[0],IDX:{...I},scores:I.fin.map(r=>({id:r.id,side:'financing',status:'fresh',score_exact:r.score,score_open:r.open})),loanMedian:{latest_date:I.loanDate},DAY:86400000,LIVEIDX:null,EDITIONS:[],LIVE:{},C:{fg2:'',green:'',orange:''},BAND_C:{},document:{body:node()},$:id=>nodes[id]||(nodes[id]=node()),el:()=>node(),d3:{utcFormat:()=>d=>d.toISOString().slice(0,10),format:()=>x=>String(Math.round(x))},signed1:x=>(x>=0?'+':'')+x.toFixed(1),fmtShort:x=>x,band:()=>'',drawLiveSpark(){},swapRating(){return null;},showHeadlineUnavailable(){throw Error('unexpected fallback');}};
+ const ctx={console,window:{ACSI_HEADLINE:{liveIndex:(i,c)=>core.liveIndex(i,c,now)}},D:W48(),ED:W48().edition[0],IDX:{...I},scores:I.fin.map(r=>({id:r.id,side:'financing',status:'fresh',score_exact:r.score,score_open:r.open})),loanMedian:{latest_date:I.loanDate},DAY:86400000,LIVEIDX:null,EDITIONS:[],LIVE:{},C:{fg2:'',green:'',orange:''},BAND_C:{},document:{body:node()},$:id=>nodes[id]||(nodes[id]=node()),el:()=>node(),d3:{utcFormat:()=>d=>d.toISOString().slice(0,10),format:()=>x=>String(Math.round(x))},signed1:x=>(x>=0?'+':'')+x.toFixed(1),fmtShort:x=>x,band:()=>'',drawLiveSpark(){},swapRating(){return null;},showHeadlineUnavailable(){throw Error('unexpected fallback');}};
  vm.runInNewContext(html.slice(start,end)+'\nrenderAcsiLive('+JSON.stringify(cds)+');',ctx);
  assert.equal(nodes['gap-num'].textContent,core.liveIndex(I,cds,now).gapText);
  assert.equal(nodes['lv-why'].children.length,2);

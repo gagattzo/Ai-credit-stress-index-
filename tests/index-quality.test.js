@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const {snapshot}=require('../api/index')._test;
 const core=require('../headline');
 const api=require('../api/_acsi');
-const I=api.computeIndex(api.loadData());
+const I=api.computeIndex(require('./fixtures/w48')());
 const now=new Date('2026-11-28T12:00:00Z');
 const data=()=>({decoder_version:'dtcc-strict-v1',source_quality:{status:'complete',calculation_eligible:true},entities:[
   {id:'CRWV',series:[{date:'2026-11-27',bp:1373,trades:1}]},
