@@ -70,9 +70,12 @@ miners_meta = {
     ],
 }
 
+sens = json.load(open(B / "sensitivity.json"))
 data = {
     "inputs": json.load(open(B / "inputs.json"))["rows"],
-    "sensitivity": json.load(open(B / "sensitivity.json"))["rows"],
+    "sensitivity": sens["rows"],
+    # The edition the sensitivity table re-runs (build/sensitivity.py); it is not refreshed weekly.
+    "sensitivity_edition": {"as_of": sens.get("as_of", "2026-11-24"), "method": sens.get("method", "v0.1")},
     "loan_prints": rows("loan_prints.csv"),
     "series": rows("series.csv"),
     "context": rows("context.csv"),
