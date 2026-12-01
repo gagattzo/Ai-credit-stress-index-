@@ -749,7 +749,7 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
           <li><div><b>Default protection also prices hedging.</b>Oracle CDS is widely bought as a hedge against an AI downturn, so it carries hedging demand as well as default risk.</div></li>
           <li><div><b>A rating from the swap is a price, not a forecast.</b>Next to each CDS level is the rating the swap market is pricing: the rating whose median 5-year CDS sits closest, on the grid Groundbreaker published in <a href="https://www.groundbrkr.com/p/mark-to-swap-how-the-market-is-mispricing" target="_blank" rel="noopener">Mark to Swap</a> (after Moody's Market Implied Ratings), set against S&amp;P's rating. The gap says the swap market and the agency disagree; it does not say when or whether a default comes. The grid ends at CCC-, so wider levels read "CCC- or lower".</div></li>
           <li><div><b>Rents are not the loans' collateral.</b>Construction loans are secured on campuses and leases. GPU rents measure what the hardware earns, not what a lender would recover.</div></li>
-          <li><div><b>The main judgment calls are tested.</b>The anchors have not changed since method v0.1 and change only with a new method version. The sensitivity table re-runs the 24 November edition with each call changed: the 80% utilization behind the GPU anchors, the choice of GPU index, and the two inputs at their limits (CoreWeave past the distress line, Blackwell rents rising).</div></li>
+          <li><div><b>The main judgment calls are tested.</b>The anchors have not changed since method v0.1 and change only with a new method version. The <a href="#sens-h">sensitivity table</a> re-runs the <span class="sens-ed">27 November</span> edition with each call changed: the 80% utilization behind the GPU anchors, the choice of GPU index, the two inputs at their limits (CoreWeave past the distress line, Blackwell rents rising) and the two changes v0.2 made.</div></li>
           <li><div><b>Current research depends on accepted CDS inputs.</b>The current headline uses accepted Oracle and CoreWeave five-year CDS observations. Ambiguous upfront prices are excluded; the simplified pricing model and source checks can leave the headline unavailable. Loans and GPU rents are held at the dated edition within their age limits. The <a href="/manual.html">current index manual</a> explains the exact rules.</div></li>
           <li><div><b>Scores have no upper ceiling.</b>Every weekly edition after the 24 November one uses method v0.2, like the current headline: CoreWeave and Oracle are read from their five-year CDS on DTCC's public tape, and a score keeps rising past its distress anchor, with a floor at zero. Each edition is published automatically from the Friday close, and only when every input passes its checks; loans and GPU rents are still entered by hand from dated reports. The 24 November v0.1 edition (+42.6) stays as originally published at <a href="/e/2026-11-24/">/e/2026-11-24/</a>.</div></li>
           <li><div><b>1 Dec 2026: the method changed without the promised four weeks side by side.</b>The v0.1 rules say any change to inputs, anchors, windows or bands gets a new method version, published next to the old one for four weeks. The move to v0.2 skipped that: v0.2 had run next to the v0.1 edition only since 27 November. The reason: v0.1's CoreWeave input, a cash-bond spread, needed a press-reported bond price each week, while v0.2 reads public trade data and can be published on schedule. The four-week rule applies to every change from here.</div></li>
@@ -764,8 +764,13 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     <div class="board-body">
       <div class="card">
         <p class="note" style="margin:0 0 12px">Read the <a href="/manual.html">current index manual</a> or <a href="/current-index-manual.pdf">download the current manual (PDF)</a>. It covers the deployed headline, separate bond research, data controls and remaining release gates. The <a href="/methodology-v0.1.pdf">v0.1 methodology PDF</a> and details below describe the historical 24 November edition.</p>
+        <div class="method">
+          <h4 id="sens-h">How much the gap depends on the judgment calls</h4>
+          <p>The <span class="sens-ed">27 November</span> edition (method <span class="sens-m">v0.2</span>) re-scored with one call changed at a time. The last two rows undo v0.2's own changes: the missing ceiling, and CoreWeave read from its 2032 bond instead of its CDS.</p>
+          <div class="tw"><table aria-label="Sensitivity of the gap"><thead><tr><th>If instead…</th><th class="n">Financing</th><th class="n">GPU assets</th><th class="n">Gap</th><th class="n">Change</th></tr></thead><tbody id="t-sens"></tbody></table></div>
+        </div>
         <details>
-          <summary>Show the historical v0.1 method and sensitivity table</summary>
+          <summary>Show the historical v0.1 method</summary>
           <div class="method">
             <h4>Formula</h4>
             <p>Each input <i>x</i> gets a score <code>s = 100 × (x − calm) / (distress − calm)</code>, clipped to 0–100. The same formula works when lower is worse (loan prices, rents), because then the distress anchor sits below the calm one.</p>
@@ -777,8 +782,8 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
             <p>Evidence grades: A, a public transaction record; B, a licensed or index-provider value; C, a named outlet reporting a trade or quote; D, a named outlet reporting an expected level or a one-sided bound. Older than its window, an input is excluded and the others are re-averaged. Financing needs at least two of its three inputs live; GPU stress needs the H100 input live. Nothing is filled in, and a missing loan print is never assumed to be at par. This preview edition uses data to Tuesday 24 Nov; regular editions will use Friday closes.</p>
             <h4>Loan prints behind the median</h4>
             <div class="tw"><table aria-label="Loan prints"><thead><tr><th>Facility</th><th>Reported level</th><th>Kind</th><th>Date</th><th>Source</th></tr></thead><tbody id="t-loans"></tbody></table></div>
-            <h4>How much the gap depends on the judgment calls</h4>
-            <div class="tw"><table aria-label="Sensitivity of the gap"><thead><tr><th>If instead…</th><th class="n">Financing</th><th class="n">GPU assets</th><th class="n">Gap</th><th class="n">Change</th></tr></thead><tbody id="t-sens"></tbody></table></div>
+            <h4>How much the gap depended on the judgment calls</h4>
+            <p>The v0.1 sensitivity table, run on the 24 November edition, stays on <a href="/e/2026-11-24/">that edition's page</a>. The gap stayed positive in all 14 alternatives, between +1.2 and +58.0.</p>
             <h4>Changes before first publication</h4>
             <p>Oracle's CDS input (F2) now comes from DTCC's public trade data, the median of the day's on-the-run 5-year trades, instead of a press report. Evidence grade C → A. Effect on this edition: 327.9 bp (press, 20 Nov) → 365 bp (tape, 24 Nov); financing 56.6 → 58.0; gap +41.3 → +42.6. The sensitivity table shows the press-report version.</p>
             <h4>Rules that keep it honest</h4>
@@ -1577,6 +1582,9 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
       var g = tr.insertCell(); g.className = 'n'; g.textContent = sf(r.gap);
       var ch = tr.insertCell(); ch.className = 'n' + (r.change > 0 ? ' pos' : r.change < 0 ? ' neg' : ''); ch.textContent = r.change === 0 ? '0.0' : sf(r.change);
     });
+    var SE = D.sensitivity_edition || {};
+    if (SE.as_of) document.querySelectorAll('.sens-ed').forEach(function (el) { el.textContent = new Date(SE.as_of + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }); });
+    if (SE.method) document.querySelectorAll('.sens-m').forEach(function (el) { el.textContent = SE.method; });
   })();
 
   // ---------- live board (served by /api/live and /api/gpu on Vercel; hidden when unavailable) ----------
