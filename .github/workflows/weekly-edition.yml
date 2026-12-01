@@ -1,0 +1,53 @@
+name: Weekly edition
+# Publishes the weekly edition (method v0.2) from the Friday close. build/weekly_edition.js reads DTCC's public tape and
+# the dated hand-entered inputs in build/, fails closed, and never rewrites a published edition. A push to main deploys.
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'Friday close to publish, YYYY-MM-DD (empty: the most recent Friday)'
+        required: false
+        default: ''
+  schedule:
+    - cron: '17 14 * * 6'   # Saturday: DTCC has published Friday's end-of-day file
+    - cron: '17 14 * * 0'   # Sunday and Monday retries; an edition already published is left alone
+    - cron: '17 14 * * 1'
+permissions:
+  contents: read
+concurrency:
+  group: weekly-edition
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Tests before publishing
+        run: node --test tests/*.js
+      - name: Build the edition from DTCC and the dated inputs
+        env:
+          EDITION_DATE: ${{ inputs.date }}
+        run: |
+          if [ -n "$EDITION_DATE" ]; then node build/weekly_edition.js --date "$EDITION_DATE"; else node build/weekly_edition.js; fi
+      - name: Tests on the new edition
+        run: node --test tests/*.js
+      - name: Publish to main
+        run: |
+          git add -A e data.js build/inputs.json build/edition.csv
+          if git diff --cached --quiet; then echo 'Nothing new to publish.'; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          d=$(node -p "require('./api/_acsi').computeIndex(require('./api/_acsi').loadData()).asOf")
+          git commit -m "Weekly edition $d (method v0.2, automatic)"
+          git push origin HEAD:main

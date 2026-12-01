@@ -81,6 +81,11 @@ data = {
     "miners": miners,
     "miners_meta": miners_meta,
 }
+# From method v0.2 (weekly editions after 24 Nov 2026) F1 is CoreWeave's CDS, so its bond is context, not an input.
+if not any(r["id"] == "F1" and "notes" in r.get("instrument", "") for r in data["inputs"]):
+    for b in data["borrowers"]:
+        if b.get("in_index") == "F1":
+            b["in_index"] = ""
 out = "window.ACSI_DATA = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";\n"
 (SITE / "data.js").write_text(out)
 print("wrote", SITE / "data.js", len(out), "bytes")

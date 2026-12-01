@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#09090a">
 <title>AI Credit Stress Index</title>
-<meta name="description" content="Where the stress in AI infrastructure sits: in the debt that financed it, or in what the GPUs earn. Preview edition, data to 24 Nov 2026.">
+<meta name="description" content="Where the stress in AI infrastructure sits: in the debt that financed it, or in what the GPUs earn. A weekly edition from each Friday close and a dated CDS headline.">
 <meta property="og:title" content="AI Credit Stress Index">
 <meta property="og:description" content="AI credit stress and GPU rents: dated CDS headline, frozen weekly editions, and a separate cash-bond research series.">
 <meta property="og:type" content="website">
@@ -749,9 +749,10 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
           <li><div><b>Default protection also prices hedging.</b>Oracle CDS is widely bought as a hedge against an AI downturn, so it carries hedging demand as well as default risk.</div></li>
           <li><div><b>A rating from the swap is a price, not a forecast.</b>Next to each CDS level is the rating the swap market is pricing: the rating whose median 5-year CDS sits closest, on the grid Groundbreaker published in <a href="https://www.groundbrkr.com/p/mark-to-swap-how-the-market-is-mispricing" target="_blank" rel="noopener">Mark to Swap</a> (after Moody's Market Implied Ratings), set against S&amp;P's rating. The gap says the swap market and the agency disagree; it does not say when or whether a default comes. The grid ends at CCC-, so wider levels read "CCC- or lower".</div></li>
           <li><div><b>Rents are not the loans' collateral.</b>Construction loans are secured on campuses and leases. GPU rents measure what the hardware earns, not what a lender would recover.</div></li>
-          <li><div><b>The main judgment calls are tested.</b>Anchors are frozen in method v0.1 and change only with a new method version. The sensitivity table re-runs the gap with each call changed: the 80% utilization behind the GPU anchors, the choice of GPU index, and the two inputs at their limits (CoreWeave past the distress line, Blackwell rents rising).</div></li>
+          <li><div><b>The main judgment calls are tested.</b>The anchors have not changed since method v0.1 and change only with a new method version. The sensitivity table re-runs the 24 November edition with each call changed: the 80% utilization behind the GPU anchors, the choice of GPU index, and the two inputs at their limits (CoreWeave past the distress line, Blackwell rents rising).</div></li>
           <li><div><b>Current research depends on accepted CDS inputs.</b>The current headline uses accepted Oracle and CoreWeave five-year CDS observations. Ambiguous upfront prices are excluded; the simplified pricing model and source checks can leave the headline unavailable. Loans and GPU rents are held at the dated edition within their age limits. The <a href="/manual.html">current index manual</a> explains the exact rules.</div></li>
-          <li><div><b>Financing scores have no upper ceiling.</b>The current v0.2 headline lets financing scores rise beyond their distress anchors, with a floor at zero. The GPU score remains the capped weekly-edition value. The 24 November v0.1 edition (+42.6) stays as originally published and is shown with its date when the current calculation is unavailable.</div></li>
+          <li><div><b>Scores have no upper ceiling.</b>Every weekly edition after the 24 November one uses method v0.2, like the current headline: CoreWeave and Oracle are read from their five-year CDS on DTCC's public tape, and a score keeps rising past its distress anchor, with a floor at zero. Each edition is published automatically from the Friday close, and only when every input passes its checks; loans and GPU rents are still entered by hand from dated reports. The 24 November v0.1 edition (+42.6) stays as originally published at <a href="/e/2026-11-24/">/e/2026-11-24/</a>.</div></li>
+          <li><div><b>1 Dec 2026: the method changed without the promised four weeks side by side.</b>The v0.1 rules say any change to inputs, anchors, windows or bands gets a new method version, published next to the old one for four weeks. The move to v0.2 skipped that: v0.2 had run next to the v0.1 edition only since 27 November. The reason: v0.1's CoreWeave input, a cash-bond spread, needed a press-reported bond price each week, while v0.2 reads public trade data and can be published on schedule. The four-week rule applies to every change from here.</div></li>
           <li><div><b>History is reconstructed; the official series is not.</b>The flip chart rebuilds earlier months from dated prints with a subset of inputs. The official weekly series starts on 24 Nov 2026 and is never back-filled.</div></li>
         </ol>
       </div>
@@ -782,7 +783,7 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
             <p>Oracle's CDS input (F2) now comes from DTCC's public trade data, the median of the day's on-the-run 5-year trades, instead of a press report. Evidence grade C → A. Effect on this edition: 327.9 bp (press, 20 Nov) → 365 bp (tape, 24 Nov); financing 56.6 → 58.0; gap +41.3 → +42.6. The sensitivity table shows the press-report version.</p>
             <h4>Rules that keep it honest</h4>
             <ul>
-              <li>Anchors are frozen for 52 weekly readings. Any change to inputs, anchors, windows or bands needs a new method version, with old and new published side by side for four weeks.</li>
+              <li>Anchors are frozen for 52 weekly readings. Any change to inputs, anchors, windows or bands needs a new method version, with old and new published side by side for four weeks. The move to v0.2 on 1 Dec 2026 did not keep the four weeks; see How to read the index.</li>
               <li>No trading-signal claims before 52 live weeks.</li>
               <li>Every judgment call is in the sensitivity table, with its effect on the gap.</li>
               <li>Published values are never silently revised; corrections are dated and show old and new.</li>
@@ -837,7 +838,8 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
   };
   var minus = function (s) { return String(s).replace(/^-/, '−'); };
 
-  // ---------- calculations (method v0.1) ----------
+  // ---------- calculations (the edition's method: v0.1 stops scores at 100; v0.2, every later edition, has no ceiling) ----------
+  var CAPPED = ED.method === 'v0.1';
   var loanMedian = (function () {
     var live = D.loan_prints.filter(function (l) { return (asOf - new Date(l.date + 'T00:00:00Z')) / DAY <= 56; });
     var p = live.map(function (l) { return Number(l.price); }).sort(function (a, b) { return a - b; });
@@ -857,13 +859,13 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     var age = obs ? Math.round((asOf - new Date(obs + 'T00:00:00Z')) / DAY) : null;
     var status = raw === null || age === null || age > Number(r.window_days) ? 'excluded' : age <= Number(r.fresh_days) ? 'fresh' : 'carried';
     var unclipped = raw === null ? null : (100 * (raw - calm)) / (distress - calm);
-    var score = unclipped === null ? null : Math.max(0, Math.min(100, unclipped));
+    var score = unclipped === null ? null : Math.max(0, CAPPED ? Math.min(100, unclipped) : unclipped);
     var open = unclipped === null ? null : Math.max(0, unclipped);
     var beyond = raw === null ? 0 : distress > calm ? raw - distress : distress - raw;
     return {
       id: r.id, side: r.side, order: Number(r.order), name: r.name, instrument: r.instrument, raw: raw, unit: r.unit, shown: shown,
       obs_date: obs, age_days: age, status: status, score_exact: score, score_open: open, score_int: score === null ? null : Math.round(score),
-      band: score === null ? null : band(score), beyond_distress: score === 100 ? Math.round(beyond * 10) / 10 : 0,
+      band: score === null ? null : band(score), beyond_distress: score !== null && score >= 100 ? Math.round(beyond * 10) / 10 : 0,
       grade: r.grade, source: r.source, url: r.url,
     };
   });
