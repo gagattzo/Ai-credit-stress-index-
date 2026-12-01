@@ -1,0 +1,2332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09090a">
+<title>AI Credit Stress Index</title>
+<meta name="description" content="Where the stress in AI infrastructure sits: in the debt that financed it, or in what the GPUs earn. A weekly edition from each Friday close and a dated CDS headline.">
+<meta property="og:title" content="AI Credit Stress Index">
+<meta property="og:description" content="AI credit stress and GPU rents: dated CDS headline, frozen weekly editions, and a separate cash-bond research series.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://aistress.si/api/og?release=20261128-repair">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://aistress.si/e/2026-11-27/">
+<link rel="canonical" href="https://aistress.si/e/2026-11-27/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI Credit Stress Index">
+<meta name="twitter:description" content="Dated CDS headline and a separate cash-bond research series. Source dates and methodology shown on the page.">
+<meta name="twitter:image" content="https://aistress.si/api/og?release=20261128-repair">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111114'/%3E%3Cpath d='M6 21 L12 15 L17 18 L26 9' stroke='%23e2773f' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='26' cy='9' r='3' fill='%2345b08c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js" integrity="sha384-LxfWGZyh6PaLjBRPf7NWiEYs9Mn0UQ6ZmqbLLZhxlOBBNWF2a2K0Pfc5efkrNnhQ" crossorigin="anonymous"></script>
+<script src="data.js"></script>
+<script src="headline.js"></script>
+<link rel="stylesheet" href="gpu-monitor.css">
+<style>
+:root {
+  --bg: #09090a; --panel: #0e0e10; --card: #111114; --line: #212125; --line2: #2b2b30; --grid: #1b1b1f;
+  --fg: #ededef; --fg2: #c4c4ca; --muted: #8a8a92; --dim: #7c7c86;
+  --green: #45b08c; --amber: #d8a03d; --orange: #e2773f; --red: #e5534b;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0; color: var(--fg); font-family: var(--sans); font-size: 15px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  background: var(--bg) radial-gradient(1100px 520px at 50% -180px, #18181d 0%, rgba(9,9,10,0) 70%) no-repeat;
+  min-height: 100vh;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+a { color: inherit; }
+.mono { font-family: var(--mono); }
+.wrap { position: relative; z-index: 1; max-width: 1320px; margin: 0 auto; padding: 0 28px; }
+@media (max-width: 560px) { .wrap { padding: 0 14px; } }
+
+/* nav */
+.nav { position: sticky; top: 0; z-index: 10; background: rgba(9,9,10,.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+.nav .wrap { display: flex; align-items: center; gap: 28px; height: 64px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.brand b { font-weight: 700; font-size: 15.5px; letter-spacing: -.01em; white-space: nowrap; }
+.brand small { font-family: var(--mono); color: var(--dim); font-size: 11px; letter-spacing: .04em; }
+.nav nav { display: flex; gap: 22px; margin-left: auto; }
+.nav nav a { color: var(--muted); text-decoration: none; font-size: 14px; }
+.nav nav a:hover { color: var(--fg); }
+.btn { background: #f4f4f5; color: #0a0a0b; border: 0; border-radius: 9px; padding: 10px 15px; font: 600 14px var(--sans); text-decoration: none; white-space: nowrap; cursor: pointer; }
+.btn:hover { background: #fff; }
+@media (max-width: 860px) { .nav nav { display: none; } }
+@media (max-width: 560px) { .nav .wrap { justify-content: space-between; gap: 12px; } .brand small { display: none; } #dl, #nav-share { display: none; } }
+.btn.ghost { background: transparent; color: var(--fg); border: 1px solid var(--line2); }
+.btn.ghost:hover { background: #17171b; }
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+/* hero */
+.hero { padding: 44px 0 18px; }
+@media (max-width: 560px) { .hero { padding: 28px 0 10px; } .hide-sm { display: none; } }
+.kicker { font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: .02em; margin: 0 0 14px; }
+.kicker .live { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px rgba(69,176,140,.18); margin-right: 8px; vertical-align: 1px; }
+h1 { font-size: clamp(36px, 6.4vw, 64px); line-height: 1.02; letter-spacing: -.035em; font-weight: 700; margin: 0 0 14px; }
+.dek { font-size: clamp(16px, 2vw, 18px); color: var(--muted); max-width: 56ch; margin: 0; }
+
+/* ticker */
+.ticker { position: relative; overflow: hidden; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 26px 0 22px; background: rgba(14,14,16,.6); -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.ticker-track { display: flex; width: max-content; animation: tick 60s linear infinite; }
+.ticker:hover .ticker-track { animation-play-state: paused; }
+.ticker-set { display: flex; }
+.tk { display: flex; align-items: baseline; gap: 8px; padding: 11px 22px; border-right: 1px solid var(--line); font-family: var(--mono); font-size: 12.5px; white-space: nowrap; }
+.tk .s { color: var(--muted); font-family: var(--sans); font-size: 13px; }
+.tk .v { color: var(--fg); font-weight: 600; }
+.tk .c { font-weight: 600; }
+.tk .n { color: var(--dim); }
+@keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .ticker { overflow-x: auto; } .ticker-track { animation: none; } .ticker-set + .ticker-set { display: none; } }
+
+/* board */
+.board { background: var(--panel); border: 1px solid var(--line2); border-radius: 18px; margin: 0 0 22px; overflow: hidden; }
+.board-head { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); min-height: 60px; }
+.board-head .tag { font-family: var(--mono); color: var(--dim); font-size: 12.5px; letter-spacing: .1em; }
+.board-head h2 { font-size: 16px; font-weight: 600; margin: 0; letter-spacing: -.01em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board-head .pill { margin-left: auto; }
+.board-body { padding: 12px; display: grid; gap: 12px; }
+.pill { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line2); border-radius: 9px; padding: 5px 10px; font-family: var(--mono); font-size: 12px; color: var(--fg2); white-space: nowrap; flex: none; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex: none; }
+.dot.glow { box-shadow: 0 0 0 3px rgba(69,176,140,.2); }
+.dot.amber { background: var(--amber); } .dot.off { background: var(--dim); }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; min-width: 0; position: relative; }
+.card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.card-head h3 { font-size: 15px; font-weight: 600; margin: 3px 0 0; letter-spacing: -.005em; }
+.big { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.num { font-weight: 700; letter-spacing: -.035em; font-variant-numeric: tabular-nums; line-height: 1; }
+.xl { font-size: clamp(56px, 11vw, 84px); }
+.lg { font-size: clamp(38px, 7vw, 50px); }
+.md { font-size: 30px; }
+.of { font-family: var(--mono); font-size: 13px; color: var(--dim); }
+.chg { font-weight: 600; font-size: 17px; }
+.note { font-size: 13px; color: var(--muted); margin: 12px 0 0; line-height: 1.5; }
+.mnote { font-size: 12.5px; color: var(--muted); margin: 10px 0 0; line-height: 1.55; }
+.big .bandpill { margin-left: auto; align-self: center; }
+.bandpill { display: inline-flex; align-items: center; font-family: var(--mono); font-size: 11.5px; font-weight: 600; letter-spacing: .08em; padding: 4px 8px; border-radius: 7px; border: 1px solid currentColor; background: color-mix(in srgb, currentColor 12%, transparent); }
+.headline { font-size: clamp(19px, 2.6vw, 24px); font-weight: 600; letter-spacing: -.02em; line-height: 1.3; margin: 18px 0 6px; max-width: 34ch; }
+.fact { font-size: 14px; color: var(--muted); margin: 0; max-width: 68ch; }
+.fact b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 28px; align-items: end; }
+@media (max-width: 820px) { .hero-grid { grid-template-columns: 1fr; gap: 18px; } }
+.spread { width: 100%; }
+.spread svg { display: block; width: 100%; overflow: visible; }
+
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 900px) { .charts { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .board-head h2 { white-space: normal; line-height: 1.25; } .big .bandpill { margin-left: 0; font-size: 10.5px; padding: 3px 6px; } }
+@media (max-width: 420px) { .card { padding: 16px 15px; } .board-body { padding: 10px; gap: 10px; } .grid2 { gap: 10px; } .board-head { padding: 12px 14px; } }
+
+.ladder { display: flex; gap: 3px; height: 26px; margin: 16px 0 6px; align-items: stretch; }
+.ladder i { flex: 1; border-radius: 2px; background: #202024; }
+.ladder i.on { box-shadow: inset 0 0 0 1px rgba(255,255,255,.04); }
+.ladder i.cur { box-shadow: 0 0 10px 1px var(--glow); }
+.scale { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10.5px; color: var(--dim); }
+.side-desc { font-size: 12.5px; color: var(--muted); margin: 12px 0 0; line-height: 1.45; }
+
+.stats { display: flex; gap: 22px; flex-wrap: wrap; margin: 6px 0 4px; }
+.stat .lbl { display: flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+.stat .lbl i { width: 8px; height: 8px; border-radius: 2px; }
+.stat .val { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; }
+.stat .unit { font-family: var(--mono); font-size: 12px; color: var(--dim); }
+
+.chart { position: relative; margin-top: 12px; touch-action: pan-y; }
+.chart svg { display: block; width: 100%; overflow: visible; }
+.chart text { font-family: var(--mono); }
+.tip { position: absolute; pointer-events: none; background: #18181c; border: 1px solid var(--line2); border-radius: 10px; padding: 8px 10px; font-family: var(--mono); font-size: 11.5px; line-height: 1.45; color: var(--fg2); max-width: 230px; box-shadow: 0 10px 30px rgba(0,0,0,.5); z-index: 3; display: none; }
+.tip b { color: var(--fg); font-weight: 600; }
+.tip span { color: var(--dim); display: block; }
+.halo { transform-box: fill-box; transform-origin: center; animation: pulse 2.4s ease-out infinite; }
+@keyframes pulse { from { transform: scale(1); opacity: .55; } to { transform: scale(3.2); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .halo { animation: none; opacity: .25; } }
+
+/* v2 hero: this week's reading + live right now */
+.hero2 { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; margin: 0 0 16px; }
+@media (max-width: 1000px) { .hero2 { grid-template-columns: 1fr; } }
+.card.official { border-color: #3d3218; padding: 26px 30px; display: flex; flex-direction: column; gap: 18px; border-radius: 18px; }
+.card.official .sharebar { margin-top: auto; }
+.miniflip { border-top: 1px solid var(--line); padding-top: 14px; }
+.mf-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px; color: var(--fg2); }
+.mf-head a { font-size: 13px; color: var(--muted); white-space: nowrap; } .mf-head a:hover { color: var(--fg); }
+#mf svg { display: block; overflow: visible; margin-top: 8px; }
+body.adv #c-gap .miniflip { display: none; }
+body.adv .advv .sw { grid-template-columns: 62px minmax(0, 1fr) 38px 104px; gap: 8px; } body.adv .advv .sw .sz, body.adv .advv .sw .ago { display: none; }
+.eyebrow-row { display: flex; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; font-size: 13px; color: var(--fg2); }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; } .eyebrow b { color: var(--amber); font-weight: 600; }
+.nextread b { font-family: var(--mono); color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.official h1 { font-size: clamp(30px, 3.6vw, 46px); line-height: 1.06; letter-spacing: -.03em; font-weight: 800; margin: 0; }
+.official h1 .hl-b { color: var(--muted); }
+.gaprow { display: flex; align-items: center; gap: 12px 26px; flex-wrap: wrap; }
+.gapnum { font-family: var(--mono); font-size: clamp(84px, 10vw, 124px); letter-spacing: -.07em; line-height: .9; font-weight: 700; }
+.gapexp { display: flex; flex-direction: column; gap: 3px; max-width: 36ch; }
+.gapexp .lbl { font-size: 12.5px; color: var(--muted); font-weight: 500; letter-spacing: .05em; }
+/* live: no status line on top; the time the number stands at sits next to its label */
+body.is-live .eyebrow-row { display: none; }
+.gapexp .lbl.has-tag { display: flex; align-items: center; justify-content: space-between; gap: 12px; white-space: nowrap; }
+.gtag { display: inline-flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 12px; letter-spacing: .04em; color: var(--fg2); }
+.gtag.on { color: var(--green); } .gtag .ldot { width: 7px; height: 7px; }
+.gstate { font-size: 21px; font-weight: 700; } .gdesc { font-size: 14px; color: var(--fg2); }
+.lvchg { font-family: var(--mono); font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.lvchg small { font-family: var(--sans, inherit); font-weight: 400; color: var(--muted); font-size: 12.5px; }
+.gapnum.fl-up, .gapnum.fl-dn { border-radius: 10px; }
+.lvstrip[hidden], .lvs-head[hidden], #lv-spark[hidden] { display: none; }
+.lvstrip { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.lvstrip.nochart { border-top: 0; padding-top: 0; }  /* no chart yet: the first CDS row's line is the only divider */
+.eyebrow b { white-space: nowrap; }
+@media (max-width: 560px) { body.is-live .nr-w { display: none; } }
+.lvs-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: 12.5px; color: var(--muted); letter-spacing: .02em; }
+#lv-spark svg { display: block; width: 100%; overflow: visible; }
+.lvwhy { margin: 2px 0 0; display: flex; flex-direction: column; }
+.lvr { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.lvr-l { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lvr-n { font-size: 14px; font-weight: 500; color: var(--fg); } .lvr-s { font-size: 12.5px; color: var(--muted); }
+.lvr-v { font-family: var(--mono); font-size: 16px; font-weight: 600; color: var(--fg); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.meters { display: flex; flex-direction: column; gap: 14px; }
+.meter, .mscale { display: grid; grid-template-columns: 180px minmax(0, 1fr) 150px; gap: 16px; align-items: center; }
+.mlab b { display: block; font-weight: 600; } .mlab small { display: block; font-size: 12px; color: var(--muted); }
+.mbar { height: 12px; border-radius: 6px; background: #1d1d22; overflow: hidden; } .mbar i { display: block; height: 100%; border-radius: 6px; width: 0; transition: width .9s ease; }
+.mval { text-align: right; font-size: 13px; color: var(--muted); white-space: nowrap; } .mval b { font-family: var(--mono); font-size: 22px; color: var(--fg); } .mval em { font-style: normal; font-weight: 600; margin-left: 4px; }
+.mscale > div { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+@media (max-width: 560px) { .card.official { padding: 20px 18px; gap: 14px; } .meter, .mscale { grid-template-columns: 92px minmax(0, 1fr) 104px; gap: 10px; } .mlab small { display: none; } .mval b { font-size: 17px; } .mval { font-size: 12px; } .mval em { display: block; margin-left: 0; font-size: 11.5px; line-height: 1.2; } .mscale { display: none; } .eyebrow-row { font-size: 12.5px; } }
+.official .fact { font-size: 13.5px; }
+.card.now { padding: 22px; display: flex; flex-direction: column; gap: 12px; border-radius: 18px; }
+.now-head { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; }
+.nh-t { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; } .nh-n { font-size: 12.5px; color: var(--muted); }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.tile { background: #0b0b0d; border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.tile .tl { font-size: 13px; color: var(--fg2); line-height: 1.3; }
+.tile .tv { font-family: var(--mono); font-size: clamp(24px, 2.4vw, 30px); font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; border-radius: 5px; align-self: flex-start; padding: 0 2px; margin-left: -2px; }
+.tile .tc { font-family: var(--mono); font-size: 12px; color: var(--muted); } .tile .th { font-size: 12px; color: var(--muted); }
+.insight { margin: 0; border: 1px solid #3d3218; background: #14110a; border-radius: 12px; padding: 11px 14px; font-size: 13.5px; line-height: 1.45; color: #d6d6dc; } .insight b { color: var(--amber); }
+.mt-head { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); padding-bottom: 6px; gap: 8px; }
+.mt { display: grid; grid-template-columns: 82px minmax(0, 1fr) 72px 118px; gap: 10px; padding: 7px 2px; border-top: 1px solid var(--line); font-size: 13.5px; align-items: baseline; }
+.mt .a { font-family: var(--mono); font-size: 11.5px; color: var(--muted); white-space: nowrap; } .mt .n { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mt .n.idx { color: var(--orange); } .mt .tn { color: var(--fg2); } .mt .p { text-align: right; font-family: var(--mono); font-size: 12.5px; }
+.mt.new { animation: swin 3s ease-out; }
+@media (max-width: 560px) { .card.now { padding: 16px 14px; } .tiles { gap: 8px; } .tile { padding: 11px 12px; } .tile .th { display: none; } .mt { grid-template-columns: 74px minmax(0, 1fr) 100px; } .mt .tn { display: none; } }
+.how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 22px; }
+.how div { border: 1px solid var(--line); border-radius: 14px; padding: 15px 18px; font-size: 14px; color: var(--fg2); line-height: 1.5; } .how b { color: var(--fg); } .how .k { font-family: var(--mono); color: var(--muted); margin-right: 6px; }
+@media (max-width: 820px) { .how { grid-template-columns: 1fr; gap: 8px; } }
+.newbar { display: flex; align-items: center; gap: 14px; margin: 0 0 22px; padding: 14px 18px; border: 1px solid var(--line2); border-radius: 14px; background: var(--card); text-decoration: none; color: var(--fg2); font-size: 14.5px; line-height: 1.4; }
+.newbar:hover { border-color: var(--muted); }
+.newbar .nt { font-family: var(--mono); font-size: 11.5px; letter-spacing: .1em; color: var(--green); white-space: nowrap; }
+.newbar b { color: var(--fg); font-weight: 600; }
+.newbar .go { margin-left: auto; white-space: nowrap; font-weight: 600; color: var(--fg); }
+@media (max-width: 560px) { .newbar { flex-wrap: wrap; gap: 6px 10px; padding: 13px 14px; } .newbar .go { margin-left: 0; } }
+.lend-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 4px 0 14px; }
+@media (max-width: 820px) { .lend-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.lend-top { display: flex; flex-wrap: wrap; gap: 6px 14px; font-family: var(--mono); font-size: 12.5px; color: var(--fg2); margin: 0 4px 16px; }
+.lend-top span b { color: var(--fg); font-weight: 600; }
+.mshare { display: none; }
+@media (max-width: 640px) { .mshare { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; gap: 8px; padding: 10px 14px calc(12px + env(safe-area-inset-bottom)); background: rgba(11,11,13,.95); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--line); } .mshare .btn-x { flex: 1; min-height: 48px; font-size: 15px; } .mshare .save { min-height: 48px; padding: 0 16px; } body { padding-bottom: 84px; } #sharebar { display: none; } }
+
+/* view toggle + advanced (terminal) view */
+.viewtog { display: inline-flex; border: 1px solid var(--line2); border-radius: 9px; padding: 2px; }
+.viewtog button { appearance: none; border: 0; background: transparent; color: var(--muted); font: 500 13px var(--sans); padding: 6px 10px; border-radius: 7px; cursor: pointer; }
+.viewtog button[aria-pressed="true"] { background: #1d1d22; color: var(--fg); }
+@media (max-width: 1100px) { .viewtog { display: none; } }
+.advlink { appearance: none; background: none; border: 0; padding: 4px 0 0; color: var(--fg2); font: 500 13px var(--sans); text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+.advlink:hover { color: var(--fg); }
+.advv { margin: 0 0 16px; }
+.adv-status { display: flex; align-items: center; gap: 8px 22px; flex-wrap: wrap; border: 1px solid var(--line2); border-radius: 12px; padding: 8px 14px; font-family: var(--mono); font-size: 12px; color: var(--muted); background: #0c0c0e; margin-bottom: 10px; }
+.adv-status .as-t { display: inline-flex; align-items: center; gap: 8px; } .adv-status .as-t b { color: var(--green); font-weight: 600; letter-spacing: .06em; } .adv-status b { color: var(--fg); font-weight: 600; }
+.adv-status .save { margin-left: auto; }
+.adv-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5.2fr) minmax(0, 3.8fr); gap: 10px; align-items: start; }
+.adv-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+@media (max-width: 1100px) { .adv-grid { grid-template-columns: 1fr; } }
+.adv-cmd { margin-top: 10px; border: 1px solid var(--line2); border-radius: 12px; padding: 9px 14px; font-family: var(--mono); font-size: 12px; color: var(--muted); background: #0c0c0e; }
+.adv-cmd b { color: var(--green); } .adv-cmd kbd { font: inherit; color: var(--fg); border: 1px solid var(--line2); border-radius: 4px; padding: 0 5px; }
+body.adv .hero2, body.adv .how, body.adv #live { display: none; }
+body.adv .advv .card { padding: 14px 16px; border-radius: 12px; }
+body.adv .advv .card-head h3 { font-family: var(--mono); font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+body.adv .advv .flip-title { display: none; }
+body.adv .advv .lg { font-size: 34px; }
+body.adv #c-gap { gap: 12px; } body.adv #c-gap h1, body.adv #c-gap .mscale, body.adv #c-gap .gdesc { display: none; }
+body.adv #c-gap .gapnum { font-size: 84px; } body.adv #c-gap .meter { grid-template-columns: 96px minmax(0, 1fr) 112px; gap: 10px; } body.adv #c-gap .mlab small { display: none; } body.adv #c-gap .mval b { font-size: 17px; }
+body.adv .advv .cds { grid-template-columns: 112px 104px minmax(0, 1fr); gap: 10px; padding: 9px 2px; } body.adv .advv .cds .meta { grid-column: 1 / -1; } body.adv .advv .cds .lv-bp { font-size: 18px; } body.adv .advv .cds b { white-space: nowrap; }
+body.adv .advv .hl { grid-template-columns: 52px minmax(0, 1fr) 118px; gap: 8px; padding: 7px 2px; } body.adv .advv .hl .nm { display: none; } body.adv .advv .hl .px { text-align: left; }
+body.adv #cds-note, body.adv #hl-note, body.adv #sw-note, body.adv #pm-note, body.adv #pd-note, body.adv #lv-note, body.adv #c-gap .hide-sm { display: none; }
+body.adv .advv .side-desc { font-size: 12px; margin-top: 6px; }
+
+/* live feel: clock, pings, refresh bars, tick flashes, swap tape */
+.nav-clock { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: .04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nav-clock b { color: var(--green); font-weight: 600; }
+@media (max-width: 560px) { .nav-clock .z, .nav-clock b { display: none; } .nav .btn { padding: 9px 12px; font-size: 13px; } }
+@media (max-width: 360px) { .nav-clock { display: none !important; } }
+.ping { transform-box: fill-box; transform-origin: center; animation: ping 1.8s ease-out infinite; }
+@keyframes ping { from { transform: scale(1); opacity: .6; } to { transform: scale(3.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ping { animation: none; opacity: 0; } }
+.refresh { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 10.5px; color: var(--dim); letter-spacing: .06em; margin: 4px 0 8px; font-variant-numeric: tabular-nums; }
+.refresh .bar { flex: 1; height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.refresh .bar i { display: block; height: 100%; width: 0; background: var(--green); opacity: .7; transition: width 1s linear; }
+.fl-up { animation: flup 1.4s ease-out; } @keyframes flup { from { background: rgba(69,176,140,.32); color: var(--green); } to { background: transparent; } }
+.fl-dn { animation: fldn 1.4s ease-out; } @keyframes fldn { from { background: rgba(229,83,75,.32); color: var(--red); } to { background: transparent; } }
+.hl .px, .pc .v { border-radius: 4px; }
+.sw { display: grid; grid-template-columns: 70px minmax(0, 1fr) 50px 62px 140px 70px; gap: 10px; align-items: baseline; padding: 7px 4px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sw.head { color: var(--dim); font-size: 10px; letter-spacing: .07em; border-top: 0; padding-bottom: 4px; }
+.sw .tm { color: var(--dim); }
+.sw .ent { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sw.ai .ent { color: var(--fg); font-weight: 600; }
+.sw.idx .ent { color: var(--orange); }
+.sw .tag { font-size: 9px; letter-spacing: .08em; color: var(--dim); border: 1px solid var(--line2); border-radius: 4px; padding: 0 4px; margin-left: 6px; font-weight: 400; vertical-align: 1px; }
+.sw .pr { text-align: right; color: var(--fg2); }
+.sw.ai .pr { color: var(--fg); font-weight: 600; }
+.sw .ago { text-align: right; color: var(--dim); white-space: nowrap; }
+.sw.anon .ent { color: var(--dim); }
+.sw.new { animation: swin 3s ease-out; }
+@keyframes swin { from { background: rgba(216,160,61,.2); transform: translateY(-4px); } 30% { transform: none; } to { background: transparent; } }
+@media (max-width: 640px) { .sw { grid-template-columns: 52px minmax(0, 1fr) 36px 100px; gap: 8px; font-size: 11.5px; } .sw .sz, .sw .ago, .sw .tag { display: none; } }
+@media (prefers-reduced-motion: reduce) { .sw.new, .fl-up, .fl-dn { animation: none; } }
+
+/* live strip beside the gap, share bar */
+.sharebar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 16px; }
+.btn-x { appearance: none; border: 0; border-radius: 9px; background: var(--fg); color: #09090a; font: 600 13px var(--sans); padding: 8px 14px; cursor: pointer; }
+.btn-x:hover { background: #fff; }
+.sharebar a.save { text-decoration: none; display: inline-flex; align-items: center; }
+.pulse { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 14px; }
+.pulse-head { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; color: var(--muted); flex-wrap: wrap; }
+.pulse-head b { color: var(--green); font-weight: 600; }
+.pulse-age { margin-left: auto; color: var(--dim); }
+.ldot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex: none; }
+.ldot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--green); animation: pulse 1.8s ease-out infinite; }
+.ldot.snap, .ldot.snap::after { background: var(--dim); animation: none; }
+@media (prefers-reduced-motion: reduce) { .ldot::after { animation: none; opacity: 0; } }
+.pulse-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-top: 10px; }
+.pc { background: var(--card); padding: 10px 12px; min-width: 0; }
+.pc .k { font-family: var(--mono); font-size: 10.5px; color: var(--dim); letter-spacing: .06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pc .v { font-family: var(--mono); font-size: 18px; font-weight: 600; color: var(--fg); margin-top: 3px; font-variant-numeric: tabular-nums; }
+.pc .d { font-family: var(--mono); font-size: 11px; margin-top: 2px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pc.flash .v { animation: flash 1.4s ease-out; }
+@keyframes flash { from { color: var(--amber); } to { color: var(--fg); } }
+@media (max-width: 640px) { .pulse-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pc .k, .pc .d { white-space: normal; } }
+
+/* flip, dollars, save */
+.flip-title { font-size: clamp(22px, 3.4vw, 32px); font-weight: 700; letter-spacing: -.03em; line-height: 1.12; margin: 6px 0 6px; max-width: 26ch; }
+.flip-title em { font-style: normal; color: var(--green); }
+.flip-title em.d { color: var(--orange); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin: 10px 0 0; }
+.legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 7px; }
+.legend i.zone { height: 10px; width: 10px; border-radius: 2px; }
+.save { appearance: none; background: transparent; border: 1px solid var(--line2); border-radius: 9px; color: var(--fg2); font: 500 12px var(--mono); padding: 5px 10px; cursor: pointer; white-space: nowrap; flex: none; }
+.save:hover { color: var(--fg); border-color: #3a3a40; }
+.save:focus-visible, .btn:focus-visible, .copy:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.head-r { display: flex; gap: 8px; align-items: center; flex: none; }
+.dollar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 24px; align-items: center; }
+@media (max-width: 760px) { .dollar { grid-template-columns: 1fr; gap: 12px; } }
+.dollar .lead { font-size: clamp(17px, 2.2vw, 20px); font-weight: 600; letter-spacing: -.015em; line-height: 1.35; margin: 4px 0 0; }
+.dollar .lead b { font-variant-numeric: tabular-nums; }
+.dscale svg { display: block; width: 100%; overflow: visible; }
+
+/* borrowers */
+.bond { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.5fr) 64px; gap: 6px 18px; padding: 14px 4px; border-bottom: 1px solid var(--line); align-items: center; }
+.bond:last-child { border-bottom: 0; }
+.b-who b { display: block; font-size: 15px; font-weight: 600; }
+.b-who span { display: block; font-size: 12.5px; color: var(--muted); }
+.b-bar { position: relative; height: 22px; }
+.b-bar .track { position: absolute; inset: 9px 0 auto 0; height: 4px; border-radius: 2px; background: #1d1d21; }
+.b-bar .fill { position: absolute; top: 6px; height: 10px; border-radius: 3px; }
+.b-bar .par { position: absolute; right: 0; top: 0; bottom: 0; width: 1px; background: #3a3a40; }
+.b-px { font-family: var(--mono); font-size: 18px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.b-meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 14px; font-family: var(--mono); font-size: 11.5px; color: var(--dim); }
+.b-meta a { color: var(--muted); text-decoration: none; border-bottom: 1px dotted var(--dim); }
+.b-meta .idx { color: var(--fg2); border: 1px solid var(--line2); border-radius: 6px; padding: 0 6px; }
+.b-axis { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.5fr) 64px; gap: 18px; padding: 0 4px 6px; font-family: var(--mono); font-size: 10.5px; color: var(--dim); border-bottom: 1px solid var(--line); }
+.b-axis div:nth-child(2) { display: flex; justify-content: space-between; }
+@media (max-width: 640px) {
+  .bond { grid-template-columns: minmax(0, 1fr) 64px; }
+  .b-bar { grid-column: 1 / -1; grid-row: 2; }
+  .b-axis { grid-template-columns: minmax(0, 1fr); }
+  .b-axis div:first-child, .b-axis div:last-child { display: none; }
+}
+.miners { display: grid; }
+.mn { display: grid; grid-template-columns: 120px minmax(0, 1fr) 140px; gap: 6px 16px; padding: 12px 4px; border-bottom: 1px solid var(--line); align-items: center; }
+.mn:last-child { border-bottom: 0; }
+.mn b { font-size: 15px; font-weight: 600; }
+.mn span.d { font-size: 13px; color: var(--muted); }
+.mn .w { display: flex; align-items: center; gap: 10px; justify-content: flex-end; font-family: var(--mono); font-size: 14px; font-weight: 600; color: var(--red); }
+.mn .w i { display: block; height: 8px; border-radius: 2px; background: var(--red); opacity: .85; }
+@media (max-width: 640px) { .mn { grid-template-columns: minmax(0, 1fr) 110px; } .mn span.d { grid-column: 1 / -1; grid-row: 2; } }
+.sub-h { font-family: var(--mono); font-size: 11.5px; letter-spacing: .1em; color: var(--dim); margin: 22px 4px 4px; }
+
+/* live */
+.dot.pulse { animation: blink 1.6s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .dot.pulse { animation: none; } }
+.lv { display: grid; margin-top: 12px; }
+.lv-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 72px; gap: 12px; padding: 9px 2px; border-top: 1px solid var(--line); font-size: 13.5px; align-items: baseline; }
+.lv-row a { color: var(--fg); text-decoration: none; border-bottom: 1px dotted var(--dim); }
+.lv-row .k { font-family: var(--mono); font-size: 11.5px; color: var(--dim); }
+.lv-row b { font-family: var(--mono); text-align: right; font-weight: 600; }
+@media (max-width: 560px) { .lv-row { grid-template-columns: minmax(0, 1fr) 72px; row-gap: 2px; } .lv-row .k { grid-column: 1; grid-row: 2; } .lv-row b { grid-column: 2; grid-row: 1; } }
+
+.g-live { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 760px) { .g-live { grid-template-columns: 1fr; } }
+.spark { margin: 12px 0 4px; }
+.spark svg { display: block; width: 100%; overflow: visible; }
+.hl { display: grid; grid-template-columns: 70px minmax(0, 1fr) 96px 150px; gap: 12px; padding: 10px 2px; border-top: 1px solid var(--line); align-items: center; }
+.hl .sym { font-family: var(--mono); font-weight: 700; font-size: 14px; }
+.hl .nm { color: var(--muted); font-size: 13px; }
+.hl .px { font-family: var(--mono); text-align: right; font-size: 14px; color: var(--fg); }
+.hl .ch { display: flex; align-items: center; justify-content: flex-end; gap: 8px; font-family: var(--mono); font-weight: 600; font-size: 14px; }
+.hl .ch i { display: block; height: 8px; border-radius: 2px; }
+@media (max-width: 560px) { .hl { grid-template-columns: 56px minmax(0, 1fr) 118px; } .hl .nm { display: none; } }
+
+.cds { display: grid; grid-template-columns: 120px 130px minmax(0, 1fr) 300px; gap: 14px; padding: 12px 2px; border-top: 1px solid var(--line); align-items: center; }
+.cds b { font-size: 15px; font-weight: 600; }
+.cds .lv-bp { font-family: var(--mono); font-size: 22px; font-weight: 700; }
+.cds .meta { font-family: var(--mono); font-size: 11.5px; color: var(--dim); }
+.cds .mini svg { display: block; width: 100%; height: 30px; overflow: visible; }
+@media (max-width: 640px) { .cds { grid-template-columns: minmax(0, 1fr) 110px; } .cds .mini { grid-column: 1 / -1; } .cds .meta { grid-column: 1 / -1; } }
+
+/* cite */
+.cite { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+.cite code { flex: 1 1 320px; display: block; font-family: var(--mono); font-size: 12.5px; color: var(--fg2); background: #0c0c0e; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; line-height: 1.55; overflow-wrap: anywhere; }
+.copy { appearance: none; background: #f4f4f5; color: #0a0a0b; border: 0; border-radius: 9px; padding: 10px 14px; font: 600 13px var(--sans); cursor: pointer; min-height: 40px; }
+.cite-links { display: flex; flex-wrap: wrap; gap: 8px 18px; font-family: var(--mono); font-size: 12px; color: var(--muted); margin: 12px 0 0; }
+.cite-links a { color: var(--fg2); text-decoration: none; border-bottom: 1px dotted var(--dim); }
+
+/* inputs */
+.rows { display: grid; }
+.grp { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--mono); font-size: 11.5px; letter-spacing: .1em; color: var(--dim); padding: 14px 4px 8px; border-bottom: 1px solid var(--line); }
+.grp b { color: var(--fg2); font-weight: 600; letter-spacing: .04em; }
+.row { display: grid; grid-template-columns: 46px minmax(0, 1.5fr) minmax(0, 1.2fr) 168px; grid-template-areas: "id main val score" ". meta meta meta"; column-gap: 16px; row-gap: 8px; padding: 14px 4px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.r-id { grid-area: id; font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--fg2); border: 1px solid var(--line2); border-radius: 7px; height: 26px; display: flex; align-items: center; justify-content: center; }
+.r-main { grid-area: main; min-width: 0; }
+.r-name { font-weight: 600; font-size: 15px; }
+.r-inst { font-size: 12.5px; color: var(--muted); }
+.r-val { grid-area: val; font-family: var(--mono); font-size: 13px; color: var(--fg); align-self: center; }
+.r-score { grid-area: score; display: flex; align-items: center; gap: 10px; align-self: center; }
+.r-score .mini { display: flex; gap: 2px; flex: 1; height: 16px; }
+.r-score .mini i { flex: 1; border-radius: 1.5px; background: #202024; }
+.r-score b { font-family: var(--mono); font-size: 15px; font-weight: 600; min-width: 2.2em; text-align: right; font-variant-numeric: tabular-nums; }
+.r-meta { grid-area: meta; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-family: var(--mono); font-size: 11.5px; color: var(--dim); }
+.r-meta .pill { padding: 3px 8px; font-size: 11px; }
+.r-meta a { color: var(--muted); text-decoration: none; border-bottom: 1px dotted var(--dim); }
+.r-meta a:hover { color: var(--fg); }
+@media (max-width: 720px) {
+  .row { grid-template-columns: 40px minmax(0, 1fr) 64px; grid-template-areas: "id main score" ". val val" ". bar bar" ". meta meta"; column-gap: 12px; }
+  .r-score { flex-direction: row-reverse; }
+  .r-score .mini { display: none; }
+  .r-bar { grid-area: bar; display: flex !important; gap: 2px; height: 10px; }
+  .r-bar i { flex: 1; border-radius: 1.5px; background: #202024; }
+}
+.r-bar { display: none; }
+.aside { font-size: 12.5px; color: var(--muted); margin: 10px 4px 2px; }
+.aside a, .tape a, .foot a, details a { text-decoration: none; border-bottom: 1px dotted var(--dim); }
+
+/* tape */
+.tape { display: grid; }
+.ev { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; gap: 4px 16px; padding: 13px 4px; border-bottom: 1px solid var(--line); align-items: baseline; }
+.ev:last-child { border-bottom: 0; }
+.ev time { font-family: var(--mono); font-size: 12px; color: var(--amber); letter-spacing: .04em; }
+.ev p { margin: 0; font-size: 14px; color: var(--fg2); }
+.ev .src { font-family: var(--mono); font-size: 11.5px; color: var(--dim); white-space: nowrap; }
+@media (max-width: 640px) { .ev { grid-template-columns: 58px minmax(0, 1fr); } .ev .src { grid-column: 2; white-space: normal; } }
+
+/* unknowns */
+.unk { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; counter-reset: u; }
+.unk li { counter-increment: u; display: grid; grid-template-columns: 34px minmax(0, 1fr); padding: 14px 4px; border-bottom: 1px solid var(--line); font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.unk li::before { content: counter(u, decimal-leading-zero); font-family: var(--mono); font-size: 12px; color: var(--orange); padding-top: 2px; }
+.unk li b { display: block; color: var(--fg); font-size: 14.5px; font-weight: 600; margin-bottom: 3px; }
+@media (max-width: 760px) { .unk { grid-template-columns: 1fr; } }
+
+/* method */
+details { border-radius: 12px; }
+summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 13px; color: var(--fg2); padding: 6px 4px; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "▸"; color: var(--dim); transition: transform .15s; }
+details[open] summary::before { transform: rotate(90deg); }
+.method { padding: 4px 4px 6px; }
+.method h4 { font-family: var(--mono); font-size: 11.5px; letter-spacing: .1em; color: var(--dim); font-weight: 600; margin: 24px 0 8px; text-transform: uppercase; }
+.method p, .method li { font-size: 13.5px; color: var(--fg2); max-width: 78ch; line-height: 1.55; }
+.method code { font-family: var(--mono); font-size: 12.5px; background: #18181c; border: 1px solid var(--line2); border-radius: 5px; padding: 1px 5px; color: var(--fg); }
+.tw { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; -webkit-overflow-scrolling: touch; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 620px; }
+th { text-align: left; font-family: var(--mono); font-weight: 500; font-size: 11px; letter-spacing: .06em; color: var(--dim); text-transform: uppercase; padding: 9px 11px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 9px 11px; border-bottom: 1px solid var(--line); color: var(--fg2); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+#t-anchors td:first-child, #t-loans td:first-child, #t-sens td:first-child { min-width: 170px; }
+#t-anchors td:last-child, #t-loans td:nth-child(3) { min-width: 260px; }
+td.n, th.n { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+td.pos { color: var(--orange); } td.neg { color: var(--green); }
+
+.foot { border-top: 1px solid var(--line); margin-top: 8px; padding: 22px 0 48px; font-family: var(--mono); font-size: 11.5px; color: var(--dim); line-height: 1.7; }
+.foot p { margin: 0 0 4px; max-width: 90ch; }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="AI Credit Stress Index, top">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8" fill="#141417" stroke="#2b2b30"/><path d="M7 21 L12.5 15.5 L17 18.5 L25 10" stroke="#e2773f" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="10" r="2.8" fill="#45b08c"/></svg>
+      <b>AI Credit Stress Index</b>
+    </a>
+    <nav><a href="#gap-sec">The gap</a><a href="#c-flip">The flip</a><a href="#borrowers">Borrowers</a><a href="#live">Live</a><a href="#method">Method</a><a href="/bdc">Lenders</a><a href="/lab">Lab</a></nav>
+    <span class="nav-clock" id="nav-clock" hidden><i class="ldot"></i><b>LIVE</b><span id="clk">--:--:--</span><span class="z">UTC</span></span>
+    <div class="viewtog" role="group" aria-label="View"><button type="button" id="v-simple" aria-pressed="true">Simple</button><button type="button" id="v-adv" aria-pressed="false">Advanced</button></div>
+    <button class="btn ghost" id="dl" type="button">Get the data</button>
+    <button class="btn" id="nav-share" type="button">Share the gap</button>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+  <div class="ticker" aria-label="Latest levels"><div class="ticker-track" id="ticker"></div></div>
+
+  <section class="hero2" id="gap-sec" aria-label="This week's reading and live markets">
+    <article class="card official" id="c-gap">
+      <div class="eyebrow-row">
+        <span class="eyebrow"><i class="dot amber" id="lv-dot"></i><b id="ey-t">This week's reading</b><span> · <span id="lv-when">data to <span id="k-asof">—</span></span><span id="k-label" hidden>Preview edition</span></span></span>
+        <span class="nextread"><span id="wk-close-w" hidden>Weekly close <b id="wk-close">—</b><span class="hide-sm"> · </span></span><span class="nr-w">Next reading <b id="next-read">Friday</b></span></span>
+      </div>
+      <h1 id="headline"><span id="hl-a">AI Credit Stress Index</span><br><span class="hl-b" id="hl-b"></span></h1>
+      <div class="gaprow">
+        <span class="gapnum" id="gap-num">—</span>
+        <div class="gapexp">
+          <span class="lbl" id="gap-lbl">STRESS GAP</span>
+          <span class="gstate" id="gap-state">—</span>
+          <span class="lvchg" id="lv-chg" hidden></span>
+          <span class="gdesc">Debt stress minus GPU stress. Above +<span id="dead">15</span>, lenders are far more worried than GPU rents justify.</span>
+        </div>
+      </div>
+      <div class="lvstrip" id="lv-strip" hidden>
+        <div class="lvs-head" id="lv-head"><span>ACSI Live, day by day</span><span id="lv-range"></span></div>
+        <div id="lv-spark"></div>
+        <div class="lvwhy" id="lv-why"></div>
+      </div>
+      <div class="meters">
+        <div class="meter"><div class="mlab"><b>Debt stress</b><small title="Called financing stress in the methodology">bonds, loans, insurance</small></div><div class="mbar"><i id="m-fin-bar"></i></div><div class="mval"><b id="m-fin">—</b>/100<em id="m-fin-b"></em></div></div>
+        <div class="meter"><div class="mlab"><b>GPU stress</b><small title="Called GPU asset stress in the methodology">what GPUs rent for</small></div><div class="mbar"><i id="m-gpu-bar"></i></div><div class="mval"><b id="m-gpu">—</b>/100<em id="m-gpu-b"></em></div></div>
+        <div class="mscale" aria-hidden="true"><span></span><div><span>0 calm</span><span>25</span><span>50</span><span>75</span><span>100 distress</span></div><span></span></div>
+      </div>
+      <p class="fact" id="fact" hidden></p>
+      <div class="miniflip">
+        <div class="mf-head"><span>A year ago the stress was in the <b style="color:var(--green)">GPUs</b>. Now it's in the <b style="color:var(--orange)">debt</b>.</span><a href="#c-flip">The flip ↓</a></div>
+        <div id="mf"></div>
+      </div>
+      <div class="sharebar" id="sharebar">
+        <button class="btn-x" type="button" id="share-x">Share the gap on X</button>
+        <button class="save" type="button" id="share-copy">Copy link</button>
+        <a class="save" id="share-card" href="/api/og?release=20261128-repair" target="_blank" rel="noopener">Card image ↗</a>
+      </div>
+      <p class="mnote" style="margin-top:0">Method <span id="k-method">—</span> · updated weekly · it shows where the stress sits, not who is wrong.</p>
+    </article>
+    <article class="card now" id="c-now" aria-label="Live right now">
+      <div class="now-head"><span class="nh-t"><i class="ldot" id="pulse-dot"></i><span id="pulse-label">Live right now</span></span><span class="nh-n">Markets between readings. They don't change the score. <span id="pulse-age"></span></span></div>
+      <div class="tiles">
+        <div class="tile" id="t-odds"><span class="tl">Odds CoreWeave goes bankrupt by end-<span id="t-odds-y">2027</span></span><span class="tv">—</span><span class="tc"></span><span class="th">What Polymarket bettors think</span></div>
+        <div class="tile" id="t-crwv"><span class="tl">Yearly cost to insure CoreWeave debt</span><span class="tv">—</span><span class="tc"></span><span class="th">Per $100 insured, 5-year CDS</span></div>
+        <div class="tile" id="t-orcl"><span class="tl">Yearly cost to insure Oracle debt</span><span class="tv">—</span><span class="tc"></span><span class="th">Per $100 insured, 5-year CDS</span></div>
+        <div class="tile" id="t-perp"><span class="tl">CoreWeave stock, trading 24/7</span><span class="tv">—</span><span class="tc"></span><span class="th">Onchain futures on Hyperliquid</span></div>
+      </div>
+      <p class="insight" id="insight"></p>
+      <div id="mtape" hidden>
+        <div class="mt-head"><span>Latest default-insurance trades on AI names</span><span>DTCC · every 20s</span></div>
+        <div id="mt-rows"></div>
+      </div>
+      <button type="button" class="advlink" id="v-adv2">Advanced view: the full swap tape, CDS levels and every live market →</button>
+    </article>
+  </section>
+
+  <section class="advv" id="advv" aria-label="Advanced view" hidden>
+    <div class="adv-status">
+      <span class="as-t"><i class="ldot"></i><b>ADVANCED VIEW</b></span>
+      <span>CDS levels <b id="cds-st">—</b></span><span>Swap tape <b id="sw-st">—</b></span><span>Perps <b id="hl-st">—</b></span>
+      <button type="button" class="save" id="v-back">Back to simple view</button>
+    </div>
+    <div class="adv-grid"><div class="adv-col" id="adv-a"></div><div class="adv-col" id="adv-b"></div><div class="adv-col" id="adv-c"></div></div>
+    <div class="adv-cmd" aria-hidden="true"><b>ACSI&gt;</b> keys: <kbd>S</kbd> share · <kbd>C</kbd> copy link · <kbd>D</kbd> data · <kbd>V</kbd> simple view</div>
+  </section>
+
+  <section class="how" aria-label="How to read this">
+    <div><span class="k">1</span><b>Two scores, 0 to 100.</b> 0 is business as usual; 100 is the level markets treat as distress.</div>
+    <div><span class="k">2</span><b>The gap is the story.</b> Debt stress minus GPU stress. Above +15, the worry is in the financing, not the hardware.</div>
+    <div><span class="k">3</span><b>Weekly score, live context.</b> The score updates weekly. Live markets show where it may go next.</div>
+  </section>
+
+  <a class="newbar" href="/bdc" aria-label="New: who lends to AI infrastructure">
+    <span class="nt">NEW · LENDERS</span>
+    <span><b><span data-k="n-bdcs">28</span> BDCs hold <span data-k="n-cost">$1.42bn</span> of AI-infrastructure loans and stakes.</b> Their loans are still marked at <span data-k="n-debt-ratio">1.005×</span> cost.</span>
+    <span class="go">See who →</span>
+  </a>
+
+  <section class="board" aria-labelledby="b1">
+    <div class="board-head">
+      <svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 22 L12 15 L17 18.5 L27 8" stroke="#ededef" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="tag">HISTORY</span><h2 id="b1">How the stress moved</h2>
+      <span class="pill"><i class="dot glow"></i><span id="wk">W—</span><span class="hide-sm" id="wk-d"></span></span>
+    </div>
+    <div class="board-body">
+      <article class="card" id="c-flip">
+        <div class="card-head"><h3>The flip</h3><div class="head-r"><button class="save" type="button" data-save="c-flip" data-title="A year ago the stress was in the GPUs. Now it's in the debt.">Save image</button><span class="pill"><i class="dot"></i>12 months</span></div></div>
+        <p class="flip-title">A year ago the stress was in the <em>GPUs</em>. Now it's in the <em class="d">debt</em>.</p>
+        <div class="legend" id="flip-legend"></div>
+        <div class="chart" id="flip-chart"></div>
+        <p class="mnote" id="flip-note">Reconstructed month by month from the dated prints below, scored with the same frozen anchors. Debt side: CoreWeave CDS (standing in for its bonds) and Oracle CDS, each print up to 60 days old, so a month can carry the previous month's print; months without both are skipped. The shaded band marks the two months in which the gap changed sign. GPU side: the H100 rent index. The construction loans and the Blackwell trend have no history, so the official reading (the hollow markers in November) differs. This is not a back-filled index; the official weekly series starts with this edition.</p>
+      </article>
+
+      <div class="grid2">
+        <article class="card" id="c-fin">
+          <div class="card-head"><h3>Financing stress</h3></div>
+          <div class="big"><span class="num lg" id="fin-num">—</span><span class="of">/100</span><span class="bandpill" id="fin-band">—</span></div>
+          <div class="ladder" id="fin-lad"></div>
+          <div class="scale"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+          <p class="side-desc">How far the most exposed AI debt has moved from calm toward the market's distress line. CoreWeave bonds, Oracle CDS, data-center loans.</p>
+        </article>
+        <article class="card" id="c-gpu">
+          <div class="card-head"><h3>GPU asset stress</h3></div>
+          <div class="big"><span class="num lg" id="ast-num">—</span><span class="of">/100</span><span class="bandpill" id="ast-band">—</span></div>
+          <div class="ladder" id="ast-lad"></div>
+          <div class="scale"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+          <p class="side-desc">How far GPU rents have moved from a normal return toward not covering their cost. H100 rent, Blackwell rent trend.</p>
+        </article>
+      </div>
+
+      <article class="card" id="c-usd">
+        <div class="card-head"><h3>The gap in dollars</h3><span class="pill"><i class="dot"></i>$/GPU-hr</span></div>
+        <div class="dollar">
+          <p class="lead" id="usd-lead">—</p>
+          <div class="dscale" id="usd-scale" role="img"></div>
+        </div>
+        <p class="mnote">Translation using the index's own anchors: a financing score of <span id="usd-f">—</span> placed on the H100 scale, where $<span id="usd-calm">—</span> is calm (0) and $<span id="usd-dist">—</span> is distress (100). It restates the gap in rent; it is not a forecast. <span id="usd-sens"></span></p>
+      </article>
+
+      <div class="charts">
+        <article class="card" id="c-cds">
+          <div class="card-head"><h3>Default protection got dearer</h3><div class="head-r"><button class="save" type="button" data-save="c-cds" data-title="Default protection got dearer">Save image</button><span class="pill"><i class="dot"></i>5Y CDS</span></div></div>
+          <div class="stats" id="cds-stats"></div>
+          <div class="chart" id="cds-chart"></div>
+          <p class="mnote">Cost of insuring the debt for five years, bp per year. CoreWeave's CDS is context; the index scores its bonds.</p>
+        </article>
+        <article class="card" id="c-h100">
+          <div class="card-head"><h3>…while GPU rents rose</h3><div class="head-r"><button class="save" type="button" data-save="c-h100" data-title="…while GPU rents rose">Save image</button><span class="pill"><i class="dot"></i>$/GPU-hr</span></div></div>
+          <div class="stats" id="h100-stats"></div>
+          <div class="chart" id="h100-chart"></div>
+          <p class="mnote">Silicon Data H100 rental index (SDH100RT) against the index's calm and distress anchors, which assume 80% utilization.</p>
+        </article>
+      </div>
+      <p class="mnote" style="margin:0 6px 4px">Every dot is a dated, sourced print. Lines turn dashed across gaps of more than 60 days, where there is no print. Hollow dots are dated only to the week or month.</p>
+    </div>
+  </section>
+
+  <section class="board" id="borrowers" aria-labelledby="b6">
+    <div class="board-head"><span class="tag">BORROWERS</span><h2 id="b6">Who's borrowing against AI</h2><span class="pill"><i class="dot amber"></i>bonds</span></div>
+    <div class="board-body">
+      <div class="card" id="c-bonds">
+        <div class="card-head"><h3>Price ladder</h3><button class="save" type="button" data-save="c-bonds" data-title="AI-infrastructure debt trades below par">Save image</button></div>
+        <p class="flip-title" style="font-size:clamp(19px,2.6vw,24px);max-width:34ch">From Meta's A+ project bond to CoreWeave, AI-infrastructure debt trades below par.</p>
+        <p class="note" style="margin:2px 4px 14px">Latest reported price of each instrument, in cents on the dollar (par = 100). Long-dated bonds also fall when Treasury yields rise, so price alone is not a pure credit signal; spreads are noted where reported. Context only: the index scores the rows marked with an input code.</p>
+        <div class="b-axis"><div>Borrower</div><div><span>70</span><span>80</span><span>90</span><span>par</span></div><div style="text-align:right">Price</div></div>
+        <div id="bonds"></div>
+        <p class="aside" id="orcl-line"></p>
+        <p class="sub-h">BITCOIN MINERS TURNED AI LANDLORDS</p>
+        <p class="note" style="margin:0 4px 6px">They have borrowed billions to build AI data centers. Their notes trade privately (144A) and we found no press-reported prices, so their shares are the visible signal. Last week they fell further than bitcoin and than the AI hardware stocks.</p>
+        <div class="miners" id="miners"></div>
+        <p class="aside" id="miners-src"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="board" id="lenders" aria-labelledby="b9">
+    <div class="board-head"><span class="tag">LENDERS</span><h2 id="b9">Who's lending to them</h2><span class="pill"><i class="dot"></i>SEC filings</span></div>
+    <div class="board-body">
+      <div class="card" id="c-lenders">
+        <p class="flip-title" style="font-size:clamp(19px,2.6vw,24px);max-width:36ch"><span data-k="n-bdcs">28</span> BDCs hold <span data-k="n-cost">$1.42bn</span> of AI-infrastructure loans and stakes. They still mark the loans at <span data-k="n-debt-ratio">1.005×</span> cost.</p>
+        <p class="note" style="margin:2px 4px 14px">Business development companies file every holding at fair value each quarter. These are their marks at <span data-k="n-asof">30 Jun 2026</span>: the private book shows no stress yet, even as CoreWeave's CDS trades past distress. BDC marks move slowly; the 30 September marks arrive in the SEC's November file.</p>
+        <div class="tiles lend-tiles">
+          <div class="tile"><span class="tl">BDCs with exposure</span><span class="tv" data-k="n-bdcs">28</span><span class="tc"><span data-k="n-facilities">54</span> positions</span></div>
+          <div class="tile"><span class="tl">Loans: fair value / cost</span><span class="tv" data-k="n-debt-ratio">1.005×</span><span class="tc"><span data-k="n-below">1</span> loan below 0.97</span></div>
+          <div class="tile"><span class="tl">Lowest loan mark</span><span class="tv" data-k="n-low">0.948×</span><span class="tc" data-k="n-low-who">Firmus at Blackstone</span></div>
+          <div class="tile"><span class="tl">BDCs lending to CoreWeave</span><span class="tv" data-k="n-cw-holders">14</span><span class="tc"><span data-k="n-cw-fv">$89m</span> at fair value</span></div>
+        </div>
+        <div class="lend-top" data-k="n-top">Vantage $608m · EdgeConneX $178m · CyrusOne $159m · Firmus $120m · Galaxy Digital $101m · Nscale $96m · CoreWeave $89m</div>
+        <a class="btn" href="/bdc">See every loan and lender →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="board" id="live" aria-labelledby="b8" hidden>
+    <div class="board-head"><span class="tag">LIVE</span><h2 id="b8">Live and daily markets</h2><span class="pill"><i class="dot glow pulse"></i><span id="lv-upd">LIVE</span></span></div>
+    <div class="board-body">
+      <article class="card" id="c-dtcc" hidden>
+        <div class="card-head"><h3>CDS from the public swap tape</h3><span class="pill"><i class="dot"></i>DTCC · intraday</span></div>
+        <p class="flip-title" style="font-size:clamp(18px,2.4vw,22px);max-width:40ch;margin-bottom:10px">Trade-level CDS, free: dealers have to report single-name CDS trades, and DTCC publishes them.</p>
+        <div class="refresh"><span id="cds-next">CHECKING THE TAPE</span><span class="bar"><i id="cds-bar"></i></span></div>
+        <div id="cds-rows"></div>
+        <p class="mnote" id="cds-note"></p>
+      </article>
+      <article class="card" id="c-swaps" hidden>
+        <div class="card-head"><h3>Swap tape: CDS trades as DTCC publishes them</h3><span class="pill"><i class="ldot"></i><span id="sw-pill">LIVE</span></span></div>
+        <p class="side-desc" id="sw-lead"></p>
+        <div class="refresh"><span id="sw-next">CHECKING</span><span class="bar"><i id="sw-bar"></i></span></div>
+        <div class="sw head"><span>EXEC UTC</span><span>REFERENCE ENTITY</span><span>TENOR</span><span class="sz">SIZE</span><span class="pr">PRICE</span><span class="ago">ON TAPE</span></div>
+        <div id="sw-rows"></div>
+        <p class="mnote" id="sw-note"></p>
+      </article>
+      <div class="g-live">
+        <article class="card" id="c-poly" hidden>
+          <div class="card-head"><h3>Crowd odds: CoreWeave bankruptcy</h3><span class="pill"><i class="dot amber"></i>Polymarket</span></div>
+          <div class="big"><span class="num lg" id="pm-num">—</span><span class="chg" id="pm-chg"></span></div>
+          <p class="side-desc" id="pm-desc"></p>
+          <div class="spark" id="pm-spark"></div>
+          <div class="lv" id="pm-ladder"></div>
+          <p class="mnote" id="pm-note"></p>
+        </article>
+        <article class="card" id="c-pendle" hidden>
+          <div class="card-head"><h3>GPU-loan premium, onchain</h3><span class="pill"><i class="dot"></i>Pendle · USD.AI</span></div>
+          <div class="big"><span class="num lg" id="pd-num">—</span><span class="chg" id="pd-chg"></span></div>
+          <p class="side-desc" id="pd-desc"></p>
+          <div class="spark" id="pd-spark"></div>
+          <p class="mnote" id="pd-note"></p>
+        </article>
+      </div>
+      <article class="card" id="c-tape" hidden>
+        <div class="card-head"><h3>24/7 tape: AI-infrastructure perps</h3><span class="pill"><i class="ldot"></i>Hyperliquid · ticking</span></div>
+        <div class="refresh"><span id="hl-next">PRICING</span><span class="bar"><i id="hl-bar"></i></span></div>
+        <div id="hl-rows"></div>
+        <p class="mnote" id="hl-note"></p>
+      </article>
+      <p class="mnote" style="margin:0 6px 4px">Live data is fetched by this site from public APIs: perps every few seconds, the swap tape every 20 seconds, CDS levels every 5 minutes, other live cards every minute. GPU catalogue prices below are collected hourly. Values are observed trades, quotes or advertised prices as labelled; no changes are simulated. The dated weekly edition is unchanged. Thin markets can be moved by a single trader; liquidity is shown on each card.</p>
+    </div>
+  </section>
+
+
+  <section class="board" id="gpu-monitor" aria-labelledby="gm-title">
+    <div class="board-head"><span class="tag">COMPUTE</span><h2 id="gm-title">GPU price &amp; availability monitor</h2><span class="pill" id="gm-quality">CHECKING</span></div>
+    <div class="board-body"><article class="card">
+      <p class="gm-intro">What GPU providers are asking, and what they say is available. Compare the same hardware and cloud tier over time.</p>
+      <div class="gm-controls"><label for="gm-horizon">Price change<select id="gm-horizon"><option value="1d">1 day</option><option value="7d">7 days</option><option value="30d">30 days</option></select></label><span class="gm-status" id="gm-status" role="status">Loading dated observations…</span></div>
+      <p class="mnote gm-error" id="gm-warning" hidden></p>
+      <div class="gm-grid" id="gm-grid"></div>
+      <p class="mnote">USD per GPU-hour. Green = asking price rose; orange = fell. Select a cell for its history. Unknown stock is not zero availability. Scheduled hourly checks can be delayed.</p>
+      <div class="gm-detail" id="gm-detail"></div>
+      <div class="gm-shadow" id="gm-shadow"></div>
+      <p class="mnote">Research only · 0% weight in the headline and credit reference. Each RunPod price index holds four models at fixed 25% weights within one cloud tier. A missing input withholds the basket. These are advertised prices, not executed rentals, realized revenue or credit spreads. Akash stays separate because its offer mix can change.</p>
+    </article></div>
+  </section>
+
+  <section class="board" id="inputs" aria-labelledby="b2">
+    <div class="board-head"><span class="tag">INPUTS</span><h2 id="b2">What's in the reading</h2><span class="pill"><i class="dot"></i><span id="live-n">—</span></span></div>
+    <div class="board-body">
+      <div class="card">
+        <p class="note" style="margin:0 4px 4px">Each input sits on its own line from calm (0) to the conventional distress level (100). Anchors were fixed before this reading and are listed in the method.</p>
+        <div class="rows" id="rows"></div>
+        <p class="aside">Is it CoreWeave, or the whole junk-bond market? Compare the <a href="https://fred.stlouisfed.org/series/BAMLH0A2HYB" target="_blank" rel="noopener noreferrer">ICE BofA single-B high-yield spread on FRED ↗</a>. It is linked rather than shown, because ICE's terms bar republishing it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="board" id="tape" aria-labelledby="b3">
+    <div class="board-head"><span class="tag">TAPE</span><h2 id="b3">Also happening, not scored</h2><span class="pill"><i class="dot amber"></i>events</span></div>
+    <div class="board-body">
+      <div class="card">
+        <p class="note" style="margin:0 4px 4px">Market access matters, but a count of headlines isn't a reliable statistic, so these stay out of the score.</p>
+        <div class="tape" id="events"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="board" id="unknowns" aria-labelledby="b4">
+    <div class="board-head"><span class="tag">READ</span><h2 id="b4">How to read the index</h2></div>
+    <div class="board-body">
+      <div class="card">
+        <ol class="unk">
+          <li><div><b>It tracks the stressed edge of AI credit.</b>The debt side covers the borrowers where AI credit stress shows first: CoreWeave, Oracle and the data-center campuses Oracle leases. Hyperscaler corporate debt (Microsoft, Alphabet, Amazon, Meta) is out of scope.</div></li>
+          <li><div><b>Default protection also prices hedging.</b>Oracle CDS is widely bought as a hedge against an AI downturn, so it carries hedging demand as well as default risk.</div></li>
+          <li><div><b>A rating from the swap is a price, not a forecast.</b>Next to each CDS level is the rating the swap market is pricing: the rating whose median 5-year CDS sits closest, on the grid Groundbreaker published in <a href="https://www.groundbrkr.com/p/mark-to-swap-how-the-market-is-mispricing" target="_blank" rel="noopener">Mark to Swap</a> (after Moody's Market Implied Ratings), set against S&amp;P's rating. The gap says the swap market and the agency disagree; it does not say when or whether a default comes. The grid ends at CCC-, so wider levels read "CCC- or lower".</div></li>
+          <li><div><b>Rents are not the loans' collateral.</b>Construction loans are secured on campuses and leases. GPU rents measure what the hardware earns, not what a lender would recover.</div></li>
+          <li><div><b>The main judgment calls are tested.</b>The anchors have not changed since method v0.1 and change only with a new method version. The sensitivity table re-runs the 24 November edition with each call changed: the 80% utilization behind the GPU anchors, the choice of GPU index, and the two inputs at their limits (CoreWeave past the distress line, Blackwell rents rising).</div></li>
+          <li><div><b>Current research depends on accepted CDS inputs.</b>The current headline uses accepted Oracle and CoreWeave five-year CDS observations. Ambiguous upfront prices are excluded; the simplified pricing model and source checks can leave the headline unavailable. Loans and GPU rents are held at the dated edition within their age limits. The <a href="/manual.html">current index manual</a> explains the exact rules.</div></li>
+          <li><div><b>Scores have no upper ceiling.</b>Every weekly edition after the 24 November one uses method v0.2, like the current headline: CoreWeave and Oracle are read from their five-year CDS on DTCC's public tape, and a score keeps rising past its distress anchor, with a floor at zero. Each edition is published automatically from the Friday close, and only when every input passes its checks; loans and GPU rents are still entered by hand from dated reports. The 24 November v0.1 edition (+42.6) stays as originally published at <a href="/e/2026-11-24/">/e/2026-11-24/</a>.</div></li>
+          <li><div><b>1 Dec 2026: the method changed without the promised four weeks side by side.</b>The v0.1 rules say any change to inputs, anchors, windows or bands gets a new method version, published next to the old one for four weeks. The move to v0.2 skipped that: v0.2 had run next to the v0.1 edition only since 27 November. The reason: v0.1's CoreWeave input, a cash-bond spread, needed a press-reported bond price each week, while v0.2 reads public trade data and can be published on schedule. The four-week rule applies to every change from here.</div></li>
+          <li><div><b>History is reconstructed; the official series is not.</b>The flip chart rebuilds earlier months from dated prints with a subset of inputs. The official weekly series starts on 24 Nov 2026 and is never back-filled.</div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="board" id="method" aria-labelledby="b5">
+    <div class="board-head"><span class="tag">METHOD</span><h2 id="b5">Current manual and historical methodology</h2></div>
+    <div class="board-body">
+      <div class="card">
+        <p class="note" style="margin:0 0 12px">Read the <a href="/manual.html">current index manual</a> or <a href="/current-index-manual.pdf">download the current manual (PDF)</a>. It covers the deployed headline, separate bond research, data controls and remaining release gates. The <a href="/methodology-v0.1.pdf">v0.1 methodology PDF</a> and details below describe the historical 24 November edition.</p>
+        <details>
+          <summary>Show the historical v0.1 method and sensitivity table</summary>
+          <div class="method">
+            <h4>Formula</h4>
+            <p>Each input <i>x</i> gets a score <code>s = 100 × (x − calm) / (distress − calm)</code>, clipped to 0–100. The same formula works when lower is worse (loan prices, rents), because then the distress anchor sits below the calm one.</p>
+            <p>Financing stress is the plain average of the live debt scores. GPU asset stress is the plain average of the live GPU scores. The two are never blended into one number, since averaging would erase the very divergence the index exists to show. Stress gap = financing − asset.</p>
+            <p>Bands: 0–24 Calm, 25–49 Elevated, 50–74 Stressed, 75–100 Distressed, assigned from unrounded values. A score of 100 is always shown with how far past the distress line the input is.</p>
+            <h4>Anchors and staleness windows</h4>
+            <p>Both spread inputs share one distress line, 1,000 bp, the standard definition of distressed debt: CoreWeave's bond spread over Treasuries and Oracle's CDS premium. Loans run from 98 (calm) to 80, the leveraged-loan market's distressed borderline. H100 anchors are widely cited rental thresholds for roughly a 10% return and for losing money, divided by an assumed 80% utilization. The GPU inputs use Silicon Data's indices, which are steadier and have the longer public history; Ornn's transaction-based index is the cross-check, and the sensitivity table shows the gap on Ornn.</p>
+            <div class="tw"><table aria-label="Anchors per input"><thead><tr><th>Input</th><th class="n">Calm (0)</th><th class="n">Distress (100)</th><th class="n">Max age, days</th><th>Evidence</th><th>Notes</th></tr></thead><tbody id="t-anchors"></tbody></table></div>
+            <p>Evidence grades: A, a public transaction record; B, a licensed or index-provider value; C, a named outlet reporting a trade or quote; D, a named outlet reporting an expected level or a one-sided bound. Older than its window, an input is excluded and the others are re-averaged. Financing needs at least two of its three inputs live; GPU stress needs the H100 input live. Nothing is filled in, and a missing loan print is never assumed to be at par. This preview edition uses data to Tuesday 24 Nov; regular editions will use Friday closes.</p>
+            <h4>Loan prints behind the median</h4>
+            <div class="tw"><table aria-label="Loan prints"><thead><tr><th>Facility</th><th>Reported level</th><th>Kind</th><th>Date</th><th>Source</th></tr></thead><tbody id="t-loans"></tbody></table></div>
+            <h4>How much the gap depends on the judgment calls</h4>
+            <div class="tw"><table aria-label="Sensitivity of the gap"><thead><tr><th>If instead…</th><th class="n">Financing</th><th class="n">GPU assets</th><th class="n">Gap</th><th class="n">Change</th></tr></thead><tbody id="t-sens"></tbody></table></div>
+            <h4>Changes before first publication</h4>
+            <p>Oracle's CDS input (F2) now comes from DTCC's public trade data, the median of the day's on-the-run 5-year trades, instead of a press report. Evidence grade C → A. Effect on this edition: 327.9 bp (press, 20 Nov) → 365 bp (tape, 24 Nov); financing 56.6 → 58.0; gap +41.3 → +42.6. The sensitivity table shows the press-report version.</p>
+            <h4>Rules that keep it honest</h4>
+            <ul>
+              <li>Anchors are frozen for 52 weekly readings. Any change to inputs, anchors, windows or bands needs a new method version, with old and new published side by side for four weeks. The move to v0.2 on 1 Dec 2026 did not keep the four weeks; see How to read the index.</li>
+              <li>No trading-signal claims before 52 live weeks.</li>
+              <li>Every judgment call is in the sensitivity table, with its effect on the gap.</li>
+              <li>Published values are never silently revised; corrections are dated and show old and new.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="board" id="cite" aria-labelledby="b7">
+    <div class="board-head"><span class="tag">CITE</span><h2 id="b7">Use it, link it</h2></div>
+    <div class="board-body">
+      <div class="card">
+        <div class="cite"><code id="cite-text">—</code><button class="copy" id="cite-copy" type="button">Copy</button></div>
+        <div class="cite-links"><a id="permalink" href="#">Permanent link to this edition ↗</a><a href="#" id="dl2">Download the data (JSON)</a><span>Every chart has a Save image button.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p>Levels come from press reports and public index pages; each one links to its source. Not investment advice.</p>
+    <p>Disclosure: the publisher may hold positions or business interests related to instruments referenced on this page.</p>
+    <p>ACSI · <span id="f-ed">preview edition</span></p>
+  </footer>
+  <div class="mshare" id="mshare"><button class="btn-x" type="button" id="m-share">Share the gap</button><button class="save" type="button" id="m-copy">Copy link</button></div>
+</main>
+
+<div class="tip" id="tip"></div>
+
+<script>
+(function () {
+  'use strict';
+  var D = window.ACSI_DATA;
+  if (!D || !window.d3) { document.getElementById('headline').textContent = 'The data didn’t load. Refresh to try again.'; return; }
+  var ED = D.edition[0];
+  var DAY = 864e5;
+  var asOf = new Date(ED.as_of + 'T00:00:00Z');
+  var C = { green: '#45b08c', amber: '#d8a03d', orange: '#e2773f', red: '#e5534b', dim: '#7c7c86', muted: '#8a8a92', fg: '#ededef', fg2: '#c4c4ca' };
+  var BAND_C = { Calm: C.green, Elevated: C.amber, Stressed: C.orange, Distressed: C.red };
+  var band = function (s) { return s < 25 ? 'Calm' : s < 50 ? 'Elevated' : s < 75 ? 'Stressed' : 'Distressed'; };
+  var posColor = function (p) { return BAND_C[band(p)]; };
+  var $ = function (id) { return document.getElementById(id); };
+  var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  var fmtDate = function (s) { return s ? d3.utcFormat('%-d %b %Y')(new Date(String(s).slice(0, 10) + 'T00:00:00Z')) : '—'; };
+  var fmtShort = function (s) { return s ? d3.utcFormat('%-d %b')(new Date(String(s).slice(0, 10) + 'T00:00:00Z')) : '—'; };
+  var safeUrl = function (u) { return typeof u === 'string' && /^https?:\/\//.test(u) ? u : null; };
+  var link = function (parent, text, url) {
+    var u = safeUrl(url);
+    if (u) { var a = el('a', null, text); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; parent.appendChild(a); }
+    else parent.appendChild(document.createTextNode(text));
+  };
+  var minus = function (s) { return String(s).replace(/^-/, '−'); };
+
+  // ---------- calculations (the edition's method: v0.1 stops scores at 100; v0.2, every later edition, has no ceiling) ----------
+  var CAPPED = ED.method === 'v0.1';
+  var loanMedian = (function () {
+    var live = D.loan_prints.filter(function (l) { return (asOf - new Date(l.date + 'T00:00:00Z')) / DAY <= 56; });
+    var p = live.map(function (l) { return Number(l.price); }).sort(function (a, b) { return a - b; });
+    var n = p.length;
+    var median = n === 0 ? null : (n % 2 ? p[(n - 1) / 2] : (p[n / 2 - 1] + p[n / 2]) / 2);
+    return { facilities: n, median: median, latest_date: live.map(function (l) { return l.date; }).sort().pop() || null };
+  })();
+
+  var scores = D.inputs.map(function (r) {
+    var raw = r.raw === null || r.raw === undefined || r.raw === '' ? null : Number(r.raw);
+    var obs = r.obs_date, shown = r.shown;
+    if (r.id === 'F3') {
+      raw = loanMedian.median; obs = loanMedian.latest_date;
+      shown = raw !== null ? raw + '¢ median of ' + loanMedian.facilities + ' facilities' : 'No print in window';
+    }
+    var calm = Number(r.calm), distress = Number(r.distress);
+    var age = obs ? Math.round((asOf - new Date(obs + 'T00:00:00Z')) / DAY) : null;
+    var status = raw === null || age === null || age > Number(r.window_days) ? 'excluded' : age <= Number(r.fresh_days) ? 'fresh' : 'carried';
+    var unclipped = raw === null ? null : (100 * (raw - calm)) / (distress - calm);
+    var score = unclipped === null ? null : Math.max(0, CAPPED ? Math.min(100, unclipped) : unclipped);
+    var open = unclipped === null ? null : Math.max(0, unclipped);
+    var beyond = raw === null ? 0 : distress > calm ? raw - distress : distress - raw;
+    return {
+      id: r.id, side: r.side, order: Number(r.order), name: r.name, instrument: r.instrument, raw: raw, unit: r.unit, shown: shown,
+      obs_date: obs, age_days: age, status: status, score_exact: score, score_open: open, score_int: score === null ? null : Math.round(score),
+      band: score === null ? null : band(score), beyond_distress: score !== null && score >= 100 ? Math.round(beyond * 10) / 10 : 0,
+      grade: r.grade, source: r.source, url: r.url,
+    };
+  });
+
+  var IDX = (function () {
+    var dead = Number(ED.dead_band);
+    var live = function (side) { return scores.filter(function (r) { return r.side === side && r.status !== 'excluded'; }); };
+    var fin = live('financing'), ast = live('asset');
+    var mean = function (a) { return a.reduce(function (t, r) { return t + r.score_exact; }, 0) / a.length; };
+    var F = fin.length >= 2 ? mean(fin) : null;
+    var A = ast.some(function (r) { return r.id === 'A1'; }) ? mean(ast) : null;
+    var G = F !== null && A !== null ? F - A : null;
+    return {
+      F: F, A: A, G: G, dead: dead,
+      Fi: F === null ? null : Math.round(F), Ai: A === null ? null : Math.round(A), Gi: G === null ? null : Math.round(G),
+      Fb: F === null ? 'Insufficient data' : band(F), Ab: A === null ? 'Insufficient data' : band(A),
+      state: G === null ? 'Insufficient data' : G >= dead ? 'Stress sits in the debt' : G <= -dead ? 'Stress sits in the GPUs' : 'Aligned',
+      finLive: fin.length, astLive: ast.length,
+    };
+  })();
+
+  var input = function (id) { return D.inputs.find(function (r) { return r.id === id; }); };
+  var seriesPts = function (key) {
+    return D.series.filter(function (r) { return r.series === key; })
+      .map(function (r) { return Object.assign({}, r, { value: Number(r.value), t: new Date(r.date + 'T00:00:00Z') }); })
+      .sort(function (a, b) { return a.t - b.t; });
+  };
+  var gapText = function () { return IDX.Gi === null ? '—' : (IDX.Gi > 0 ? '+' : IDX.Gi < 0 ? '−' : '') + Math.abs(IDX.Gi); };
+
+  // ---------- header, hero ----------
+  $('k-label').textContent = ED.label; $('k-asof').textContent = fmtDate(ED.as_of); $('k-method').textContent = ED.method;
+  $('f-ed').textContent = ED.label.toLowerCase() + ' · data to ' + fmtDate(ED.as_of) + ' · method ' + ED.method;
+  $('wk').textContent = 'W' + d3.utcFormat('%V')(asOf); $('wk-d').textContent = '· ' + fmtShort(ED.as_of).toUpperCase();
+  $('dead').textContent = ED.dead_band;
+  $('gap-num').textContent = gapText();
+  var st = $('gap-state');
+  st.textContent = IDX.state === 'Stress sits in the debt' ? 'The stress sits in the debt' : IDX.state === 'Stress sits in the GPUs' ? 'The stress sits in the GPUs' : IDX.state;
+  st.style.color = IDX.state === 'Aligned' || IDX.G === null ? C.fg2 : IDX.state === 'Stress sits in the GPUs' ? C.green : C.orange;
+  (function () {
+    var hl = {
+      'Stress sits in the debt': ['Lenders are nervous.', 'GPU rents aren\u2019t.'],
+      'Stress sits in the GPUs': ['GPU rents are sliding.', 'Lenders aren\u2019t worried.'],
+      'Aligned': ['Lenders and GPU rents', 'tell the same story.'],
+    }[IDX.state] || ['Not enough fresh data', 'for a reading this week.'];
+    $('hl-a').textContent = hl[0]; $('hl-b').textContent = hl[1];
+    var meter = function (k, v, b) {
+      $('m-' + k).textContent = v === null ? '—' : String(Math.round(v));
+      var e = $('m-' + k + '-b'); e.textContent = b; e.style.color = BAND_C[b] || C.dim;
+      var bar = $('m-' + k + '-bar'); bar.style.background = BAND_C[b] || C.dim;
+      requestAnimationFrame(function () { bar.style.width = (v === null ? 0 : Math.max(1.5, v)) + '%'; });
+    };
+    meter('fin', IDX.F, IDX.Fb); meter('gpu', IDX.A, IDX.Ab);
+  })();
+  (function () {
+    var f1 = input('F1'), a1 = input('A1'), p = $('fact');
+    p.append('Same day, ' + fmtShort(f1.obs_date) + ': CoreWeave’s 2032 bonds traded as low as ');
+    p.appendChild(el('b', null, f1.price + '¢'));
+    p.append(', their lowest since issue, while the H100 rental index reached ');
+    p.appendChild(el('b', null, '$' + Number(a1.raw).toFixed(2)));
+    p.append(' an hour, its highest since at least January 2025.');
+  })();
+
+  var sideCard = function (pre, v, b) {
+    $(pre + '-num').textContent = v === null ? '—' : String(Math.round(v));
+    var bp = $(pre + '-band'); bp.textContent = b.toUpperCase(); bp.style.color = BAND_C[b] || C.dim;
+    var lad = $(pre + '-lad'); lad.replaceChildren();
+    var n = 20, last = -1;
+    for (var i = 0; i < n; i += 1) {
+      var t = el('i'); var mid = (i + 0.5) * (100 / n);
+      if (v !== null && mid <= v) { t.className = 'on'; t.style.background = posColor(mid); last = i; }
+      lad.appendChild(t);
+    }
+    if (last >= 0) { var cur = lad.children[last]; cur.classList.add('cur'); cur.style.setProperty('--glow', posColor((last + 0.5) * 5) + '88'); }
+    lad.setAttribute('role', 'img'); lad.setAttribute('aria-label', 'Score ' + (v === null ? 'unavailable' : Math.round(v)) + ' of 100, ' + b);
+  };
+  sideCard('fin', IDX.F, IDX.Fb);
+  sideCard('ast', IDX.A, IDX.Ab);
+
+  // ---------- ticker ----------
+  var TICK_BASE = [];
+  (function () {
+    var f1 = input('F1'), a2 = scores.find(function (r) { return r.id === 'A2'; });
+    var chgItem = function (key, sym, fmt, unit, upIsStress) {
+      var p = seriesPts(key); var l = p[p.length - 1], pr = p[p.length - 2];
+      var d = l && pr ? l.value - pr.value : null;
+      return { s: sym, v: fmt(l.value) + unit, c: d === null ? null : (d >= 0 ? '▲ ' : '▼ ') + fmt(Math.abs(d)), cc: d === null ? null : ((d > 0) === upIsStress ? C.red : C.green), n: 'vs ' + fmtShort(pr && pr.date).toUpperCase() };
+    };
+    var items = [
+      { s: 'CoreWeave 2032 bond', v: f1.price + '¢', c: 'lowest since issue', cc: C.red, n: fmtShort(f1.obs_date) },
+      chgItem('crwv', 'Insure CoreWeave debt', function (x) { return (x / 100).toFixed(1); }, '%/yr', true),
+      chgItem('orcl', 'Insure Oracle debt', function (x) { return (x / 100).toFixed(2); }, '%/yr', true),
+      { s: 'Data-center loans', v: loanMedian.median + '¢', n: loanMedian.facilities + ' facilities' },
+    ].concat((D.borrowers || []).filter(function (b) { return b.id === 'beignet' || b.id === 'michigan'; }).map(function (b) {
+      return { s: b.id === 'beignet' ? 'Meta Hyperion 2049 bond' : 'Oracle Michigan 2045 bond', v: b.price_text + '¢', c: 'below 100¢', cc: C.amber, n: fmtShort(b.date) };
+    })).concat([
+      chgItem('h100', 'H100 rent', function (x) { return '$' + x.toFixed(2); }, '/hr', false),
+      { s: 'Blackwell rent, 6 months', v: (a2.raw > 0 ? '+' : '') + a2.raw + '%', c: a2.raw > 0 ? '▲' : '▼', cc: a2.raw > 0 ? C.green : C.red },
+      { s: 'Debt stress', v: String(IDX.Fi), c: IDX.Fb.toLowerCase(), cc: BAND_C[IDX.Fb] },
+      { s: 'GPU stress', v: String(IDX.Ai), c: IDX.Ab.toLowerCase(), cc: BAND_C[IDX.Ab] },
+      { s: 'Stress gap', v: gapText(), c: IDX.state.toLowerCase(), cc: IDX.state === 'Aligned' ? C.dim : C.orange },
+    ]);
+    TICK_BASE = items;
+    renderTicker(items);
+  })();
+
+  function renderTicker(items) {
+    var track = $('ticker'); track.replaceChildren();
+    // Live items precede the weekly snapshot. Keep the first quote for each label.
+    var seen = Object.create(null), current = typeof LIVEIDX !== 'undefined' && LIVEIDX;
+    items = items.filter(function (it) { if (seen[it.s]) return false; seen[it.s] = true; return true; }).map(function (it) {
+      if (['Debt stress', 'GPU stress', 'Stress gap'].indexOf(it.s) < 0) return it;
+      var value = it.v, description = it.c, color = it.cc;
+      if (current) {
+        var score = it.s === 'Debt stress' ? current.F : it.s === 'GPU stress' ? IDX.A : current.G;
+        value = it.s === 'Stress gap' ? signed1(score) : score.toFixed(1);
+        description = (it.s === 'Stress gap' ? current.state : band(score)).toLowerCase();
+        color = it.s === 'Stress gap' ? (current.state === 'Aligned' ? C.dim : current.G < 0 ? C.green : C.orange) : BAND_C[band(score)];
+      }
+      return Object.assign({}, it, {v: value, c: description, cc: color, n: current ? 'CDS headline ' + current.date : 'Weekly ' + ED.as_of});
+    });
+    for (var k = 0; k < 2; k += 1) {
+      var set = el('div', 'ticker-set'); if (k) set.setAttribute('aria-hidden', 'true');
+      items.forEach(function (it) {
+        var t = el('div', 'tk');
+        t.appendChild(el('span', 's', it.s)); t.appendChild(el('span', 'v', it.v));
+        if (it.c) { var c = el('span', 'c', it.c); c.style.color = it.cc; t.appendChild(c); }
+        if (it.n) t.appendChild(el('span', 'n', it.n));
+        set.appendChild(t);
+      });
+      track.appendChild(set);
+    }
+  }
+
+  // ---------- chart stats ----------
+  (function () {
+    var stat = function (parent, color, label, value, unit, chg, chgColor) {
+      var s = el('div', 'stat');
+      var l = el('div', 'lbl'); var sw = el('i'); sw.style.background = color; l.append(sw, label); s.appendChild(l);
+      var v = el('div', 'val'); v.appendChild(el('span', 'num md', value)); if (unit) v.appendChild(el('span', 'unit', unit));
+      if (chg) { var c = el('span', 'chg', chg); c.style.color = chgColor; c.style.fontSize = '14px'; v.appendChild(c); }
+      s.appendChild(v); parent.appendChild(s);
+    };
+    var last2 = function (k) { var p = seriesPts(k); return [p[p.length - 2], p[p.length - 1]]; };
+    var cw = last2('crwv'), oc = last2('orcl'), h = last2('h100');
+    var f0 = d3.format(',.0f');
+    stat($('cds-stats'), C.red, 'CoreWeave', f0(cw[1].value), 'bp', '▲ ' + f0(cw[1].value - cw[0].value), C.red);
+    stat($('cds-stats'), C.amber, 'Oracle', f0(oc[1].value), 'bp', '▲ ' + f0(oc[1].value - oc[0].value), C.red);
+    var dh = h[1].value - h[0].value;
+    stat($('h100-stats'), C.green, 'H100 index · ' + fmtShort(h[1].date), '$' + h[1].value.toFixed(2), '/hr', (dh >= 0 ? '▲ $' : '▼ $') + Math.abs(dh).toFixed(2), dh >= 0 ? C.green : C.red);
+  })();
+
+  // ---------- measuring ----------
+  var ctx = document.createElement('canvas').getContext('2d');
+  var tw = function (text, font) { ctx.font = font; return ctx.measureText(text).width; };
+  var MONO = '600 11px "JetBrains Mono", ui-monospace, Menlo, monospace';
+
+  // ---------- spread: where the two stress readings sit ----------
+  var drawSpread = function () {
+    var host = $('spread'); if (!host) return; host.replaceChildren();
+    var W = Math.max(240, host.clientWidth), H = 104;
+    var m = { l: 4, r: 4 };
+    var x = d3.scaleLinear([0, 100], [m.l, W - m.r]);
+    var svg = d3.select(host).append('svg').attr('viewBox', '0 0 ' + W + ' ' + H).attr('height', H);
+    var ty = 52;
+    [[0, 25], [25, 50], [50, 75], [75, 100]].forEach(function (s) {
+      svg.append('rect').attr('x', x(s[0]) + 1).attr('width', x(s[1]) - x(s[0]) - 2).attr('y', ty - 3).attr('height', 6).attr('rx', 2)
+        .attr('fill', posColor(s[0] + 1)).attr('opacity', 0.22);
+    });
+    svg.selectAll(null).data(d3.range(0, 101, 5)).join('line').attr('x1', function (d) { return x(d); }).attr('x2', function (d) { return x(d); })
+      .attr('y1', ty + 10).attr('y2', function (d) { return ty + (d % 25 === 0 ? 17 : 13); }).attr('stroke', '#2b2b30');
+    svg.selectAll(null).data([0, 25, 50, 75, 100]).join('text').attr('x', function (d) { return x(d); }).attr('y', ty + 32)
+      .attr('text-anchor', function (d) { return d === 0 ? 'start' : d === 100 ? 'end' : 'middle'; })
+      .attr('fill', C.dim).style('font', '500 10.5px "JetBrains Mono", ui-monospace, monospace').text(function (d) { return d; });
+    if (IDX.F === null || IDX.A === null) return;
+    var fx = x(IDX.F), ax = x(IDX.A);
+    var grad = svg.append('defs').append('linearGradient').attr('id', 'sg').attr('x1', ax < fx ? '0' : '1').attr('x2', ax < fx ? '1' : '0');
+    grad.append('stop').attr('offset', '0').attr('stop-color', posColor(IDX.A));
+    grad.append('stop').attr('offset', '1').attr('stop-color', posColor(IDX.F));
+    svg.append('rect').attr('x', Math.min(fx, ax)).attr('width', Math.max(2, Math.abs(fx - ax))).attr('y', ty - 3).attr('height', 6).attr('rx', 3).attr('fill', 'url(#sg)');
+    var close = Math.abs(fx - ax) < 96;
+    [[ax, IDX.A, 'GPU', IDX.Ab, close && ax <= fx ? 'end' : close ? 'start' : 'middle'], [fx, IDX.F, 'DEBT', IDX.Fb, close && fx < ax ? 'end' : close ? 'start' : 'middle']].forEach(function (d) {
+      var col = BAND_C[d[3]];
+      svg.append('circle').attr('class', 'halo').attr('cx', d[0]).attr('cy', ty).attr('r', 7).attr('fill', col);
+      svg.append('circle').attr('cx', d[0]).attr('cy', ty).attr('r', 7).attr('fill', '#111114').attr('stroke', col).attr('stroke-width', 2.5);
+      svg.append('circle').attr('cx', d[0]).attr('cy', ty).attr('r', 2.6).attr('fill', col);
+      var lx = Math.min(Math.max(d[0], m.l + 30), W - m.r - 30);
+      if (d[4] === 'end') lx = d[0] + 6; if (d[4] === 'start') lx = d[0] - 6;
+      var t = svg.append('text').attr('x', lx).attr('y', ty - 18).attr('text-anchor', d[4] === 'middle' ? 'middle' : d[4] === 'end' ? 'end' : 'start')
+        .style('font', '600 11.5px "JetBrains Mono", ui-monospace, monospace');
+      t.append('tspan').attr('fill', C.dim).text(d[2] + ' ');
+      t.append('tspan').attr('fill', col).text(String(Math.round(d[1])));
+    });
+    host.setAttribute('aria-label', 'GPU asset stress ' + IDX.Ai + ' and financing stress ' + IDX.Fi + ' on a 0 to 100 scale; gap ' + gapText() + ', ' + IDX.state);
+  };
+
+  // ---------- line charts ----------
+  var tip = $('tip');
+  var lineChart = function (host, o) {
+    host.replaceChildren();
+    var W = Math.max(260, host.clientWidth), H = W < 480 ? 220 : 250;
+    var series = o.series.map(function (s) { return Object.assign({}, s, { pts: seriesPts(s.key) }); });
+    var all = series.flatMap(function (s) { return s.pts.map(function (p) { return Object.assign({}, p, { label: s.label, color: s.color }); }); });
+    var tags = [];
+    series.forEach(function (s) { var l = s.pts[s.pts.length - 1]; if (l) tags.push({ v: l.value, text: o.tagFmt(l.value), fill: true, color: s.color, last: l }); });
+    (o.refs || []).forEach(function (r) { tags.push({ v: r.v, text: r.tag, fill: false, color: r.color }); });
+    var tagW = d3.max(tags, function (t) { return tw(t.text, MONO); }) + 14;
+    var m = { l: 4, r: tagW + 10, t: 14, b: 26 };
+    var vals = all.map(function (p) { return p.value; }).concat((o.refs || []).map(function (r) { return r.v; }));
+    var y = d3.scaleLinear(o.yDomain(vals), [H - m.b, m.t]).nice();
+    var xEnd = d3.utcDay.offset(asOf, 14);
+    var x = d3.scaleUtc([o.xStart, xEnd], [m.l, W - m.r]);
+    var svg = d3.select(host).append('svg').attr('viewBox', '0 0 ' + W + ' ' + H).attr('height', H).attr('role', 'img').attr('aria-label', o.aria);
+    var g = svg.append('g');
+    // tag layout (avoid overlaps)
+    tags.forEach(function (t) { t.y = y(t.v); });
+    tags.sort(function (a, b) { return a.y - b.y; });
+    for (var i = 1; i < tags.length; i += 1) if (tags[i].y - tags[i - 1].y < 21) tags[i].y = tags[i - 1].y + 21;
+    var over = tags.length ? tags[tags.length - 1].y - (H - m.b) : 0;
+    if (over > 0) tags.forEach(function (t) { t.y -= over; });
+    // grid + y labels
+    y.ticks(4).forEach(function (v) {
+      g.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(v)).attr('y2', y(v)).attr('stroke', '#1d1d21');
+      if (tags.some(function (t) { return Math.abs(t.y - y(v)) < 14; })) return;
+      g.append('text').attr('x', W - m.r + 8).attr('y', y(v) + 3.5).attr('fill', C.dim).style('font-size', '10.5px').text(o.yFmt(v));
+    });
+    // x labels
+    var every = W - m.l - m.r < 420 ? 4 : 3;
+    x.ticks(d3.utcMonth.every(every)).forEach(function (d) {
+      var px = x(d); if (px < m.l + 18 || px > W - m.r - 18) return;
+      g.append('text').attr('x', px).attr('y', H - 7).attr('text-anchor', 'middle').attr('fill', C.dim).style('font-size', '10.5px').text(d3.utcFormat('%b %y')(d));
+    });
+    g.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', H - m.b + 0.5).attr('y2', H - m.b + 0.5).attr('stroke', '#26262b');
+    // reference lines
+    (o.refs || []).forEach(function (r) {
+      g.append('line').attr('x1', m.l).attr('x2', W - m.r + 6).attr('y1', y(r.v)).attr('y2', y(r.v)).attr('stroke', r.color).attr('stroke-opacity', 0.55).attr('stroke-dasharray', '3 4');
+    });
+    // lines + points
+    var line = d3.line().x(function (d) { return x(d.t); }).y(function (d) { return y(d.value); });
+    series.forEach(function (s) {
+      var area = d3.area().x(function (d) { return x(d.t); }).y0(H - m.b).y1(function (d) { return y(d.value); });
+      var gid = 'ga-' + s.key;
+      var lg = svg.append('defs').append('linearGradient').attr('id', gid).attr('x1', 0).attr('x2', 0).attr('y1', 0).attr('y2', 1);
+      lg.append('stop').attr('offset', 0).attr('stop-color', s.color).attr('stop-opacity', 0.16);
+      lg.append('stop').attr('offset', 1).attr('stop-color', s.color).attr('stop-opacity', 0);
+      g.append('path').datum(s.pts).attr('d', area).attr('fill', 'url(#' + gid + ')');
+      for (var k = 1; k < s.pts.length; k += 1) {
+        var a = s.pts[k - 1], b = s.pts[k], long = (b.t - a.t) / DAY > 60;
+        g.append('path').datum([a, b]).attr('d', line).attr('fill', 'none').attr('stroke', s.color)
+          .attr('stroke-width', long ? 1.25 : 2).attr('stroke-dasharray', long ? '2 4' : null).attr('stroke-opacity', long ? 0.6 : 1).attr('stroke-linecap', 'round');
+      }
+      s.pts.forEach(function (p, idx) {
+        if (idx === s.pts.length - 1) return;
+        g.append('circle').attr('cx', x(p.t)).attr('cy', y(p.value)).attr('r', p.precision === 'day' ? 2.4 : 2.8)
+          .attr('fill', p.precision === 'day' ? s.color : '#111114').attr('stroke', s.color).attr('stroke-width', p.precision === 'day' ? 0 : 1.4);
+      });
+    });
+    // end tags with price lines
+    tags.forEach(function (t) {
+      var tx = W - m.r + 4, w = tw(t.text, MONO) + 12;
+      if (t.fill) {
+        var lx = x(t.last.t), ly = y(t.v);
+        g.append('line').attr('x1', lx).attr('x2', tx).attr('y1', ly).attr('y2', ly).attr('stroke', t.color).attr('stroke-width', 1.5).attr('stroke-dasharray', '2 3').attr('stroke-opacity', 0.8);
+        if (Math.abs(t.y - ly) > 1) g.append('line').attr('x1', tx).attr('x2', tx).attr('y1', ly).attr('y2', t.y).attr('stroke', t.color).attr('stroke-opacity', 0.6);
+        g.append('circle').attr('class', 'halo').attr('cx', lx).attr('cy', ly).attr('r', 4.5).attr('fill', t.color);
+        g.append('circle').attr('cx', lx).attr('cy', ly).attr('r', 4.5).attr('fill', t.color).attr('stroke', '#111114').attr('stroke-width', 1.5);
+      }
+      g.append('rect').attr('x', tx).attr('y', t.y - 9.5).attr('width', w).attr('height', 19).attr('rx', 4)
+        .attr('fill', t.fill ? t.color : '#111114').attr('stroke', t.color).attr('stroke-opacity', t.fill ? 1 : 0.7);
+      g.append('text').attr('x', tx + 6).attr('y', t.y + 3.8).attr('fill', t.fill ? '#0b0b0c' : t.color).style('font', MONO).text(t.text);
+    });
+    // crosshair + tooltip
+    var cross = g.append('line').attr('y1', m.t).attr('y2', H - m.b).attr('stroke', '#3a3a40').attr('stroke-dasharray', '2 3').style('display', 'none');
+    var ring = g.append('circle').attr('r', 5.5).attr('fill', 'none').attr('stroke-width', 2).style('display', 'none');
+    var hide = function () { cross.style('display', 'none'); ring.style('display', 'none'); tip.style.display = 'none'; };
+    svg.append('rect').attr('x', m.l).attr('y', 0).attr('width', W - m.l - m.r).attr('height', H - m.b).attr('fill', 'transparent')
+      .on('pointermove pointerdown', function (ev) {
+        var pt = d3.pointer(ev), px = pt[0], py = pt[1];
+        var best = null, bd = Infinity;
+        all.forEach(function (p) { var dd = Math.abs(x(p.t) - px) + Math.abs(y(p.value) - py) * 0.25; if (dd < bd) { bd = dd; best = p; } });
+        if (!best) return;
+        cross.attr('x1', x(best.t)).attr('x2', x(best.t)).style('display', null);
+        ring.attr('cx', x(best.t)).attr('cy', y(best.value)).attr('stroke', best.color).style('display', null);
+        tip.replaceChildren();
+        tip.appendChild(el('b', null, best.label + ' · ' + o.tipFmt(best.value)));
+        tip.appendChild(el('span', null, best.precision === 'month' ? d3.utcFormat('%b %Y')(best.t) + ' (month)' : best.precision === 'week' ? 'Week of ' + fmtDate(best.date) : fmtDate(best.date)));
+        tip.appendChild(el('span', null, best.source));
+        tip.style.display = 'block';
+        var box = host.getBoundingClientRect();
+        var left = box.left + window.scrollX + x(best.t) + 14, top = box.top + window.scrollY + y(best.value) - 64;
+        var maxL = window.scrollX + document.documentElement.clientWidth - tip.offsetWidth - 8;
+        if (left > maxL) left = box.left + window.scrollX + x(best.t) - tip.offsetWidth - 14;
+        tip.style.left = Math.max(8, left) + 'px'; tip.style.top = Math.max(window.scrollY + 70, top) + 'px';
+      })
+      .on('pointerleave', function (ev) { if (ev.pointerType !== 'touch') hide(); });
+  };
+
+  var drawCharts = function () {
+    lineChart($('cds-chart'), {
+      aria: 'Five-year default protection spreads for CoreWeave and Oracle since October 2025, with the 1,000 bp distress line',
+      series: [{ key: 'crwv', label: 'CoreWeave', color: C.red }, { key: 'orcl', label: 'Oracle', color: C.amber }],
+      xStart: new Date('2025-10-01T00:00:00Z'),
+      yDomain: function (v) { return [0, Math.max(1100, d3.max(v) * 1.08)]; },
+      yFmt: d3.format(','), tagFmt: function (v) { return d3.format(',.0f')(v); }, tipFmt: function (v) { return d3.format(',.1f')(v) + ' bp'; },
+      refs: [{ v: 1000, tag: 'DIST 1,000', label: 'distress line', color: C.red, below: true }],
+    });
+    var a1 = input('A1');
+    lineChart($('h100-chart'), {
+      aria: 'Silicon Data H100 rental index since December 2025, with the calm anchor at $' + Number(a1.calm).toFixed(2) + ' and the distress anchor at $' + Number(a1.distress).toFixed(2),
+      series: [{ key: 'h100', label: 'H100', color: C.green }],
+      xStart: new Date('2025-10-01T00:00:00Z'),
+      yDomain: function (v) { return [d3.min(v) - 0.25, d3.max(v) + 0.25]; },
+      yFmt: function (v) { return '$' + v.toFixed(2); }, tagFmt: function (v) { return '$' + v.toFixed(2); }, tipFmt: function (v) { return '$' + v.toFixed(2) + ' / GPU-hr'; },
+      refs: [
+        { v: Number(a1.calm), tag: 'CALM ' + Number(a1.calm).toFixed(2), label: 'calm: ~10% return', color: C.green },
+        { v: Number(a1.distress), tag: 'DIST ' + Number(a1.distress).toFixed(2), label: 'distress: below cost', color: C.red },
+      ],
+    });
+  };
+
+  // ---------- the flip: month-end reconstruction from dated prints ----------
+  var FLIP = (function () {
+    var anc = { crwv: input('F1'), orcl: input('F2'), h100: input('A1') };
+    var pts = { crwv: seriesPts('crwv'), orcl: seriesPts('orcl'), h100: seriesPts('h100') };
+    var sc = function (k, v) { var c = Number(anc[k].calm), d = Number(anc[k].distress); return Math.max(0, Math.min(100, (100 * (v - c)) / (d - c))); };
+    var latest = function (k, d) { var best = null; pts[k].forEach(function (p) { if (p.t <= d && (d - p.t) / DAY <= 60) best = p; }); return best; };
+    var first = pts.h100[0].t, ends = [], y = first.getUTCFullYear(), mo = first.getUTCMonth();
+    for (;;) { var e = new Date(Date.UTC(y, mo + 1, 0)); if (e >= asOf) break; ends.push(e); mo += 1; }
+    ends.push(asOf);
+    var rows = ends.map(function (d) {
+      var h = latest('h100', d), c = latest('crwv', d), o = latest('orcl', d);
+      var gpu = h ? sc('h100', h.value) : null;
+      var debt = c && o ? (sc('crwv', c.value) + sc('orcl', o.value)) / 2 : null;
+      return { t: d, gpu: gpu, debt: debt, gap: gpu !== null && debt !== null ? debt - gpu : null, h: h, c: c, o: o };
+    });
+    var both = rows.filter(function (r) { return r.gap !== null; });
+    var flip = null, flipFrom = null, flipTo = null;
+    for (var i = 1; i < both.length; i += 1) {
+      if (both[i - 1].gap < 0 && both[i].gap >= 0) {
+        var a = both[i - 1], b = both[i], f = a.gap / (a.gap - b.gap);
+        flip = new Date(+a.t + f * (b.t - a.t)); flipFrom = a.t; flipTo = b.t; break;
+      }
+    }
+    return { rows: rows, both: both, flip: flip, flipFrom: flipFrom, flipTo: flipTo };
+  })();
+
+  (function () {
+    var lg = $('flip-legend');
+    [[C.green, 'GPU side · H100 rent', ''], [C.orange, 'Debt side · CoreWeave + Oracle CDS', ''], [C.green, 'gap: stress in GPUs', 'zone'], [C.orange, 'gap: stress in debt', 'zone'], ['', 'official reading, all inputs', 'ring']].forEach(function (d) {
+      var s = el('span'); var i = el('i', d[2] === 'zone' ? 'zone' : '');
+      if (d[2] === 'ring') { i.style.cssText = 'width:9px;height:9px;border-radius:50%;border:1.5px solid #c4c4ca;background:transparent'; }
+      else { i.style.background = d[0]; if (d[2] === 'zone') i.style.opacity = '.45'; }
+      s.append(i, d[1]); lg.appendChild(s);
+    });
+  })();
+
+  var drawFlip = function () {
+    var host = $('flip-chart'); host.replaceChildren();
+    var W = Math.max(260, host.clientWidth), H = W < 480 ? 250 : 300;
+    var R = FLIP.rows;
+    var g0 = R.filter(function (r) { return r.gpu !== null; }), d0 = R.filter(function (r) { return r.debt !== null; });
+    var lastG = g0[g0.length - 1], lastD = d0[d0.length - 1];
+    var tags = [{ v: lastD.debt, text: 'DEBT ' + Math.round(lastD.debt), color: C.orange }, { v: lastG.gpu, text: 'GPU ' + Math.round(lastG.gpu), color: C.green }];
+    var tagW = d3.max(tags, function (t) { return tw(t.text, MONO); }) + 14;
+    var m = { l: 4, r: tagW + 12, t: 24, b: 26 };
+    var x = d3.scaleUtc([d3.utcDay.offset(R[0].t, -14), d3.utcDay.offset(asOf, 14)], [m.l, W - m.r]);
+    var y = d3.scaleLinear([0, 100], [H - m.b, m.t]);
+    var svg = d3.select(host).append('svg').attr('viewBox', '0 0 ' + W + ' ' + H).attr('height', H).attr('role', 'img')
+      .attr('aria-label', 'Monthly reconstruction: GPU-side stress fell from ' + Math.round(g0[0].gpu) + ' to ' + Math.round(lastG.gpu) + ' while debt-side stress rose from ' + Math.round(d0[0].debt) + ' to ' + Math.round(lastD.debt) + '; the gap turned positive around ' + (FLIP.flip ? d3.utcFormat('%B %Y')(FLIP.flip) : 'n/a'));
+    var g = svg.append('g');
+    tags.forEach(function (t) { t.y = y(t.v); });
+    tags.sort(function (a, b) { return a.y - b.y; });
+    if (tags[1].y - tags[0].y < 21) tags[1].y = tags[0].y + 21;
+    [0, 25, 50, 75, 100].forEach(function (v) {
+      g.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(v)).attr('y2', y(v)).attr('stroke', v === 0 ? '#26262b' : '#1d1d21');
+      if (tags.some(function (t) { return Math.abs(t.y - y(v)) < 13; })) return;
+      g.append('text').attr('x', W - m.r + 8).attr('y', y(v) + 3.5).attr('fill', C.dim).style('font-size', '10.5px').text(v);
+    });
+    var every = W - m.l - m.r < 420 ? 3 : 2;
+    x.ticks(d3.utcMonth.every(every)).forEach(function (d) {
+      var px = x(d); if (px < m.l + 16 || px > W - m.r - 16) return;
+      g.append('text').attr('x', px).attr('y', H - 7).attr('text-anchor', 'middle').attr('fill', C.dim).style('font-size', '10.5px').text(d3.utcFormat('%b %y')(d));
+    });
+    // gap sticks
+    var sw = Math.max(6, Math.min(14, (W - m.l - m.r) / 40));
+    var lastLx = -1e9;
+    FLIP.both.forEach(function (r, bi) {
+      var col = r.gap >= 0 ? C.orange : C.green;
+      var y1 = y(Math.max(r.gpu, r.debt)), y2 = y(Math.min(r.gpu, r.debt));
+      g.append('rect').attr('x', x(r.t) - sw / 2).attr('width', sw).attr('y', y1).attr('height', Math.max(2, y2 - y1)).attr('rx', 3).attr('fill', col).attr('opacity', 0.32);
+      var txt = (r.gap > 0 ? '+' : r.gap < 0 ? '−' : '') + Math.abs(Math.round(r.gap));
+      var ly = r.gap >= 0 ? y1 - 7 : y2 + 14;
+      if (ly > H - m.b - 4) ly = y1 - 7;
+      var isLast = bi === FLIP.both.length - 1;
+      if (!isLast && (x(r.t) - lastLx < 30 || x(FLIP.both[FLIP.both.length - 1].t) - x(r.t) < 30)) return;
+      lastLx = x(r.t);
+      g.append('text').attr('x', x(r.t)).attr('y', ly).attr('text-anchor', 'middle').attr('fill', col).style('font', '600 10.5px "JetBrains Mono", ui-monospace, monospace').text(txt);
+    });
+    // flip marker
+    if (FLIP.flipFrom && FLIP.flipTo) {
+      var fa = x(FLIP.flipFrom), fb = x(FLIP.flipTo);
+      g.append('rect').attr('x', fa).attr('width', Math.max(2, fb - fa)).attr('y', m.t - 6).attr('height', H - m.b - m.t + 6).attr('fill', '#ededef').attr('opacity', 0.05);
+      g.append('text').attr('x', (fa + fb) / 2).attr('y', m.t - 11).attr('text-anchor', 'middle').attr('fill', C.fg).style('font', '700 10.5px "JetBrains Mono", ui-monospace, monospace').text('THE FLIP');
+    }
+    // lines (dashed across gaps of more than ~45 days)
+    var line = d3.line().x(function (d) { return x(d.t); }).y(function (d) { return y(d.v); });
+    [[g0.map(function (r) { return { t: r.t, v: r.gpu }; }), C.green], [d0.map(function (r) { return { t: r.t, v: r.debt }; }), C.orange]].forEach(function (s) {
+      var p = s[0];
+      for (var k = 1; k < p.length; k += 1) {
+        var long = (p[k].t - p[k - 1].t) / DAY > 45;
+        g.append('path').datum([p[k - 1], p[k]]).attr('d', line).attr('fill', 'none').attr('stroke', s[1]).attr('stroke-width', long ? 1.5 : 2.5)
+          .attr('stroke-dasharray', long ? '2 4' : null).attr('stroke-opacity', long ? 0.65 : 1).attr('stroke-linecap', 'round');
+      }
+      p.forEach(function (q, i) {
+        if (i === p.length - 1) return;
+        g.append('circle').attr('cx', x(q.t)).attr('cy', y(q.v)).attr('r', 2.6).attr('fill', s[1]);
+      });
+      var l = p[p.length - 1];
+      g.append('circle').attr('class', 'halo').attr('cx', x(l.t)).attr('cy', y(l.v)).attr('r', 4.5).attr('fill', s[1]);
+      g.append('circle').attr('cx', x(l.t)).attr('cy', y(l.v)).attr('r', 4.5).attr('fill', s[1]).attr('stroke', '#111114').attr('stroke-width', 1.5);
+    });
+    // official reading markers
+    [[IDX.F, C.orange], [IDX.A, C.green]].forEach(function (o) {
+      if (o[0] === null) return;
+      g.append('circle').attr('cx', x(asOf)).attr('cy', y(o[0])).attr('r', 6).attr('fill', 'none').attr('stroke', o[1]).attr('stroke-width', 1.6).attr('stroke-dasharray', '2 2');
+    });
+    // end tags
+    tags.forEach(function (t) {
+      var tx = W - m.r + 4, w = tw(t.text, MONO) + 12, ly = y(t.v);
+      g.append('line').attr('x1', x(asOf) + 6).attr('x2', tx).attr('y1', ly).attr('y2', ly).attr('stroke', t.color).attr('stroke-dasharray', '2 3').attr('stroke-opacity', 0.8);
+      if (Math.abs(t.y - ly) > 1) g.append('line').attr('x1', tx).attr('x2', tx).attr('y1', ly).attr('y2', t.y).attr('stroke', t.color).attr('stroke-opacity', 0.6);
+      g.append('rect').attr('x', tx).attr('y', t.y - 9.5).attr('width', w).attr('height', 19).attr('rx', 4).attr('fill', t.color);
+      g.append('text').attr('x', tx + 6).attr('y', t.y + 3.8).attr('fill', '#0b0b0c').style('font', MONO).text(t.text);
+    });
+    // tooltip
+    var cross = g.append('line').attr('y1', m.t).attr('y2', H - m.b).attr('stroke', '#3a3a40').attr('stroke-dasharray', '2 3').style('display', 'none');
+    var f0 = d3.format(',.0f');
+    svg.append('rect').attr('x', m.l).attr('y', 0).attr('width', W - m.l - m.r).attr('height', H - m.b).attr('fill', 'transparent')
+      .on('pointermove pointerdown', function (ev) {
+        var px = d3.pointer(ev)[0], best = null, bd = Infinity;
+        R.forEach(function (r) { var dd = Math.abs(x(r.t) - px); if (dd < bd && (r.gpu !== null || r.debt !== null)) { bd = dd; best = r; } });
+        if (!best) return;
+        cross.attr('x1', x(best.t)).attr('x2', x(best.t)).style('display', null);
+        tip.replaceChildren();
+        tip.appendChild(el('b', null, (+best.t === +asOf ? 'As of ' : 'End of ') + fmtDate(best.t.toISOString())));
+        tip.appendChild(el('span', null, best.gpu === null ? 'GPU side: no H100 print within 60 days' : 'GPU side ' + Math.round(best.gpu) + ' · H100 $' + best.h.value.toFixed(2) + ' (' + fmtShort(best.h.date) + ')'));
+        tip.appendChild(el('span', null, best.debt === null ? 'Debt side: needs both CDS prints within 60 days' : 'Debt side ' + Math.round(best.debt) + ' · CoreWeave ' + f0(best.c.value) + ' bp (' + fmtShort(best.c.date) + '), Oracle ' + f0(best.o.value) + ' bp (' + fmtShort(best.o.date) + ')'));
+        if (best.gap !== null) tip.appendChild(el('span', null, 'Gap ' + (best.gap > 0 ? '+' : '−') + Math.abs(Math.round(best.gap)) + (+best.t === +asOf ? ' (official, all inputs: ' + gapText() + ')' : '')));
+        tip.style.display = 'block';
+        var box = host.getBoundingClientRect();
+        var left = box.left + window.scrollX + x(best.t) + 14, top = box.top + window.scrollY + 20;
+        var maxL = window.scrollX + document.documentElement.clientWidth - tip.offsetWidth - 8;
+        if (left > maxL) left = box.left + window.scrollX + x(best.t) - tip.offsetWidth - 14;
+        tip.style.left = Math.max(8, left) + 'px'; tip.style.top = top + 'px';
+      })
+      .on('pointerleave', function (ev) { if (ev.pointerType !== 'touch') { cross.style('display', 'none'); tip.style.display = 'none'; } });
+  };
+
+  // ---------- the gap in dollars ----------
+  var USD_SENS = '';
+  var USD = (function () {
+    var a1 = input('A1');
+    var calm = Number(a1.calm), dist = Number(a1.distress), actual = Number(a1.raw);
+    var implied = IDX.F === null ? null : calm + (IDX.F / 100) * (dist - calm);
+    $('usd-f').textContent = IDX.F === null ? '—' : String(Math.round(IDX.F));
+    $('usd-calm').textContent = calm.toFixed(2); $('usd-dist').textContent = dist.toFixed(2);
+    var lead = $('usd-lead'); lead.textContent = '';
+    if (implied === null) { lead.textContent = 'Not enough fresh debt inputs this week.'; }
+    else {
+      var diff = Math.round((actual - implied) * 100);
+      lead.append('If GPU rents were as stressed as AI debt, an H100 would rent for ');
+      lead.appendChild(el('b', null, '$' + implied.toFixed(2))); lead.append(' an hour. It rents for ');
+      var b2 = el('b', null, '$' + actual.toFixed(2)); b2.style.color = C.green; lead.appendChild(b2);
+      lead.append(diff > 0 ? '. That’s ' + diff + '¢ an hour of stress the GPUs aren’t showing.' : '.');
+      var sens = function (u) { var c2 = calm * 0.8 / u, d2 = dist * 0.8 / u; return Math.round((actual - (c2 + (IDX.F / 100) * (d2 - c2))) * 100); };
+      USD_SENS = 'The anchors assume GPUs are rented 80% of the time. At 70% the gap would be about ' + Math.max(0, sens(0.7)) + '¢; at 100%, about ' + sens(1.0) + '¢.';
+    }
+    return { calm: calm, dist: dist, actual: actual, implied: implied };
+  })();
+  $('usd-sens').textContent = USD_SENS;
+
+  var drawUsd = function () {
+    var host = $('usd-scale'); host.replaceChildren();
+    if (USD.implied === null) return;
+    var W = Math.max(240, host.clientWidth), H = 92, m = { l: 6, r: 6 };
+    var x = d3.scaleLinear([USD.dist, USD.calm], [m.l, W - m.r]).clamp(true);
+    var svg = d3.select(host).append('svg').attr('viewBox', '0 0 ' + W + ' ' + H).attr('height', H);
+    var gr = svg.append('defs').append('linearGradient').attr('id', 'ug');
+    [[0, C.red], [0.5, C.amber], [1, C.green]].forEach(function (s) { gr.append('stop').attr('offset', s[0]).attr('stop-color', s[1]); });
+    var ty = 48;
+    svg.append('rect').attr('x', m.l).attr('width', W - m.l - m.r).attr('y', ty - 3).attr('height', 6).attr('rx', 3).attr('fill', 'url(#ug)').attr('opacity', 0.35);
+    var ix = x(USD.implied), ax = x(USD.actual), narrow = W < 380;
+    svg.append('rect').attr('x', Math.min(ix, ax)).attr('width', Math.abs(ax - ix)).attr('y', ty - 3).attr('height', 6).attr('fill', '#ededef').attr('opacity', 0.85);
+    [[ix, C.orange, narrow ? 'DEBT-IMPLIED' : 'DEBT-IMPLIED', USD.implied, 'end'], [ax, C.green, narrow ? 'H100 INDEX' : 'H100 INDEX', USD.actual, 'start']].forEach(function (d) {
+      svg.append('circle').attr('cx', d[0]).attr('cy', ty).attr('r', 6.5).attr('fill', '#111114').attr('stroke', d[1]).attr('stroke-width', 2.5);
+      var t = svg.append('text').attr('x', d[4] === 'end' ? d[0] + 7 : d[0] - 7).attr('y', ty - 15).attr('text-anchor', d[4]).style('font', '600 11px "JetBrains Mono", ui-monospace, monospace');
+      t.append('tspan').attr('fill', C.dim).text(d[2] + ' ');
+      t.append('tspan').attr('fill', d[1]).text('$' + d[3].toFixed(2));
+    });
+    svg.append('text').attr('x', (ix + ax) / 2).attr('y', ty + 20).attr('text-anchor', 'middle').attr('fill', C.fg).style('font', '600 11px "JetBrains Mono", ui-monospace, monospace').text(Math.round((USD.actual - USD.implied) * 100) + '¢');
+    [[m.l, 'start', '$' + USD.dist.toFixed(2) + ' DISTRESS', C.red], [W - m.r, 'end', 'CALM $' + USD.calm.toFixed(2), C.green]].forEach(function (d) {
+      svg.append('text').attr('x', d[0]).attr('y', H - 4).attr('text-anchor', d[1]).attr('fill', d[3]).attr('fill-opacity', 0.8).style('font', '500 10.5px "JetBrains Mono", ui-monospace, monospace').text(d[2]);
+    });
+    host.setAttribute('aria-label', 'Debt-implied H100 rent $' + USD.implied.toFixed(2) + ' versus index $' + USD.actual.toFixed(2) + ' on a scale from $' + USD.dist.toFixed(2) + ' (distress) to $' + USD.calm.toFixed(2) + ' (calm)');
+  };
+
+  // ---------- borrowers ----------
+  (function () {
+    var host = $('bonds');
+    var pos = function (p) { return Math.max(0, Math.min(100, ((p - 70) / 30) * 100)); };
+    (D.borrowers || []).slice().sort(function (a, b) { return a.price - b.price; }).forEach(function (b) {
+      var r = el('div', 'bond');
+      var who = el('div', 'b-who'); who.append(el('b', null, b.borrower), el('span', null, b.instrument)); r.appendChild(who);
+      var bar = el('div', 'b-bar'); var tr = el('i', 'track'); var fill = el('i', 'fill'); var par = el('i', 'par');
+      var below = 100 - b.price, col = below >= 20 ? C.red : below >= 10 ? C.orange : C.amber;
+      fill.style.left = pos(b.price) + '%'; fill.style.right = '0'; fill.style.background = col; fill.style.opacity = '.75';
+      bar.append(tr, fill, par); bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', b.price_text + ' cents on the dollar, ' + Math.round(below) + ' below par');
+      r.appendChild(bar);
+      var px = el('div', 'b-px', b.price_text); px.style.color = col; r.appendChild(px);
+      var meta = el('div', 'b-meta');
+      meta.appendChild(el('span', null, fmtDate(b.date).toUpperCase()));
+      if (b.in_index) meta.appendChild(el('span', 'idx', 'IN INDEX · ' + b.in_index));
+      meta.appendChild(el('span', null, b.note));
+      var s = el('span'); link(s, b.source + ' ↗', b.url); meta.appendChild(s);
+      r.appendChild(meta);
+      host.appendChild(r);
+    });
+    var o = seriesPts('orcl'), ol = o[o.length - 1];
+    var yearAgo = o.filter(function (p) { return (asOf - p.t) / DAY >= 360; }).pop();
+    var ln = $('orcl-line');
+    ln.append('Oracle 5-year CDS: ' + d3.format(',.1f')(ol.value) + ' bp on ' + fmtDate(ol.date) + (yearAgo ? ', against ' + d3.format(',.0f')(yearAgo.value) + ' bp on ' + fmtDate(yearAgo.date) : '') + ' (input F2). ');
+    var mh = $('miners');
+    var maxW = d3.max(D.miners || [], function (r) { return Math.abs(r.week); }) || 1;
+    (D.miners || []).forEach(function (r) {
+      var row = el('div', 'mn'); row.appendChild(el('b', null, r.name)); row.appendChild(el('span', 'd', r.debt));
+      var w = el('div', 'w'); var bar = el('i'); bar.style.width = Math.round((Math.abs(r.week) / maxW) * 64) + 'px';
+      w.append(bar, (r.week < 0 ? '−' : '+') + Math.abs(r.week).toFixed(1) + '%'); row.appendChild(w);
+      mh.appendChild(row);
+    });
+    var mm = D.miners_meta, src = $('miners-src');
+    if (mm && mm.compare) mm.compare.forEach(function (r) {
+      var row = el('div', 'mn'); row.style.opacity = '.75'; row.appendChild(el('b', null, r.name)); row.appendChild(el('span', 'd', r.note || ''));
+      var w = el('div', 'w'); var bar = el('i'); bar.style.width = Math.round((Math.abs(r.week) / maxW) * 64) + 'px'; bar.style.background = C.dim; w.style.color = C.fg2;
+      w.append(bar, (r.week < 0 ? '−' : '+') + Math.abs(r.week).toFixed(1) + '%'); row.appendChild(w); mh.appendChild(row);
+    });
+    if (mm) {
+      src.append('Share moves are for the week to ' + fmtDate(mm.week_to) + '. Debt: ');
+      link(src, mm.debt_source + ' ↗', mm.debt_url); src.append('. Weekly moves: '); link(src, mm.week_source + ' ↗', mm.week_url); src.append('.');
+    }
+  })();
+
+  // ---------- cite + permalink ----------
+  var PERMA = (/^https?:/.test(location.protocol) ? location.origin : '') + '/e/' + ED.as_of + '/';
+  (function () {
+    var txt = 'AI Credit Stress Index (ACSI), ' + ED.label.toLowerCase() + ', data to ' + fmtDate(ED.as_of) + ', method ' + ED.method + '. Financing stress ' + IDX.F.toFixed(1) + ', GPU asset stress ' + IDX.A.toFixed(1) + ', gap ' + (IDX.G >= 0 ? '+' : '−') + Math.abs(IDX.G).toFixed(1) + '. ' + PERMA;
+    $('cite-text').textContent = txt;
+    $('permalink').href = PERMA;
+    var btn = $('cite-copy');
+    btn.addEventListener('click', function () {
+      var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy'; }, 1600); };
+      var fallback = function () { var r = document.createRange(); r.selectNodeContents($('cite-text')); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = 'Selected'; };
+      try { navigator.clipboard.writeText(txt).then(done, fallback); } catch (e) { fallback(); }
+    });
+  })();
+
+  // ---------- save a chart as an image ----------
+  var SUBS = {
+    'c-flip': 'Green: GPU-side stress (H100 rent). Orange: debt-side stress (CoreWeave and Oracle CDS). 0–100, rebuilt monthly from dated prints.',
+    'c-cds': 'Five-year CDS, bp per year: CoreWeave and Oracle.',
+    'c-h100': 'Silicon Data H100 rental index, $ per GPU-hour, with the index’s calm and distress anchors.',
+    'c-bonds': 'Latest reported price, cents on the dollar (par = 100).',
+  };
+  var footerText = function () { return 'AI CREDIT STRESS INDEX · ' + (location.host || 'acsi') + ' · DATA TO ' + fmtDate(ED.as_of).toUpperCase() + ' · METHOD ' + ED.method.toUpperCase(); };
+  var finishPng = function (cv, id) {
+    cv.toBlob(function (blob) {
+      if (!blob) return;
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'acsi-' + id.replace('c-', '') + '-' + ED.as_of + '.png';
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    }, 'image/png');
+  };
+  var frame = function (title, sub, bodyH) {
+    var S = 2, Wd = 1200, pad = 48, head = 112, foot = 56;
+    var cv = document.createElement('canvas'); cv.width = Wd * S; cv.height = (head + bodyH + foot + pad) * S;
+    var c = cv.getContext('2d'); c.scale(S, S);
+    c.fillStyle = '#0e0e10'; c.fillRect(0, 0, Wd, cv.height / S);
+    c.fillStyle = '#ededef'; c.font = '700 30px Inter, system-ui, sans-serif'; c.fillText(title, pad, pad + 26);
+    c.fillStyle = '#8a8a92'; c.font = '500 17px Inter, system-ui, sans-serif'; c.fillText(sub, pad, pad + 58);
+    c.fillStyle = '#5d5d65'; c.font = '500 13px "JetBrains Mono", ui-monospace, monospace'; c.fillText(footerText(), pad, head + bodyH + pad + 20);
+    c.fillStyle = '#45b08c'; c.beginPath(); c.arc(Wd - pad - 6, pad + 18, 6, 0, Math.PI * 2); c.fill();
+    return { cv: cv, c: c, pad: pad, top: head, Wd: Wd };
+  };
+  var saveChart = function (id, title) {
+    var svg = $(id).querySelector('.chart svg'); if (!svg) return;
+    var vb = svg.viewBox.baseVal, clone = svg.cloneNode(true);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); clone.setAttribute('width', vb.width); clone.setAttribute('height', vb.height);
+    var st = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+    st.textContent = 'text{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}.halo{display:none}';
+    clone.insertBefore(st, clone.firstChild);
+    var img = new Image();
+    img.onload = function () {
+      var bw = 1104, bh = Math.round((vb.height * bw) / vb.width);
+      var f = frame(title, SUBS[id] || '', bh);
+      f.c.drawImage(img, f.pad, f.top, bw, bh);
+      finishPng(f.cv, id);
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+  };
+  var saveBonds = function (id, title) {
+    var B = (D.borrowers || []).slice().sort(function (a, b) { return a.price - b.price; });
+    var rowH = 74, f = frame(title, SUBS[id], B.length * rowH + 28), c = f.c, x0 = 640, x1 = 1040;
+    f.top += 28;
+    var px = function (p) { return x0 + ((Math.max(70, Math.min(100, p)) - 70) / 30) * (x1 - x0); };
+    c.font = '500 12px "JetBrains Mono", ui-monospace, monospace'; c.fillStyle = '#5d5d65';
+    [70, 80, 90, 100].forEach(function (v) { c.fillText(v === 100 ? 'par' : String(v), px(v) - 8, f.top - 6); });
+    B.forEach(function (b, i) {
+      var y0 = f.top + i * rowH, below = 100 - b.price, col = below >= 20 ? C.red : below >= 10 ? C.orange : C.amber;
+      c.fillStyle = '#ededef'; c.font = '600 19px Inter, system-ui, sans-serif'; c.fillText(b.borrower, f.pad, y0 + 26);
+      c.fillStyle = '#8a8a92'; c.font = '500 14px Inter, system-ui, sans-serif'; c.fillText(b.instrument + ' · ' + fmtDate(b.date), f.pad, y0 + 48);
+      c.fillStyle = '#1d1d21'; c.fillRect(x0, y0 + 22, x1 - x0, 5);
+      c.globalAlpha = 0.8; c.fillStyle = col; c.fillRect(px(b.price), y0 + 17, x1 - px(b.price), 14); c.globalAlpha = 1;
+      c.fillStyle = '#3a3a40'; c.fillRect(x1, y0 + 10, 1, 28);
+      c.fillStyle = col; c.font = '700 22px "JetBrains Mono", ui-monospace, monospace'; c.fillText(b.price_text, x1 + 22, y0 + 32);
+      c.fillStyle = '#212125'; c.fillRect(f.pad, y0 + rowH - 8, f.Wd - 2 * f.pad, 1);
+    });
+    finishPng(f.cv, id);
+  };
+  document.querySelectorAll('[data-save]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var id = b.getAttribute('data-save'), title = b.getAttribute('data-title');
+      try { if (id === 'c-bonds') saveBonds(id, title); else saveChart(id, title); } catch (e) { console.error(e); }
+    });
+  });
+
+  // ---------- inputs ----------
+  (function () {
+    var host = $('rows');
+    $('live-n').textContent = (IDX.finLive + IDX.astLive) + '/' + scores.length + ' live';
+    [['financing', 'DEBT SIDE', IDX.Fi, IDX.Fb], ['asset', 'GPU SIDE', IDX.Ai, IDX.Ab]].forEach(function (gp) {
+      var h = el('div', 'grp'); h.appendChild(el('span', null, gp[1]));
+      var hb = el('b', null, (gp[0] === 'financing' ? 'FINANCING ' : 'GPU ASSET ') + gp[2] + ' · ' + gp[3].toUpperCase()); hb.style.color = BAND_C[gp[3]]; h.appendChild(hb);
+      host.appendChild(h);
+      scores.filter(function (r) { return r.side === gp[0]; }).sort(function (a, b) { return a.order - b.order; }).forEach(function (r) {
+        var row = el('div', 'row');
+        row.appendChild(el('div', 'r-id', r.id));
+        var main = el('div', 'r-main'); main.append(el('div', 'r-name', r.name), el('div', 'r-inst', r.instrument)); row.appendChild(main);
+        row.appendChild(el('div', 'r-val', r.shown));
+        var ticks = function (cls, n) {
+          var wrap = el('div', cls);
+          for (var i = 0; i < n; i += 1) { var t = el('i'); var mid = (i + 0.5) * (100 / n); if (r.score_exact !== null && mid <= r.score_exact) t.style.background = posColor(mid); wrap.appendChild(t); }
+          return wrap;
+        };
+        var sc = el('div', 'r-score'); sc.appendChild(ticks('mini', 10));
+        var b = el('b', null, r.score_int === null ? '—' : String(r.score_int)); b.style.color = r.band ? BAND_C[r.band] : C.dim; sc.appendChild(b);
+        row.appendChild(sc);
+        row.appendChild(ticks('r-bar', 20));
+        var meta = el('div', 'r-meta');
+        var pill = el('span', 'pill'); var dot = el('i', 'dot' + (r.status === 'carried' ? ' amber' : r.status === 'excluded' ? ' off' : ''));
+        pill.append(dot, r.status === 'fresh' ? 'FRESH' : r.status === 'carried' ? 'CARRIED' : 'EXCLUDED · TOO OLD'); meta.appendChild(pill);
+        meta.appendChild(el('span', null, fmtDate(r.obs_date).toUpperCase()));
+        meta.appendChild(el('span', null, 'GRADE ' + r.grade));
+        if (r.beyond_distress > 0) {
+          var unit = r.unit === 'bp' ? ' bp' : r.unit === 'cents' ? '¢' : r.unit === '%' ? ' pts' : '';
+          var bx = el('span', null, d3.format(',.0f')(r.beyond_distress) + unit + ' PAST THE DISTRESS LINE'); bx.style.color = C.red; meta.appendChild(bx);
+        }
+        var src = el('span'); link(src, r.source + ' ↗', r.url); meta.appendChild(src);
+        row.appendChild(meta);
+        host.appendChild(row);
+      });
+    });
+  })();
+
+  // ---------- tape ----------
+  (function () {
+    var host = $('events');
+    D.context.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).forEach(function (r) {
+      var e = el('div', 'ev');
+      var t = el('time', null, fmtShort(r.date).toUpperCase()); t.dateTime = r.date; e.appendChild(t);
+      e.appendChild(el('p', null, r.item));
+      var s = el('span', 'src'); link(s, r.source + ' ↗', r.url); e.appendChild(s);
+      host.appendChild(e);
+    });
+  })();
+
+  // ---------- method tables ----------
+  (function () {
+    var tb = $('t-anchors');
+    var u = function (r, v) { return r.unit === 'bp' ? d3.format(',')(v) + ' bp' : r.unit === 'cents' ? v + '¢' : r.unit === '$/hr' ? '$' + Number(v).toFixed(2) : r.unit === '%' ? minus(v) + '%' : String(v); };
+    D.inputs.slice().sort(function (a, b) { return a.order - b.order; }).forEach(function (r) {
+      var tr = tb.insertRow();
+      tr.insertCell().textContent = r.name;
+      var c = tr.insertCell(); c.className = 'n'; c.textContent = u(r, r.calm);
+      var x = tr.insertCell(); x.className = 'n'; x.textContent = u(r, r.distress);
+      var w = tr.insertCell(); w.className = 'n'; w.textContent = String(r.window_days);
+      tr.insertCell().textContent = r.grade;
+      tr.insertCell().textContent = r.note;
+    });
+    var tl = $('t-loans');
+    D.loan_prints.forEach(function (r) {
+      var tr = tl.insertRow();
+      tr.insertCell().textContent = r.facility; tr.insertCell().textContent = r.price_text; tr.insertCell().textContent = r.kind;
+      var dt = tr.insertCell(); dt.textContent = fmtDate(r.date); dt.style.whiteSpace = 'nowrap';
+      link(tr.insertCell(), r.source, r.url);
+    });
+    var ts = $('t-sens'); var f = d3.format('.1f');
+    var sf = function (v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + f(Math.abs(v)); };
+    D.sensitivity.forEach(function (r) {
+      var tr = ts.insertRow();
+      tr.insertCell().textContent = r.scenario;
+      [r.financing, r.asset].forEach(function (v) { var c = tr.insertCell(); c.className = 'n'; c.textContent = f(v); });
+      var g = tr.insertCell(); g.className = 'n'; g.textContent = sf(r.gap);
+      var ch = tr.insertCell(); ch.className = 'n' + (r.change > 0 ? ' pos' : r.change < 0 ? ' neg' : ''); ch.textContent = r.change === 0 ? '0.0' : sf(r.change);
+    });
+  })();
+
+  // ---------- live board (served by /api/live and /api/gpu on Vercel; hidden when unavailable) ----------
+  var LIVE = { data: null, tick: [] };
+  var HLREF = {};
+
+  // ---------- "Live right now": four tiles, an insight and the latest AI-name trades (context, not the score) ----------
+  var PULSE = { at: null, prev: {} };
+  var renderPulse = function () {
+    if (!$('t-odds')) return;
+    var j = LIVE.data, cds = typeof CDSD !== 'undefined' ? CDSD : null, gpu = LIVE.gpu;
+    var arrow = function (d) { return d > 0 ? '▲ ' : d < 0 ? '▼ ' : '± '; };
+    var setT = function (id, v, n, vc, c, cc, h) {
+      var t = $(id), tv = t.querySelector('.tv'), tc = t.querySelector('.tc');
+      var prev = PULSE.prev[id];
+      tv.textContent = v; tv.style.color = vc || C.fg;
+      if (prev !== undefined && n !== prev) { tv.classList.remove('fl-up', 'fl-dn'); void tv.offsetWidth; tv.classList.add(n > prev ? 'fl-up' : 'fl-dn'); }
+      PULSE.prev[id] = n;
+      tc.textContent = c || ''; tc.style.color = cc || C.muted;
+      if (h) t.querySelector('.th').textContent = h;
+    };
+    var pm = j && j.polymarket && j.polymarket.markets && j.polymarket.markets[0];
+    if (pm && typeof pm.yes === 'number') {
+      var hist = j.polymarket.history_first_market || [], wkAgo = new Date(Date.now() - 7 * DAY).toISOString().slice(0, 10);
+      var w0 = hist.filter(function (h) { return h.date <= wkAgo; }).pop();
+      var d = w0 ? (pm.yes - w0.p) * 100 : null;
+      $('t-odds-y').textContent = String(pm.deadline || '').slice(0, 4);
+      setT('t-odds', (pm.yes * 100).toFixed(pm.yes < 0.1 ? 1 : 0) + '%', pm.yes, C.fg, d === null ? '' : arrow(d) + Math.abs(d).toFixed(1) + ' pts this week', d > 0 ? C.red : C.green);
+    }
+    if (cds && Array.isArray(cds.entities)) {
+      [['CRWV', 't-crwv', 1], ['ORCL', 't-orcl', 2]].forEach(function (k) {
+        var e = cds.entities.filter(function (x) { return x.id === k[0] && x.latest; })[0]; if (!e) return;
+        var pv = e.series.length > 1 ? e.series[e.series.length - 2] : null, dd = pv ? (e.latest.bp - pv.bp) / 100 : null;
+        var hint = 'Per $100, 5-yr CDS · ' + (e.latest.intraday ? 'today' : fmtShort(e.latest.date));
+        if (k[0] === 'ORCL') {
+          var yr = new Date(+asOf - 365 * DAY), old = seriesPts('orcl').filter(function (q) { return Math.abs(q.t - yr) <= 45 * DAY; }).sort(function (a, b) { return Math.abs(a.t - yr) - Math.abs(b.t - yr); })[0];
+          if (old) hint = 'Was ' + (old.value / 100).toFixed(2) + '% a year ago';
+        }
+        var rt = swapRating(cds, k[0], e.latest.bp);
+        if (rt && rt.agency) hint = 'Priced like ' + rt.implied + ', rated ' + rt.agency + ' · ' + hint.charAt(0).toLowerCase() + hint.slice(1);
+        setT(k[1], (e.latest.bp / 100).toFixed(k[2]) + '%', e.latest.bp, e.latest.bp >= 1000 ? C.red : e.latest.bp >= 250 ? C.amber : C.fg,
+          dd === null ? '' : arrow(dd) + Math.abs(dd).toFixed(k[2]) + ' pts vs ' + fmtShort(pv.date), dd > 0 ? C.red : C.green, hint);
+      });
+    }
+    var hl = j && j.hyperliquid && (j.hyperliquid.rows || []).filter(function (r) { return r.symbol === 'CRWV'; })[0];
+    if (hl) {
+      var lp = LIVE.perp && LIVE.perp.CRWV, mk = lp ? lp.mark : Number(hl.mark), chg = lp ? lp.change : hl.change_24h;
+      setT('t-perp', '$' + mk.toFixed(2), mk, C.fg, (chg < 0 ? '−' : '+') + Math.abs(chg * 100).toFixed(1) + '% in 24h · ticking', chg < 0 ? C.red : C.green);
+    }
+    // Insight: a real pattern from today's tape when there is one, otherwise the index's own headline fact.
+    var ins = $('insight'), td = LIVE.tapeData, today = new Date().toISOString().slice(0, 10), pair = null;
+    var cw = td && Array.isArray(td.trades) ? td.trades.filter(function (x) { return x.key === 'CRWV' && x.implied_spread_bp != null && String(x.executed).slice(0, 10) === today; }) : [];
+    cw.forEach(function (a) { cw.forEach(function (b) { if (!pair && a.tenor_y < b.tenor_y && a.implied_spread_bp > b.implied_spread_bp + 10) pair = [a, b]; }); });
+    ins.replaceChildren();
+    if (pair) {
+      var yrs = function (t) { return (Math.round(t * 2) / 2) + ' years'; };
+      ins.appendChild(el('b', null, 'Unusual today: '));
+      ins.append('insuring CoreWeave for ' + yrs(pair[0].tenor_y) + ' costs more than for ' + yrs(pair[1].tenor_y) + ' (about ' + (pair[0].implied_spread_bp / 100).toFixed(1) + '% vs ' + (pair[1].implied_spread_bp / 100).toFixed(1) + '% a year). Markets price it that way when the worry is the near term.');
+    } else {
+      var f1 = input('F1'), a1 = input('A1');
+      ins.appendChild(el('b', null, 'The divergence: '));
+      ins.append('on ' + fmtShort(f1.obs_date) + ', CoreWeave\u2019s 2032 bonds fell to ' + f1.price + '\u00a2 on the dollar, their lowest since issue, while H100 rent rose to $' + Number(a1.raw).toFixed(2) + ' an hour, its highest since early 2025.');
+    }
+    // Latest trades on AI names, from the swap tape.
+    if (td && Array.isArray(td.trades)) {
+      var ai = td.trades.filter(function (x) { return x.ai; }).slice(0, 4), host = $('mt-rows');
+      if (ai.length) {
+        $('mtape').hidden = false; host.replaceChildren();
+        ai.forEach(function (x) {
+          var r = el('div', 'mt' + (PULSE.seenAi && !PULSE.seenAi[x.id] ? ' new' : ''));
+          var ag = el('span', 'a'); ag.setAttribute('data-ago', x.published); ag.setAttribute('data-plain', ''); r.appendChild(ag);
+          r.appendChild(el('span', 'n' + (x.index_name ? ' idx' : ''), x.entity));
+          r.appendChild(el('span', 'tn', x.tenor_y == null ? '' : (Math.round(x.tenor_y * 2) / 2) + ' years'));
+          r.appendChild(el('span', 'p', x.implied_spread_bp != null ? '\u2248' + (x.implied_spread_bp / 100).toFixed(1) + '% a year' : x.spread_bp != null ? (x.spread_bp / 100).toFixed(2) + '% a year' : x.size + ' traded'));
+          host.appendChild(r);
+        });
+        PULSE.seenAi = PULSE.seenAi || {}; ai.forEach(function (x) { PULSE.seenAi[x.id] = 1; });
+      }
+    }
+    var ts = [j && j.updated, gpu && gpu.updated, td && td.updated].map(function (x) { return Date.parse(x); }).filter(function (x) { return !isNaN(x); });
+    PULSE.at = ts.length ? Math.max.apply(null, ts) : null;
+    $('pulse-label').textContent = LIVE.snapshot ? 'Snapshot' : 'Live right now';
+    $('pulse-dot').classList.toggle('snap', !!LIVE.snapshot);
+    tickAge();
+  };
+  var tickAge = function () {
+    var a = $('pulse-age'); if (!a || !PULSE.at) return;
+    var s = Math.max(0, Math.round((Date.now() - PULSE.at) / 1000));
+    a.textContent = LIVE.snapshot ? '(' + d3.utcFormat('%-d %b %H:%M UTC')(new Date(PULSE.at)) + ')' : s < 90 ? 'Updated ' + s + 's ago.' : 'Updated ' + d3.utcFormat('%H:%M UTC')(new Date(PULSE.at)) + '.';
+  };
+  // ---------- live chrome: UTC clock, "x ago" stamps, next-check countdowns. All true; nothing is simulated. ----------
+  var LIVEON = /^https?:/.test(location.protocol) && !/^\/e\//.test(location.pathname);
+  var NEXT = {};
+  var agoText = function (ms) {
+    var s = Math.max(0, Math.round((Date.now() - ms) / 1000));
+    if (s < 60) return s + 'S AGO';
+    var m = Math.floor(s / 60); if (m < 60) return m + 'M ' + String(s % 60).padStart(2, '0') + 'S AGO';
+    return Math.floor(m / 60) + 'H ' + String(m % 60).padStart(2, '0') + 'M AGO';
+  };
+  var mmss = function (ms) { var s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  var tickChrome = function () {
+    var now = Date.now(), clk = $('clk');
+    if (clk) clk.textContent = d3.utcFormat('%H:%M:%S')(new Date(now));
+    var nr = $('next-read');
+    if (nr && LIVEON) {
+      // Weekly reading: Fridays after the US close (21:00 UTC).
+      var dn = new Date(now), t = Date.UTC(dn.getUTCFullYear(), dn.getUTCMonth(), dn.getUTCDate(), 21) + ((5 - dn.getUTCDay() + 7) % 7) * DAY;
+      if (t <= now) t += 7 * DAY;
+      var left = Math.floor((t - now) / 1000), dd = Math.floor(left / 86400), hh = Math.floor(left % 86400 / 3600), mi = Math.floor(left % 3600 / 60), se = left % 60;
+      var p2 = function (n) { return String(n).padStart(2, '0'); };
+      nr.textContent = d3.utcFormat('%a %-d %b')(new Date(t)) + ' · in ' + (dd ? dd + 'd ' : '') + p2(hh) + ':' + p2(mi) + ':' + p2(se);
+    }
+    document.querySelectorAll('[data-ago]').forEach(function (n) {
+      var t = Date.parse(n.getAttribute('data-ago')); if (isNaN(t)) return;
+      if (n.hasAttribute('data-plain')) { var sec = Math.max(0, Math.round((now - t) / 1000)), mn = Math.floor(sec / 60); n.textContent = sec < 60 ? sec + 's ago' : mn < 60 ? mn + ' min ago' : Math.floor(mn / 60) + ' h ' + (mn % 60) + ' min ago'; return; }
+      var a = agoText(t); n.textContent = n.hasAttribute('data-short') ? a.replace(' AGO', '') : a;
+    });
+    Object.keys(NEXT).forEach(function (k) { var st = $(k + '-st'); if (st) st.textContent = agoText(NEXT[k].at).toLowerCase(); });
+    Object.keys(NEXT).forEach(function (k) {
+      var x = NEXT[k], txt = $(k + '-next'), bar = $(k + '-bar'), e2 = now - x.at; if (!txt) return;
+      txt.textContent = x.label + ' ' + agoText(x.at) + ' · NEXT ' + mmss(x.every - e2);
+      if (bar) bar.style.width = Math.min(100, (e2 / x.every) * 100) + '%';
+    });
+    tickAge();
+  };
+  var markCheck = function (key, every, label) { NEXT[key] = { at: Date.now(), every: every, label: label }; var b = $(key + '-bar'); if (b) { b.style.transition = 'none'; b.style.width = '0'; void b.offsetWidth; b.style.transition = ''; } tickChrome(); };
+  if (LIVEON && $('nav-clock')) $('nav-clock').hidden = false;
+  setInterval(tickChrome, 1000);
+
+  // ---------- perps tick every few seconds, straight from Hyperliquid (real mids; flashes only when a price moves) ----------
+  (function () {
+    if (!LIVEON || !window.fetch) return;
+    var busy = false, EVERY = 4000;
+    var poll = function () {
+      var syms = Object.keys(HLREF); if (busy || document.hidden || !syms.length) return;
+      var dexes = {}; syms.forEach(function (k) { dexes[HLREF[k].coin.split(':')[0]] = 1; });
+      busy = true;
+      Promise.all(Object.keys(dexes).map(function (dx) {
+        return fetch('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: 'allMids', dex: dx }) })
+          .then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
+      })).then(function (res) {
+        var mids = {}; res.forEach(function (o) { Object.assign(mids, o || {}); });
+        var got = false, crwv = false;
+        syms.forEach(function (sym) {
+          var h = HLREF[sym], m = Number(mids[h.coin]); if (!(m > 0)) return;
+          got = true;
+          var chg = h.prev > 0 ? m / h.prev - 1 : 0;
+          LIVE.perp = LIVE.perp || {}; LIVE.perp[sym] = { mark: m, change: chg };
+          if (m === h.mark) return;
+          var up = m > h.mark; h.mark = m; if (sym === 'CRWV') crwv = true;
+          h.px.textContent = '$' + m.toFixed(2);
+          h.px.classList.remove('fl-up', 'fl-dn'); void h.px.offsetWidth; h.px.classList.add(up ? 'fl-up' : 'fl-dn');
+          var col = chg < 0 ? C.red : C.green;
+          h.ch.style.color = col; h.bar.style.background = col; h.bar.style.width = Math.round(Math.min(1, Math.abs(chg) / (h.maxc || 0.01)) * 60) + 'px';
+          if (h.ch.lastChild && h.ch.lastChild.nodeType === 3) h.ch.lastChild.nodeValue = (chg < 0 ? '−' : '+') + (Math.abs(chg) * 100).toFixed(1) + '%';
+        });
+        if (got) markCheck('hl', EVERY, 'PRICED');
+        if (crwv) renderPulse();
+      }).then(function () { busy = false; }, function () { busy = false; });
+    };
+    setInterval(poll, EVERY);
+  })();
+
+  // ---------- simple (default) vs advanced view: the advanced view moves the real live cards into a dense terminal grid ----------
+  var VIEW = { adv: false, homes: {} };
+  var ADV_COLS = { 'adv-a': ['c-gap', 'c-poly'], 'adv-b': ['c-dtcc', 'c-swaps'], 'adv-c': ['c-tape', 'c-live', 'c-pendle'] };
+  var setView = function (adv, quiet) {
+    if (!$('advv') || adv === VIEW.adv) return;
+    VIEW.adv = adv;
+    var order = [];
+    Object.keys(ADV_COLS).forEach(function (col) { ADV_COLS[col].forEach(function (id) { order.push([col, id]); }); });
+    if (adv) {
+      order.forEach(function (x) { var n = $(x[1]); if (!n) return; VIEW.homes[x[1]] = { parent: n.parentNode, next: n.nextSibling }; $(x[0]).appendChild(n); });
+    } else {
+      order.slice().reverse().forEach(function (x) { var n = $(x[1]), h = VIEW.homes[x[1]]; if (!n || !h) return; h.parent.insertBefore(n, h.next && h.next.parentNode === h.parent ? h.next : null); });
+    }
+    $('advv').hidden = !adv;
+    document.body.classList.toggle('adv', adv);
+    $('v-simple').setAttribute('aria-pressed', String(!adv)); $('v-adv').setAttribute('aria-pressed', String(adv));
+    try { localStorage.setItem('acsi-view', adv ? 'advanced' : 'simple'); } catch (e) {}
+    try { history.replaceState(null, '', adv ? '?view=advanced' + location.hash : location.pathname + location.hash); } catch (e) {}
+    if (typeof drawAll === 'function') setTimeout(drawAll, 30);
+    if (!quiet) window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  (function () {
+    if (!$('advv')) return;
+    $('v-simple').addEventListener('click', function () { setView(false); });
+    $('v-adv').addEventListener('click', function () { setView(true); });
+    $('v-adv2').addEventListener('click', function () { setView(true); });
+    $('v-back').addEventListener('click', function () { setView(false); });
+    document.addEventListener('keydown', function (e) {
+      if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '') || (e.target && e.target.isContentEditable)) return;
+      var k = (e.key || '').toLowerCase();
+      if (k === 'v') setView(!VIEW.adv);
+      else if (VIEW.adv && k === 's' && $('share-x')) $('share-x').click();
+      else if (VIEW.adv && k === 'c' && $('share-copy')) $('share-copy').click();
+      else if (VIEW.adv && k === 'd' && $('dl')) $('dl').click();
+    });
+    var want = /[?&]view=advanced\b/.test(location.search);
+    if (!want) { try { want = localStorage.getItem('acsi-view') === 'advanced'; } catch (e) {} }
+    if (want && LIVEON) setView(true, true);
+  })();
+
+  // ---------- share: X post, copy link, card image ----------
+  (function () {
+    if (!$('share-x')) return;
+    if (/^\/e\//.test(location.pathname) || !/^https?:/.test(location.protocol)) { $('sharebar').hidden = true; ['mshare', 'nav-share'].forEach(function (id) { if ($(id)) $(id).hidden = true; }); return; }
+    ['nav-share', 'm-share'].forEach(function (id) { if ($(id)) $(id).addEventListener('click', function () { $('share-x').click(); }); });
+    if ($('m-copy')) $('m-copy').addEventListener('click', function () { var b = this; $('share-copy').click(); b.textContent = 'Link copied'; setTimeout(function () { b.textContent = 'Copy link'; }, 1800); });
+    var p2 = function (n) { return String(n).padStart(2, '0'); };
+    var shareUrl = function () { var d = new Date(); return location.origin + '/s/' + d.getUTCFullYear() + p2(d.getUTCMonth() + 1) + p2(d.getUTCDate()) + '-' + p2(d.getUTCHours()) + p2(d.getUTCMinutes()); };
+    var shareText = function () {
+      var L = LIVEIDX;
+      var t = L
+        ? 'AI Credit Stress Index, live ' + d3.utcFormat('%-d %b')(new Date()) + ': debt stress ' + L.F.toFixed(1) + ', GPU stress ' + IDX.A.toFixed(1) + '. Gap ' + signed1(L.G) + ': ' + L.state.toLowerCase() + '.'
+        : 'AI Credit Stress Index, ' + fmtShort(ED.as_of) + ' reading: debt ' + IDX.Fb.toLowerCase() + ' at ' + IDX.Fi + ', GPUs ' + IDX.Ab.toLowerCase() + ' at ' + IDX.Ai + '. Gap ' + gapText() + ': ' + IDX.state.toLowerCase() + '.';
+      var pm = LIVE.data && LIVE.data.polymarket && LIVE.data.polymarket.markets && LIVE.data.polymarket.markets[0];
+      if (pm && !LIVE.snapshot) t += '\n\nLive: Polymarket gives ' + Math.round(pm.yes * 100) + '% odds that CoreWeave announces bankruptcy by end-' + String(pm.deadline).slice(0, 4) + '.';
+      return t;
+    };
+    $('share-x').addEventListener('click', function () {
+      window.open('https://x.com/intent/post?text=' + encodeURIComponent(shareText()) + '&url=' + encodeURIComponent(shareUrl()), '_blank', 'noopener');
+    });
+    $('share-copy').addEventListener('click', function () {
+      var b = this, u = shareUrl();
+      var done = function () { b.textContent = 'Link copied'; setTimeout(function () { b.textContent = 'Copy link'; }, 1800); };
+      var legacy = function () { var ta = el('textarea'); ta.value = u; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} ta.remove(); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(done, legacy); else legacy();
+    });
+  })();
+  var spark = function (host, pts, color, fmt, opts) {
+    host.replaceChildren();
+    if (!pts || pts.length < 2) return;
+    opts = opts || {};
+    var W = Math.max(200, host.clientWidth), H = 70, m = { l: 2, r: 56, t: 10, b: 16 };
+    var x = d3.scaleUtc(d3.extent(pts, function (p) { return p.t; }), [m.l, W - m.r]);
+    var ext = d3.extent(pts, function (p) { return p.v; }); var pad = (ext[1] - ext[0]) * 0.15 || Math.abs(ext[1]) * 0.1 || 1;
+    var y = d3.scaleLinear([ext[0] - pad, ext[1] + pad], [H - m.b, m.t]);
+    var svg = d3.select(host).append('svg').attr('viewBox', '0 0 ' + W + ' ' + H).attr('height', H);
+    var gid = 'sp-' + host.id;
+    var lg = svg.append('defs').append('linearGradient').attr('id', gid).attr('x1', 0).attr('x2', 0).attr('y1', 0).attr('y2', 1);
+    lg.append('stop').attr('offset', 0).attr('stop-color', color).attr('stop-opacity', 0.22);
+    lg.append('stop').attr('offset', 1).attr('stop-color', color).attr('stop-opacity', 0);
+    svg.append('path').datum(pts).attr('fill', 'url(#' + gid + ')').attr('d', d3.area().x(function (p) { return x(p.t); }).y0(H - m.b).y1(function (p) { return y(p.v); }));
+    svg.append('path').datum(pts).attr('fill', 'none').attr('stroke', color).attr('stroke-width', 2).attr('stroke-linejoin', 'round').attr('d', d3.line().x(function (p) { return x(p.t); }).y(function (p) { return y(p.v); }));
+    var peak = pts.reduce(function (a, b) { return b.v > a.v ? b : a; });
+    if (opts.peak && peak !== pts[pts.length - 1]) {
+      svg.append('circle').attr('cx', x(peak.t)).attr('cy', y(peak.v)).attr('r', 3).attr('fill', '#111114').attr('stroke', color).attr('stroke-width', 1.5);
+      svg.append('text').attr('x', x(peak.t)).attr('y', y(peak.v) - 6).attr('text-anchor', 'middle').attr('fill', color).style('font', '600 10px "JetBrains Mono", ui-monospace, monospace').text('peak ' + fmt(peak.v) + ' · ' + d3.utcFormat('%-d %b')(peak.t));
+    }
+    var l = pts[pts.length - 1];
+    svg.append('circle').attr('class', 'halo').attr('cx', x(l.t)).attr('cy', y(l.v)).attr('r', 4.5).attr('fill', color);
+    svg.append('circle').attr('cx', x(l.t)).attr('cy', y(l.v)).attr('r', 4.5).attr('fill', color).attr('stroke', '#111114').attr('stroke-width', 1.5);
+    var tx = W - m.r + 8, txt = fmt(l.v), w = tw(txt, MONO) + 12;
+    svg.append('rect').attr('x', tx).attr('y', y(l.v) - 9.5).attr('width', w).attr('height', 19).attr('rx', 4).attr('fill', color);
+    svg.append('text').attr('x', tx + 6).attr('y', y(l.v) + 3.8).attr('fill', '#0b0b0c').style('font', MONO).text(txt);
+    [[pts[0].t, 'start'], [l.t, 'end']].forEach(function (d) {
+      svg.append('text').attr('x', x(d[0])).attr('y', H - 2).attr('text-anchor', d[1]).attr('fill', C.dim).style('font-size', '10px').style('font-family', 'var(--mono)').text(d3.utcFormat('%-d %b')(d[0]));
+    });
+  };
+  var showLiveBoard = function () { $('live').hidden = false; };
+  var stampUpdated = function (iso) {
+    var t = new Date(iso); if (isNaN(t)) return;
+    $('lv-upd').textContent = (LIVE.snapshot ? 'SNAPSHOT · ' + d3.utcFormat('%-d %b %H:%M UTC')(t) : 'LIVE · ' + d3.utcFormat('%H:%M UTC')(t));
+  };
+  var drawLiveSparks = function () {
+    var j = LIVE.data; if (!j) return;
+    if (j.polymarket && j.polymarket.history_first_market && j.polymarket.history_first_market.length > 1) {
+      spark($('pm-spark'), j.polymarket.history_first_market.map(function (h) { return { t: new Date(h.date + 'T00:00:00Z'), v: h.p * 100 }; }), C.amber, function (v) { return v.toFixed(1) + '%'; }, { peak: true });
+    }
+    if (j.pendle && j.pendle.premium_history && j.pendle.premium_history.length > 1) {
+      spark($('pd-spark'), j.pendle.premium_history.map(function (h) { return { t: new Date(h.date + 'T00:00:00Z'), v: h.bp }; }), C.orange, function (v) { return (v >= 0 ? '+' : '−') + Math.abs(Math.round(v)) + ' bp'; }, { peak: true });
+    }
+  };
+  var renderLive = function (j) {
+    if (!j) return;
+    LIVE.data = j; var tick = [], any = false, f0 = d3.format(',.0f'), pct = function (v, d) { return (v * 100).toFixed(d === undefined ? 1 : d) + '%'; };
+    var pm = j.polymarket;
+    if (pm && pm.resolved_yes) { any = true; $('c-poly').hidden = false; $('pm-num').textContent = 'Resolved YES'; }
+    else if (pm && pm.markets && pm.markets.length) {
+      any = true; $('c-poly').hidden = false;
+      var m0 = pm.markets[0];
+      $('pm-num').textContent = pct(m0.yes);
+      var hist = pm.history_first_market || [];
+      var wk = hist.filter(function (h) { return Date.parse(h.date) <= Date.now() - 7 * DAY; }).pop();
+      var pc = $('pm-chg');
+      if (wk) { var up = m0.yes > wk.p; pc.textContent = (up ? '▲ from ' : '▼ from ') + pct(wk.p) + ' on ' + fmtShort(wk.date); pc.style.color = up ? C.red : C.green; pc.style.fontSize = '14px'; }
+      var deadline = m0.deadline || new Date(Date.parse(m0.end_date + 'T00:00:00Z') - DAY).toISOString().slice(0, 10);
+      $('pm-desc').textContent = 'chance CoreWeave announces bankruptcy by ' + fmtDate(deadline) + ' (mid of the order book, bid ' + pct(m0.bid) + ' / ask ' + pct(m0.ask) + ')';
+      var lad = $('pm-ladder'); lad.replaceChildren();
+      pm.markets.forEach(function (mk) {
+        var r = el('div', 'lv-row'); r.appendChild(el('span', null, 'By ' + fmtDate(mk.deadline || mk.end_date)));
+        r.appendChild(el('span', 'k', mk.implied_spread_bp ? '≈ ' + f0(mk.implied_spread_bp) + ' bp/yr implied' : ''));
+        r.appendChild(el('b', null, pct(mk.yes))); lad.appendChild(r);
+      });
+      var note = $('pm-note'); note.replaceChildren();
+      var far = pm.markets[pm.markets.length - 1];
+      note.append('Rough conversion at 40% recovery: about ' + f0(m0.implied_spread_bp) + ' bp a year to ' + String(m0.deadline || m0.end_date).slice(0, 4) + (far !== m0 ? ', ' + f0(far.implied_spread_bp) + ' bp a year to ' + String(far.deadline || far.end_date).slice(0, 4) : '') + '. Not one-for-one with CDS: the trigger is bankruptcy only, the odds are real-world rather than risk-neutral, and the stake isn\u2019t discounted. Thin market: $' + f0(m0.liquidity_usd) + ' of liquidity, so one trader can move it. ');
+      link(note, 'Polymarket ↗', pm.url);
+      tick.push({ s: 'CoreWeave bankruptcy odds, ' + String(m0.deadline || m0.end_date).slice(0, 4), v: pct(m0.yes), c: wk ? (m0.yes > wk.p ? '▲ ' : '▼ ') + (Math.abs(m0.yes - wk.p) * 100).toFixed(1) + ' pts this week' : null, cc: wk && m0.yes > wk.p ? C.red : C.green, n: 'Polymarket' });
+    }
+    var pd = j.pendle, sf = j.sofr;
+    if (pd && pd.vault && isFinite(pd.vault.implied_apy)) {
+      any = true; $('c-pendle').hidden = false;
+      var hasPrem = pd.premium_bp !== null && pd.premium_bp !== undefined;
+      var sgn = function (v) { return (v >= 0 ? '+' : '−') + f0(Math.abs(v)) + ' bp'; };
+      $('pd-num').textContent = hasPrem ? sgn(pd.premium_bp) : (pd.vault_over_sofr_bp !== undefined ? sgn(pd.vault_over_sofr_bp) : pct(pd.vault.implied_apy, 2));
+      var dc = $('pd-chg'); dc.textContent = '';
+      var recent = (pd.premium_history || []).filter(function (h) { return Date.parse(h.date) >= Date.now() - 10 * DAY; });
+      var peak = recent.reduce(function (a, b) { return !a || b.bp > a.bp ? b : a; }, null);
+      if (hasPrem && peak && peak.bp - pd.premium_bp >= 25) { dc.textContent = 'this week\u2019s high ' + sgn(peak.bp) + ' on ' + fmtShort(peak.date); dc.style.color = C.orange; dc.style.fontSize = '14px'; }
+      $('pd-desc').textContent = hasPrem
+        ? 'extra fixed yield the market wants for holding USD.AI’s GPU-loan vault (PT-sUSDai, ' + pct(pd.vault.implied_apy, 2) + ') rather than the same protocol’s plain dollar (PT-USDai, ' + pct(pd.plain.implied_apy, 2) + '), both to ' + fmtDate(pd.expiry)
+        : 'implied fixed rate on USD.AI’s GPU-loan vault (PT-sUSDai) to ' + fmtDate(pd.expiry);
+      var pn = $('pd-note'); pn.replaceChildren();
+      if (pd.vault_over_sofr_bp !== undefined && sf) pn.append('Vault rate over SOFR (' + pct(sf.rate, 2) + ', simple Act/360): ' + sgn(pd.vault_over_sofr_bp) + '; most of that is incentive points and liquidity, which is why the headline compares two tokens of the same protocol. ');
+      pn.append('Thin markets: $' + (pd.vault.liquidity_usd / 1e6).toFixed(1) + 'm in the vault market' + (pd.plain ? ', $' + f0(pd.plain.liquidity_usd / 1000) + 'k in the plain one' : '') + '. Read the moves, not the level. ');
+      link(pn, 'Pendle ↗', pd.vault.url); if (sf) { pn.append(' · '); link(pn, 'SOFR, NY Fed ↗', sf.url); }
+      if (hasPrem) tick.push({ s: 'GPU-loan premium, onchain', v: sgn(pd.premium_bp), c: peak && peak.bp - pd.premium_bp >= 25 ? 'peak ' + sgn(peak.bp) + ' ' + fmtShort(peak.date) : null, cc: C.orange, n: 'Pendle' });
+    }
+    var hl = j.hyperliquid;
+    if (hl && hl.rows && hl.rows.length) {
+      HLREF = {};
+      any = true; $('c-tape').hidden = false;
+      var host = $('hl-rows'); host.replaceChildren();
+      var maxc = d3.max(hl.rows, function (r) { return Math.abs(r.change_24h || 0); }) || 0.01;
+      hl.rows.forEach(function (r) {
+        var row = el('div', 'hl'); row.appendChild(el('span', 'sym', r.symbol)); row.appendChild(el('span', 'nm', r.name));
+        var prevDay = Number(r.mark) / (1 + (r.change_24h || 0)), lp = LIVE.perp && LIVE.perp[r.symbol];
+        var mk = lp ? lp.mark : Number(r.mark);
+        var pxs = el('span', 'px', '$' + mk.toFixed(2)); row.appendChild(pxs);
+        var c = el('span', 'ch'); var bar = el('i'); var ch = lp ? lp.change : (r.change_24h || 0), col = ch < 0 ? C.red : C.green;
+        bar.style.width = Math.round((Math.abs(ch) / maxc) * 60) + 'px'; bar.style.background = col; c.style.color = col;
+        c.append(bar, (ch < 0 ? '−' : '+') + (Math.abs(ch) * 100).toFixed(1) + '%'); row.appendChild(c); host.appendChild(row);
+        HLREF[r.symbol] = { px: pxs, ch: c, bar: bar, prev: prevDay, mark: mk, coin: (r.venue || 'xyz') + ':' + r.symbol, maxc: maxc };
+        if (r.symbol === 'CRWV') tick.push({ s: 'CoreWeave 24/7', v: '$' + Number(r.mark).toFixed(2), c: (ch < 0 ? '▼ ' : '▲ ') + (Math.abs(ch) * 100).toFixed(1) + '% 24h', cc: col });
+      });
+      var hn = $('hl-note'); hn.replaceChildren();
+      hn.append('Onchain perpetual futures on Hyperliquid (HIP-3) that trade around the clock, including when Nasdaq is closed. Change is versus 24 hours ago. ');
+      var dead = (hl.gpu_rent_perps || []).filter(function (g) { return g.delisted; });
+      if (dead.length) hn.append('The onchain H100 rent perps (' + dead.map(function (g) { return g.symbol; }).join(', ') + ') are delisted with no open interest; last marks ' + dead.map(function (g) { return '$' + Number(g.last_mark).toFixed(2); }).join(' and ') + '. ');
+      link(hn, 'Hyperliquid ↗', hl.url);
+    }
+    if (any) { showLiveBoard(); stampUpdated(j.updated); drawLiveSparks(); }
+    LIVE.tick = tick;
+    if (tick.length || LIVE.cdsTick) renderTicker((LIVE.cdsTick || []).concat(tick).concat(TICK_BASE));
+    renderPulse();
+  };
+  var showHeadlineUnavailable = function (quality) {
+    LIVEIDX = null; document.body.classList.remove('is-live');
+    $('gap-num').textContent = gapText(); $('gap-state').textContent = IDX.state;
+    $('ey-t').textContent = 'Weekly edition'; $('k-method').textContent = ED.method; $('lv-dot').className = 'ldot off';
+    [['fin',IDX.F],['gpu',IDX.A]].forEach(function(item){
+      var k=item[0],v=item[1]; $('m-'+k).textContent=v===null?'—':Math.round(v);
+      $('m-'+k+'-b').textContent=v===null?'Insufficient data':band(v);
+      $('m-'+k+'-bar').style.width=v===null?'0%':Math.min(100,Math.max(1.5,v))+'%';
+    });
+    $('gap-lbl').textContent = 'STRESS GAP · WEEKLY ' + ED.as_of;
+    $('lv-chg').hidden = true; $('lv-strip').hidden = true; $('lv-why').replaceChildren();
+    $('wk-close-w').hidden = false;
+    var reason = quality && quality.reasons && quality.reasons[0] && quality.reasons[0].message;
+    $('wk-close-w').textContent = 'Current headline inputs unavailable. ' + (reason ? reason + ' ' : '') + 'Showing frozen weekly edition ' + ED.as_of + ' · ' + ED.method + '. ';
+    renderTicker((LIVE.cdsTick || []).concat(LIVE.tick || []).concat(TICK_BASE));
+  };
+  // Loader: same-origin API; falls back to an embedded, clearly labelled snapshot (used by offline previews only).
+  var SNAP = window.ACSI_SNAPSHOT || null;
+  var getLive = function (path, cb) {
+    var fallback = function () { if (SNAP && SNAP[path]) { LIVE.snapshot = true; cb(SNAP[path]); } else if (path === '/api/cds') showHeadlineUnavailable(); else if (path === '/api/trace') renderTraceBasket({daily:[],universe:[],status:{quality_status:'unavailable',warnings:['Bond source unavailable.']}}); };
+    if (/^\/e\//.test(location.pathname)) return; // frozen editions: no live data
+    if (!/^https?:/.test(location.protocol) || !window.fetch) { fallback(); return; }
+    var ctrl = window.AbortController ? new AbortController() : null;
+    if (ctrl) setTimeout(function () { ctrl.abort(); }, 12000);
+    fetch(path, ctrl ? { signal: ctrl.signal } : {}).then(function (r) { return r.ok || path === '/api/cds' ? r.json() : null; }).then(function (j) { if (j) { LIVE.snapshot = false; cb(j); } else fallback(); }).catch(fallback);
+  };
+
+  // Swap-implied rating from the grid /api/cds returns (Groundbreaker's, after Moody's Market Implied Ratings):
+  // the rating whose median 5-year CDS is closest on a log scale, next to S&P's rating.
+  function swapRating(j, id, bp) {
+    var g = j && j.rating_grid, a = g && g.anchors_bp;
+    if (!a || !a.length || !(bp > 0)) return null;
+    var i = 0; while (i < a.length - 1 && bp > Math.sqrt(a[i][1] * a[i + 1][1])) i += 1;
+    var ag = (g.agency || []).filter(function (x) { return x.id === id; })[0];
+    var ix = function (s) { for (var k = 0; k < a.length; k += 1) if (a[k][0] === s) return k; return -1; };
+    return { implied: a[i][0] + (bp > a[a.length - 1][1] ? ' or lower' : ''), agency: ag ? ag.rating : null, by: ag ? ag.by : null, notches: ag && ix(ag.rating) >= 0 ? i - ix(ag.rating) : null };
+  }
+
+  // DTCC public swap tape: daily 5-year CDS levels
+  var CDSD = null;
+  var miniSpark = function (host, pts, color) {
+    host.replaceChildren(); if (!pts || pts.length < 2) return;
+    var W = Math.max(120, host.clientWidth), H = 30;
+    var x = d3.scaleUtc(d3.extent(pts, function (p) { return p.t; }), [2, W - 6]);
+    var e = d3.extent(pts, function (p) { return p.v; }), pad = (e[1] - e[0]) * 0.2 || 5;
+    var y = d3.scaleLinear([e[0] - pad, e[1] + pad], [H - 3, 3]);
+    var svg = d3.select(host).append('svg').attr('viewBox', '0 0 ' + W + ' ' + H);
+    svg.append('path').datum(pts).attr('fill', 'none').attr('stroke', color).attr('stroke-width', 1.8).attr('d', d3.line().x(function (p) { return x(p.t); }).y(function (p) { return y(p.v); }));
+    var l = pts[pts.length - 1];
+    svg.append('circle').attr('cx', x(l.t)).attr('cy', y(l.v)).attr('r', 3).attr('fill', color);
+    svg.append('circle').attr('class', 'ping').attr('cx', x(l.t)).attr('cy', y(l.v)).attr('r', 3).attr('fill', color);
+  };
+  var drawCdsSparks = function () {
+    if (!CDSD) return;
+    CDSD.entities.forEach(function (e) {
+      var h = document.getElementById('mini-' + e.id);
+      if (h) miniSpark(h, e.series.map(function (s) { return { t: new Date(s.date + 'T00:00:00Z'), v: s.bp }; }), e.id === 'CRWV' ? C.red : e.id === 'ORCL' ? C.amber : '#7d9fd6');
+    });
+  };
+  var renderCds = function (j) {
+    if (!j || !Array.isArray(j.entities)) { showHeadlineUnavailable(); return; }
+    var ok = j.entities.filter(function (e) { return e.latest; });
+    CDSD = j; showLiveBoard(); $('c-dtcc').hidden = false;
+    var host = $('cds-rows'); host.replaceChildren(); var f0 = d3.format(',.0f');
+    LIVE.cdsTick = [];
+    ok.forEach(function (e) {
+      var r = el('div', 'cds'); r.appendChild(el('b', null, e.name + ' 5Y'));
+      var v = el('span', 'lv-bp', f0(e.latest.bp) + ' bp'); v.style.color = e.latest.bp >= 1000 ? C.red : e.latest.bp >= 250 ? C.amber : C.fg2; r.appendChild(v);
+      var mini = el('div', 'mini'); mini.id = 'mini-' + e.id; r.appendChild(mini);
+      var prev = e.series.length > 1 ? e.series[e.series.length - 2] : null;
+      var rt = swapRating(j, e.id, e.latest.bp), meta = el('span', 'meta');
+      if (rt && rt.agency) {
+        var rl = el('span', 'rt', 'PRICED LIKE ' + rt.implied.toUpperCase() + ' · ' + rt.by + ' ' + rt.agency + (rt.notches > 0 ? ' · ' + (/lower/.test(rt.implied) ? 'AT LEAST ' : '') + rt.notches + (rt.notches === 1 ? ' NOTCH' : ' NOTCHES') + ' BELOW' : ''));
+        rl.style.color = rt.notches >= 4 ? C.amber : C.fg2; meta.appendChild(rl); meta.appendChild(el('br'));
+      }
+      meta.append((e.latest.intraday ? 'TODAY' : fmtShort(e.latest.date).toUpperCase()) + ' · ' + e.latest.trades + (e.latest.trades === 1 ? ' TRADE' : ' TRADES') + (prev ? ' · ' + (e.latest.bp >= prev.bp ? '▲ ' : '▼ ') + f0(Math.abs(e.latest.bp - prev.bp)) + ' VS ' + fmtShort(prev.date).toUpperCase() : ''));
+      if (e.last_trade) { meta.appendChild(el('br')); meta.append('LAST TRADE ' + d3.utcFormat('%H:%M UTC')(new Date(e.last_trade)) + ' · '); var ag = el('span'); ag.setAttribute('data-ago', e.last_trade); meta.appendChild(ag); }
+      // The side of the coupon for an unsigned upfront came from a dated public mark: name it and link it.
+      var mk = e.latest.sign_mark_date && j.sign_attestations && Array.isArray(j.sign_attestations.marks) ? j.sign_attestations.marks.filter(function (m) { return m.entity === e.id && m.date === e.latest.sign_mark_date; })[0] : null;
+      if (mk) {
+        meta.appendChild(el('br')); meta.append('ABOVE ITS COUPON PER ');
+        if (mk.reported_bp < 500 && e.id === 'CRWV') meta.lastChild.textContent = meta.lastChild.textContent.replace('ABOVE', 'BELOW');
+        var ml = el('a', null, (mk.reported_by.split(',')[0] + ' ' + fmtShort(mk.date)).toUpperCase()); ml.href = mk.url; ml.rel = 'noopener'; ml.target = '_blank'; meta.appendChild(ml);
+        meta.append(' · ' + f0(mk.reported_bp) + ' BP');
+      }
+      r.appendChild(meta); host.appendChild(r);
+      if (e.id === 'ORCL' || e.id === 'CRWV') LIVE.cdsTick = (LIVE.cdsTick || []).filter(function (t) { return t.id !== e.id; }).concat([{ id: e.id, s: e.id === 'ORCL' ? 'Insure Oracle debt' : 'Insure CoreWeave debt', v: (e.latest.bp / 100).toFixed(e.id === 'ORCL' ? 2 : 1) + '%/yr', c: prev ? (e.latest.bp >= prev.bp ? '▲ ' : '▼ ') + (Math.abs(e.latest.bp - prev.bp) / 100).toFixed(e.id === 'ORCL' ? 2 : 1) : null, cc: prev && e.latest.bp >= prev.bp ? C.red : C.green, n: e.latest.intraday ? 'today' : fmtShort(e.latest.date) }]);
+    });
+    j.entities.filter(function(e){return !e.latest;}).forEach(function(e){
+      var row=el('div','cds');row.appendChild(el('b',null,e.name+' 5Y'));
+      row.appendChild(el('span','lv-bp','—'));
+      row.appendChild(el('span','meta','No accepted price · ambiguous or insufficient observations'));
+      host.appendChild(row);
+    });
+    var note = $('cds-note'); note.replaceChildren();
+    var orcl = j.entities.filter(function (e) { return e.id === 'ORCL'; })[0], f2 = input('F2');
+    var same = orcl && orcl.series.filter(function (s) { return s.date === f2.obs_date; })[0];
+    note.append('Daily median of on-the-run 5-year trades reported to DTCC under the SEC\u2019s swap rules: USD, senior, $1M or more, no packages or novations; cancellations and corrections count whenever they are filed (DTCC is one of two repositories, so some trades are missing). Quoted spreads are used as reported; upfront prices are converted with a simplified ISDA-style model (flat hazard, 40% recovery). ');
+    if (j.calibration) note.append('Model check on ' + fmtShort(j.calibration.date) + ': ' + j.calibration.n + ' trades reported both a quote and an upfront, and the model reproduces the quote with a median error of ' + j.calibration.median_abs_error_bp + ' bp. ');
+    if (j.rating_grid) note.append('"Priced like" is the rating whose median 5-year CDS sits closest on Groundbreaker’s grid (after Moody’s Market Implied Ratings), next to S&P’s rating. ');
+    note.append('DTCC upfronts are unsigned, so a trade can have two valid model prices, one on each side of its coupon. The side then comes from the latest dated public CDS mark for that name (linked above), at most 21 days old and clearly away from the coupon; near the coupon, or with no recent mark, the trade is excluded. The DTCC trades, not the mark, set the level, and a nearby quote never chooses the sign. Days with few trades remain research observations, not a settlement fixing. ');
+    if (j.source_quality && j.source_quality.calculation_eligible === false) note.append('Source checks flagged ' + ((j.source_quality.reasons || []).join(', ').replace(/_/g, ' ') || 'a problem') + '. The headline is withheld only when a flag can reach the CDS levels it uses; otherwise it is listed as a note in /api/index. ');
+    if (j.intraday && j.intraday.length) note.append('Today\u2019s levels use the trades DTCC has published so far, a few minutes behind execution; dealers may report up to 24 hours late, and a name with no 5-year trade today keeps its last day. ');
+    if (/DTCC/.test(f2.source)) note.append('The index\u2019s Oracle input comes from this tape: ' + f2.raw + ' bp on ' + fmtShort(f2.obs_date) + '. ');
+    else if (same) note.append('Cross-check: the index uses ' + f2.raw + ' bp for Oracle on ' + fmtShort(f2.obs_date) + ' from a press report; the tape gives ' + f0(same.bp) + ' bp that day (' + same.trades + ' trades). ');
+    link(note, 'DTCC SEC dashboard ↗', j.source_url);
+    try { renderAcsiLive(j); } catch (err) { showHeadlineUnavailable(); console.error("Headline rendering failed", err); }
+    try { drawCdsSparks(); } catch (err) { console.error('CDS sparkline rendering failed', err); }
+    if (LIVE.cdsTick) renderTicker(LIVE.cdsTick.concat(LIVE.tick || []).concat(TICK_BASE));
+    renderPulse();
+  };
+
+  // ---------- ACSI Live: method v0.2 (no ceiling), re-priced with every DTCC trade ----------
+  // F2 takes the day's Oracle 5Y CDS; F1 takes CoreWeave 5Y CDS. A score is 0 at the calm anchor and 100 at the distress
+  // line and keeps rising past it (v0.1 stopped it at 100). Loans (F3) and GPU rents (A1, A2) hold at this edition until
+  // their next print. Changes are measured against v0.2 on the edition date; the 24 Nov close itself is v0.1.
+  var LIVEIDX = null;
+  // Earlier weekly editions (e/editions.json), so each past day is scored with the edition that was current that day.
+  var EDITIONS = [];
+  getLive('/e/editions.json', function (j) {
+    EDITIONS = (j && Array.isArray(j.editions) ? j.editions : []).filter(function (e) { return e && e.asOf < ED.as_of; });
+    if (EDITIONS.length && CDSD) { try { renderAcsiLive(CDSD); } catch (err) { showHeadlineUnavailable(); console.error('Headline rendering failed', err); } }
+  });
+  var signed1 = function (v) { return (v >= 0.05 ? '+' : v <= -0.05 ? '−' : '') + Math.abs(v).toFixed(1); };
+  var drawLiveSpark = function (pts) {
+    var host = $('lv-spark'); host.replaceChildren();
+    var W = Math.max(280, host.clientWidth || 600), H = 74, m = { l: 4, r: 112, t: 10, b: 18 };
+    var chartPts=pts.chart||pts;
+    var x = d3.scalePoint().domain(chartPts.map(function (p) { return p.date; })).range([m.l, W - m.r]);
+    var REF = pts.ref || null;  // a real point a week earlier; none yet means no reference line
+    var vals = pts.map(function (p) { return p.G; }).concat(REF ? [REF.G] : []);
+    var lo = d3.min(vals), hi = d3.max(vals), pad = Math.max(0.6, (hi - lo) * 0.15);
+    var y = d3.scaleLinear().domain([lo - pad, hi + pad]).range([H - m.b, m.t]);
+    var svg = d3.select(host).append('svg').attr('viewBox', '0 0 ' + W + ' ' + H).attr('role', 'img')
+      .attr('aria-label', 'ACSI Live by day, from ' + signed1(pts[0].G) + ' to ' + signed1(pts[pts.length - 1].G));
+    if (REF) {
+      svg.append('line').attr('x1', m.l).attr('x2', W - m.r + 8).attr('y1', y(REF.G)).attr('y2', y(REF.G))
+        .attr('stroke', C.dim).attr('stroke-dasharray', '3 4').attr('stroke-width', 1);
+      svg.append('text').attr('x', W - m.r + 14).attr('y', y(REF.G) + 4).attr('fill', C.muted).attr('font-size', 11.5)
+        .text(fmtShort(REF.date) + ' ' + signed1(REF.G));
+    }
+    svg.append('path').datum(chartPts).attr('fill', 'none').attr('stroke', C.orange).attr('stroke-width', 2)
+      .attr('d', d3.line().defined(function(p){return typeof p.G==='number' && Number.isFinite(p.G);}).x(function (p) { return x(p.date); }).y(function (p) { return y(p.G); }));
+    pts.forEach(function (p, i) {
+      var last = i === pts.length - 1;
+      svg.append('circle').attr('cx', x(p.date)).attr('cy', y(p.G)).attr('r', last ? 3.6 : 2.2).attr('fill', C.orange);
+      if (last) svg.append('circle').attr('class', 'ping').attr('cx', x(p.date)).attr('cy', y(p.G)).attr('r', 3.6).attr('fill', C.orange);
+    });
+    var f = pts[0], l = pts[pts.length - 1];
+    svg.append('text').attr('x', x(f.date)).attr('y', H - 2).attr('fill', C.muted).attr('font-size', 11.5).text(fmtShort(f.date) + '  ' + signed1(f.G));
+    svg.append('text').attr('x', x(l.date)).attr('y', H - 2).attr('text-anchor', 'end').attr('fill', C.fg).attr('font-size', 11.5).attr('font-weight', 600)
+      .text((l.intraday ? 'today' : fmtShort(l.date)) + '  ' + signed1(l.G));
+  };
+  var renderAcsiLive = function (j) {
+    var ent = {}; (j.entities || []).forEach(function (e) { ent[e.id] = e; });
+    var o = ent.ORCL, c = ent.CRWV;
+    if (IDX.A === null || IDX.G === null) { showHeadlineUnavailable(); return; }
+    var fin = scores.filter(function (r) { return r.side === 'financing' && r.status !== 'excluded'; });
+    if (fin.length < 2) return;
+    var sharedInput = { A: IDX.A, G: IDX.G, asOf: ED.as_of, dead: IDX.dead, inputs: D.inputs, loanDate: loanMedian.latest_date,
+      fin: fin.map(function(r) { return {id:r.id,score:r.score_exact,open:r.score_open}; }), editions: EDITIONS };
+    var calculated = window.ACSI_HEADLINE.liveIndex(sharedInput, j);
+    if (!calculated) { showHeadlineUnavailable(window.ACSI_HEADLINE.availability(sharedInput,j)); return; }
+    var pts = calculated.pts;
+    var L = pts[pts.length - 1], P = pts.length > 1 ? pts[pts.length - 2] : null, prev = LIVEIDX;
+    pts.ref = pts.filter(function (p) { return (new Date(L.date) - new Date(p.date)) / DAY >= 6; }).pop() || null;  // a week earlier
+    LIVEIDX = L; LIVEIDX.pts = pts;
+    var dead = IDX.dead;
+    L.state = L.G >= dead ? 'Stress sits in the debt' : L.G <= -dead ? 'Stress sits in the GPUs' : 'Aligned';
+
+    // eyebrow: today's date and how fresh the pricing is
+    $('lv-dot').className = 'ldot'; $('ey-t').textContent = 'ACSI · CDS research'; $('k-method').textContent = calculated.method;
+    var lastT = [L.o.date, L.c.date].filter(Boolean).sort().pop();
+    var today = new Date().toISOString().slice(0, 10), when = $('lv-when'); when.replaceChildren();
+    when.append(d3.utcFormat('%a %-d %b')(new Date()));
+    // one line under it: where the number comes from and how fresh it is
+    var wkw = $('wk-close-w'); wkw.replaceChildren();
+    if (lastT) {
+      wkw.append('CDS observations · Oracle ' + L.o.date + ' · CoreWeave ' + L.c.date + ' · last ');
+      wkw.appendChild(el('b', null, lastT));
+    } else wkw.append('Priced from DTCC trades');
+    wkw.hidden = false; document.body.classList.add('is-live');
+    // the tag next to the label says when the number stands: LIVE hh:mm on a day with trades, else the last trade day's close
+    var gl = $('gap-lbl'); gl.replaceChildren(); gl.classList.add('has-tag'); gl.appendChild(el('span', null, 'STRESS GAP'));
+    if (lastT) {
+      var lt = new Date(lastT), isLive = lastT.slice(0, 10) === today, old = (new Date() - lt) / DAY > 6;
+      var tag = el('span', 'gtag' + (isLive ? ' on' : ''));
+      tag.appendChild(el('i', isLive ? 'ldot' : 'ldot snap'));
+      tag.append(isLive ? 'TODAY · RESEARCH' : d3.utcFormat(old ? '%a %-d %b' : '%a')(lt).toUpperCase() + ' · RESEARCH');
+      tag.title = 'Oracle source date ' + L.o.date + '; CoreWeave source date ' + L.c.date;
+      gl.appendChild(tag);
+    }
+
+    // the number
+    var gn = $('gap-num'), txt = signed1(L.G);
+    if (prev && gn.textContent !== txt) { gn.classList.remove('fl-up', 'fl-dn'); void gn.offsetWidth; gn.classList.add(L.G > prev.G ? 'fl-dn' : 'fl-up'); }
+    gn.textContent = txt;
+    var st = $('gap-state');
+    st.textContent = L.state === 'Stress sits in the debt' ? 'The stress sits in the debt' : L.state === 'Stress sits in the GPUs' ? 'The stress sits in the GPUs' : L.state;
+    st.style.color = L.state === 'Aligned' ? C.fg2 : L.state === 'Stress sits in the GPUs' ? C.green : C.orange;
+    var chg = $('lv-chg'); chg.replaceChildren(); chg.hidden = false;
+    var arrow = function (d) { var s = el('span', null, (d >= 0.05 ? '▲ ' : d <= -0.05 ? '▼ ' : '● ') + Math.abs(d).toFixed(1)); s.style.color = d >= 0.05 ? C.orange : d <= -0.05 ? C.green : C.fg2; return s; };
+    if (P) { chg.appendChild(arrow(L.G - P.G)); chg.appendChild(el('small', null, ' on ' + (L.intraday ? 'the day' : d3.utcFormat('%a %-d %b')(new Date(L.date + 'T00:00:00Z'))))); }
+    if (pts.ref) { chg.append('  '); chg.appendChild(arrow(L.G - pts.ref.G)); chg.appendChild(el('small', null, ' on the week')); }
+
+    // meters, one decimal while live
+    var meter = function (k, v) {
+      var b = band(v); $('m-' + k).textContent = v.toFixed(1);
+      var e = $('m-' + k + '-b'); e.textContent = b; e.style.color = BAND_C[b] || C.dim;
+      var bar = $('m-' + k + '-bar'); bar.style.background = BAND_C[b] || C.dim; bar.style.width = Math.min(100, Math.max(1.5, v)) + '%';
+    };
+    meter('fin', L.F); meter('gpu', IDX.A);
+
+    // day-by-day line and what moved it
+    $('lv-strip').hidden = false;
+    var enoughDays = pts.length >= 5;
+    $('lv-head').hidden = !enoughDays; $('lv-spark').hidden = !enoughDays; $('lv-strip').classList.toggle('nochart', !enoughDays);
+    if (enoughDays) {
+      $('lv-range').textContent = fmtShort(pts[0].date) + ' to ' + (L.intraday ? 'today' : fmtShort(L.date)) + ' · from DTCC trades';
+      drawLiveSpark(pts);
+    } else $('lv-spark').replaceChildren();
+    // the two inputs that move live, one row each: name, swap-implied rating against S&P's, level
+    var why = $('lv-why'); why.replaceChildren(); var f0 = d3.format(',.0f');
+    [['Oracle', 'ORCL', L.o], ['CoreWeave', 'CRWV', L.c]].forEach(function (x) {
+      if (!x[2]) return;
+      var rt = swapRating(j, x[1], x[2].bp), r = el('div', 'lvr'), l = el('div', 'lvr-l');
+      l.appendChild(el('span', 'lvr-n', x[0] + ' 5Y CDS'));
+      if (rt && rt.agency) l.appendChild(el('span', 'lvr-s', 'Priced ' + rt.implied + ' · rated ' + rt.agency));
+      r.appendChild(l); r.appendChild(el('b', 'lvr-v', f0(x[2].bp) + ' bp')); why.appendChild(r);
+    });
+  };
+  (function () {
+    var load = function () { getLive('/api/cds', function (j) { renderCds(j); markCheck('cds', 300000, 'CDS LEVELS CHECKED'); }); };
+    LIVE.reloadCds = load;
+    load(); setInterval(load, 300000);
+  })();
+
+  // ---------- swap tape: every new single-name CDS trade DTCC publishes ----------
+  (function () {
+    if (!$('c-swaps')) return;
+    var seen = {}, first = true, f0 = d3.format(',.0f');
+    var tenor = function (t) { return t == null ? '—' : (Math.round(t * 100) / 100) + 'Y'; };
+    var price = function (x) {
+      if (x.implied_spread_bp != null) return '≈' + f0(x.implied_spread_bp) + ' bp';
+      if (x.spread_bp != null) return f0(x.spread_bp) + ' bp';
+      if (x.upfront_pct != null) return 'UPF ' + minus(x.upfront_pct.toFixed(1)) + '%' + (x.coupon_pct != null ? ' / ' + x.coupon_pct + '%' : '');
+      return x.coupon_pct != null ? x.coupon_pct + '% CPN' : '—';
+    };
+    var render = function (j) {
+      if (!j || !Array.isArray(j.trades) || !j.trades.length) return;
+      $('c-swaps').hidden = false; showLiveBoard();
+      var host = $('sw-rows'); host.replaceChildren();
+      var newIdx = false;
+      j.trades.slice(0, 14).forEach(function (x) {
+        var fresh = !first && !seen[x.id];
+        var r = el('div', 'sw' + (x.ai ? ' ai' : '') + (x.index_name ? ' idx' : '') + (/^(ISIN|RED) /.test(x.entity) ? ' anon' : '') + (fresh ? ' new' : ''));
+        var ex = new Date(x.executed), today = new Date().toISOString().slice(0, 10) === String(x.executed).slice(0, 10);
+        r.appendChild(el('span', 'tm', today ? d3.utcFormat('%H:%M:%S')(ex) : d3.utcFormat('%-d %b %H:%M')(ex).toUpperCase()));
+        var en = el('span', 'ent', x.entity); if (x.ai) en.appendChild(el('span', 'tag', x.index_name ? 'INDEX' : 'AI')); r.appendChild(en);
+        r.appendChild(el('span', null, tenor(x.tenor_y)));
+        r.appendChild(el('span', 'sz', x.size));
+        r.appendChild(el('span', 'pr', price(x)));
+        var ag = el('span', 'ago'); ag.setAttribute('data-ago', x.published); ag.setAttribute('data-short', ''); r.appendChild(ag);
+        host.appendChild(r);
+        if (fresh && x.index_name) newIdx = true;
+      });
+      j.trades.forEach(function (x) { seen[x.id] = 1; });
+      first = false;
+      LIVE.tapeData = j; renderPulse();
+      var lead = $('sw-lead'); lead.replaceChildren();
+      var li = j.trades.filter(function (x) { return x.index_name; })[0], nAI = j.trades.filter(function (x) { return x.ai; }).length;
+      if (li) { lead.append('Latest index-name trade: '); lead.appendChild(el('b', null, li.entity + ' ' + tenor(li.tenor_y) + (li.implied_spread_bp != null ? ' at ≈' + f0(li.implied_spread_bp) + ' bp' : ''))); lead.append(', executed ' + d3.utcFormat('%H:%M UTC')(new Date(li.executed)) + '. '); }
+      lead.append(nAI + ' of the last ' + j.trades.length + ' single-name trades on the tape are in AI-infrastructure names.');
+      var nt = $('sw-note'); nt.replaceChildren();
+      nt.append('New single-name CDS trades in the order DTCC published them; dealers must report within 24 hours, most do within minutes. Price is the quoted spread where one is reported, otherwise the upfront and coupon; CoreWeave and Oracle upfronts are converted to a spread (≈) with the same model as the levels above. Sizes above the public cap show with a +. Context only: the levels above use on-the-run 5-year trades. ');
+      link(nt, 'DTCC SEC dashboard ↗', j.source_url);
+      tickChrome();
+      if (newIdx && LIVE.reloadCds) setTimeout(LIVE.reloadCds, 4000);
+    };
+    var load = function () { getLive('/api/tape', function (j) { render(j); markCheck('sw', 20000, 'CHECKED'); }); };
+    load(); setInterval(function () { if (!document.hidden) load(); }, 20000);
+  })();
+
+
+
+  (function () {
+    var load = function () { getLive('/api/trace', function (j) { LIVE.traceData = j; renderTraceBasket(j); }); };
+    load(); setInterval(load, 300000);
+  })();
+
+  (function () {
+    var load = function () { getLive('/api/live', renderLive); };
+    load(); setInterval(load, 60000);
+  })();
+
+  var renderTraceBasket = function (j) {
+    var host = $('trace-basket');
+    if (!host) {
+      host=el('section','board'); host.id='trace-basket';
+      host.style.padding='24px';
+      host.appendChild(el('h2',null,'AI infrastructure bonds · research preview'));
+      host.appendChild(el('p',null,'24 bonds across 19 borrower groups. This research basket is separate from the headline index.'));
+      var status=el('p'); status.id='trace-status'; host.appendChild(status);
+      var chart=el('div'); chart.id='trace-chart'; host.appendChild(chart);
+      var details=el('details');details.id='trace-details';
+      details.appendChild(el('summary',null,'Research details and last collected bond inputs'));
+      var diagnostic=el('p');diagnostic.id='trace-diagnostics';details.appendChild(diagnostic);
+      host.appendChild(details);
+      var wrap=el('div');wrap.style.overflowX='auto';
+      var table=el('table','tbl');table.id='trace-table';
+      var head=el('thead'), tr=el('tr');
+      ['ID','Issuer','Coupon','Maturity','Median price','Median yield','G-spread','Source date','Status'].forEach(function(t){tr.appendChild(el('th',null,t));});
+      head.appendChild(tr);table.appendChild(head);table.appendChild(el('tbody'));wrap.appendChild(table);details.appendChild(wrap);
+      var borrowers=$('borrowers');
+      if(borrowers&&borrowers.parentNode) borrowers.parentNode.insertBefore(host,borrowers.nextSibling);
+      else document.body.appendChild(host);
+    }
+    var meta=j.status||{}, pts=j.daily||[], universe=j.universe||[];
+    var latest=pts.length?pts[pts.length-1]:null;
+    var statusText='Quality: '+(meta.quality_status||meta.status||'unverified')+' · source market date: '+(meta.source_market_date||meta.as_of||'unavailable')+' · expected session: '+(meta.expected_market_date||meta.expected_session||'unavailable');
+    if(latest) statusText+=' · diagnostic input coverage: '+latest.active_bonds_count+'/24 bonds, '+latest.active_issuers_count+'/19 borrower groups · '+latest.bonds_traded_today+' same-session, '+latest.carried_bonds_count+' carried';
+    statusText+=' · method: '+(meta.method_version||'unavailable')+'.';
+    if(meta.warnings&&meta.warnings.length) statusText+=' '+meta.warnings.join(' ');
+    $('trace-diagnostics').textContent=statusText;
+    var tbody=document.querySelector('#trace-table tbody');tbody.replaceChildren();
+    var num=function(v,d,suffix){return typeof v==='number'&&Number.isFinite(v)?v.toFixed(d)+(suffix||''):'—';};
+    universe.forEach(function(b){var row=el('tr');
+      [b.id,b.issuer,num(b.coupon_rate,3,'%'),b.maturity_date,num(b.latest_median_price,2),num(b.latest_median_yield,2,'%'),num(b.latest_g_spread_bp,1,' bp'),b.last_trade_date||'—',b.status||'unavailable'].forEach(function(v){row.appendChild(el('td',null,v));});tbody.appendChild(row);
+    });
+    var chart=$('trace-chart');chart.replaceChildren();
+    var good=function(p,k){return p.status==='complete_research' && typeof p[k]==='number' && Number.isFinite(p[k]);};
+    var keys=['g_spread_equal_weighted_bp','g_spread_issuer_capped_bp'];
+    var vals=pts.flatMap(function(p){return keys.filter(function(k){return good(p,k);}).map(function(k){return p[k];});});
+    chart.hidden=!vals.length;
+    if(!vals.length){
+      $('trace-status').textContent='Daily bond index not yet available. No verified basket readings have been published.';
+      return;
+    }
+    var current=latest && keys.every(function(k){return good(latest,k);}) && meta.publication_eligible===true;
+    $('trace-status').textContent=current
+      ? 'Latest research reading: '+latest.date+'. Spreads in basis points.'
+      : 'Historical research readings shown. The latest update is unavailable.';
+    var W=Math.max(300,chart.clientWidth||700),H=230,m={l:55,r:20,t:25,b:45};
+    var x=d3.scaleUtc().domain(d3.extent(pts,function(p){return new Date(p.date+'T00:00:00Z');})).range([m.l,W-m.r]);
+    var extent=d3.extent(vals),pad=Math.max(10,(extent[1]-extent[0])*0.1);
+    var y=d3.scaleLinear().domain([extent[0]-pad,extent[1]+pad]).range([H-m.b,m.t]);
+    var svg=d3.select(chart).append('svg').attr('viewBox','0 0 '+W+' '+H).attr('width','100%').attr('height',H);
+    svg.append('g').attr('transform','translate('+m.l+',0)').call(d3.axisLeft(y).ticks(4).tickFormat(function(v){return v+' bp';}));
+    svg.append('g').attr('transform','translate(0,'+(H-m.b)+')').call(d3.axisBottom(x).ticks(Math.max(2,Math.floor(W/150))).tickFormat(d3.utcFormat('%d %b')));
+    keys.forEach(function(k,i){
+      var color=i?'#5dcaa5':'#e2773f';
+      var line=d3.line().defined(function(p){return good(p,k);}).x(function(p){return x(new Date(p.date+'T00:00:00Z'));}).y(function(p){return y(p[k]);});
+      svg.append('path').datum(pts).attr('fill','none').attr('stroke',color).attr('stroke-width',2).attr('d',line);
+      svg.append('text').attr('x',m.l+i*(W-m.l)/2).attr('y',14).attr('fill',color).attr('font-size',11).text(i?'Equal borrower weights':'Equal bond weights');
+      svg.selectAll('.dot-'+i).data(pts.filter(function(p){return good(p,k);})).join('circle').attr('cx',function(p){return x(new Date(p.date+'T00:00:00Z'));}).attr('cy',function(p){return y(p[k]);}).attr('r',2.5).attr('fill',color).append('title').text(function(p){return p.date+': '+p[k].toFixed(1)+' bp';});
+    });
+    chart.appendChild(el('p',null,'Missing or incomplete dates break the lines. Changes require the same fixed basket and methodology at both endpoints.'));
+  };
+
+  // ---------- data download ----------
+  var downloadData = function (ev) {
+    if (ev) ev.preventDefault();
+    var flip = FLIP.rows.map(function (r) { return { month_end: r.t.toISOString().slice(0, 10), gpu_side: r.gpu, debt_side: r.debt, gap: r.gap }; });
+    var blob = new Blob([JSON.stringify({ edition: ED, index: { financing: IDX.F, asset: IDX.A, gap: IDX.G, state: IDX.state }, scores: scores, flip_reconstruction: flip, debt_implied_h100_rent: USD.implied, data: D }, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'acsi-' + ED.as_of + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+  };
+  $('dl').addEventListener('click', downloadData);
+  $('dl2').addEventListener('click', downloadData);
+
+  // ---------- draw + redraw on width change ----------
+  var lastW = 0;
+  // Mini flip in the hero: the same month-end reconstruction as the full chart, drawn small.
+  var drawMiniFlip = function () {
+    var host = $('mf'); if (!host || !FLIP || !FLIP.rows) return; host.replaceChildren();
+    var rows = FLIP.rows, n = rows.length, W = Math.max(260, host.clientWidth), H = 96;
+    var x = function (i) { return 4 + (i * (W - 74)) / (n - 1); }, y = function (v) { return 6 + ((100 - v) * (H - 26)) / 100; };
+    var svg = d3.select(host).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+      .attr('aria-label', 'Month-end GPU stress and debt stress since ' + fmtShort(rows[0].t.toISOString().slice(0, 10)) + ': the lines crossed during the year');
+    svg.append('line').attr('x1', 0).attr('x2', W - 70).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', C.line2 || '#2b2b30');
+    [['gpu', C.green, 'GPU'], ['debt', C.orange, 'Debt']].forEach(function (k) {
+      var idx = []; rows.forEach(function (r, i) { if (r[k[0]] !== null && r[k[0]] !== undefined) idx.push(i); });
+      for (var a = 1; a < idx.length; a += 1) {
+        var i0 = idx[a - 1], i1 = idx[a], adj = i1 - i0 === 1;
+        svg.append('line').attr('x1', x(i0)).attr('y1', y(rows[i0][k[0]])).attr('x2', x(i1)).attr('y2', y(rows[i1][k[0]]))
+          .attr('stroke', k[1]).attr('stroke-width', adj ? 2.5 : 1.5).attr('stroke-dasharray', adj ? null : '4 4').attr('opacity', adj ? 1 : 0.55).attr('stroke-linecap', 'round');
+      }
+      var L = idx[idx.length - 1]; if (L === undefined) return;
+      svg.append('circle').attr('cx', x(L)).attr('cy', y(rows[L][k[0]])).attr('r', 3.5).attr('fill', k[1]);
+      svg.append('text').attr('x', x(L) + 9).attr('y', y(rows[L][k[0]]) + 4).attr('fill', k[1]).attr('font-family', 'JetBrains Mono, monospace').attr('font-size', 12).attr('font-weight', 600).text(k[2]);
+    });
+    svg.append('text').attr('x', 0).attr('y', H - 2).attr('fill', C.muted).attr('font-family', 'JetBrains Mono, monospace').attr('font-size', 11).text(d3.utcFormat('%b %Y')(rows[0].t));
+    svg.append('text').attr('x', W - 70).attr('y', H - 2).attr('text-anchor', 'end').attr('fill', C.muted).attr('font-family', 'JetBrains Mono, monospace').attr('font-size', 11).text('reconstructed · ' + d3.utcFormat('%b %Y')(rows[n - 1].t));
+  };
+  var drawAll = function () { lastW = document.documentElement.clientWidth; drawSpread(); drawMiniFlip(); drawFlip(); drawUsd(); drawCharts(); drawLiveSparks(); drawCdsSparks(); };
+  drawAll();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawAll);
+  var tmr;
+  window.addEventListener('resize', function () { clearTimeout(tmr); tmr = setTimeout(function () { if (document.documentElement.clientWidth !== lastW) drawAll(); }, 150); });
+  document.addEventListener('pointerdown', function (e) { if (!e.target.closest('.chart')) tip.style.display = 'none'; });
+})();
+</script>
+<script src="gpu-monitor.js"></script>
+</body>
+</html>
