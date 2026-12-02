@@ -17,11 +17,11 @@ const load = (date) => {
   return JSON.parse(JSON.stringify(ctx.window.ACSI_DATA));
 };
 const D = load('2026-11-27');
-const I = api.computeIndex(D);
+const I = api.computeIndex(api.loadData());  // the current edition data, which records the spread's qualifying sessions
 const quality = { status: 'complete', calculation_eligible: true, available_dates: ['2026-11-30', '2026-12-01'],
   missing_dates: [], invalid_dates: [], error_dates: [] };
 const cds = { decoder_version: 'dtcc-attested-v3', source_quality: quality, entities: [
-  { id: 'CRWV', series: [{ date: '2026-11-24', bp: 1373, trades: 1 }, { date: '2026-12-01', bp: 1224, trades: 4 }] },
+  { id: 'CRWV', series: [{ date: '2026-11-23', bp: 1139, trades: 4 }, { date: '2026-11-24', bp: 1373, trades: 1 }, { date: '2026-12-01', bp: 1224, trades: 4 }] },
   { id: 'ORCL', series: [{ date: '2026-11-24', bp: 365, trades: 24 }, { date: '2026-11-25', bp: 373, trades: 11 }, { date: '2026-11-30', bp: 361, trades: 9 }, { date: '2026-12-01', bp: 359, trades: 4 }] }] };
 const now = new Date('2026-12-02T12:00:00Z');
 const live = core.liveIndex(I, cds, now);
@@ -48,22 +48,23 @@ test('the live headline shows the spread first and keeps the gap as the official
   assert.equal(nodes['hl-b'].textContent, '7.9% a year, on average.');
   assert.equal(nodes['gap-num'].textContent, ctx.signed1(live.G));
   assert.equal(nodes['spread-chg'].hidden, false);
-  // a day earlier (30 Nov) the spread was (1,373 + 361) / 2 = 867 bp; the change is shown in bp, not in gap points
-  assert.match(text(nodes['spread-chg']), /▼ 75 bp/);
+  // a session earlier (30 Nov) the spread was (1,139 + 361) / 2 = 750 bp: CoreWeave's one-trade 24 Nov session does not
+  // set it. The change is shown in bp, not in gap points.
+  assert.match(text(nodes['spread-chg']), /▲ 42 bp/);
   assert.match(text(nodes['spread-lbl']), /AI CREDIT SPREAD/);
 });
 
 test('when the CDS headline is unavailable, the page shows the edition spread and says it is frozen', () => {
   const fallback = html.slice(html.indexOf('  var showHeadlineUnavailable = function'), html.indexOf('  // Loader: same-origin API'));
   const nodes = {};
-  const ctx = { EDS: 873, LIVEIDX: null, IDX: { ...I }, ED: { as_of: '2026-11-27', method: 'v0.2' }, TICK_BASE: [], LIVE: {}, C: {}, BAND_C: {},
+  const ctx = { EDS: 756, LIVEIDX: null, IDX: { ...I }, ED: { as_of: '2026-11-27', method: 'v0.2' }, TICK_BASE: [], LIVE: {}, C: {}, BAND_C: {},
     band: () => 'Calm', gapText: () => I.gapText, document: { body: node() }, $: (id) => nodes[id] || (nodes[id] = node()), el: node, renderTicker() {} };
   vm.createContext(ctx);
   vm.runInContext(fallback + '\nshowHeadlineUnavailable();', ctx);
-  assert.equal(nodes['spread-num'].textContent, '873');
+  assert.equal(nodes['spread-num'].textContent, '756');
   assert.equal(nodes['spread-lbl'].textContent, 'AI CREDIT SPREAD · WEEKLY 2026-11-27');
   assert.equal(nodes['spread-chg'].hidden, true);
-  assert.equal(nodes['hl-b'].textContent, '8.7% a year, on average.');
+  assert.equal(nodes['hl-b'].textContent, '7.6% a year, on average.');
   assert.equal(nodes['gap-num'].textContent, I.gapText);
 });
 
@@ -100,6 +101,40 @@ test('the share card leads with the spread, live and weekly, and names the offic
   assert.ok(liveCard.includes('OFFICIAL UNTIL JAN: v0.2 GAP ' + live.gapText));
   const weekly = flat(og.card(I, null));
   assert.ok(weekly.includes('AI CREDIT SPREAD · WEEKLY'));
-  assert.ok(weekly.includes('"873"'));
-  assert.ok(weekly.includes('"1,373"') && weekly.includes('"373"'));
+  assert.ok(weekly.includes('"756"'));
+  assert.ok(weekly.includes('"1,139"') && weekly.includes('"373"'));  // the qualifying sessions, not the one-trade print
+});
+
+test('a thin latest session is named next to the level the spread uses, and a withheld spread says so', () => {
+  const start = html.indexOf('  var renderAcsiLive = function');
+  const end = html.indexOf('\n  (function () {', start);
+  const run = (data) => {
+    const nodes = {};
+    const el = (tag, cls, t) => { const n = node(); if (t != null) n.textContent = t; return n; };
+    const ctx = { console, window: { ACSI_HEADLINE: { liveIndex: (i, c) => core.liveIndex(i, c, now) } }, D, ED: D.edition[0], IDX: { ...I },
+      scores: I.fin.map((r) => ({ id: r.id, side: 'financing', status: 'fresh', score_exact: r.score, score_open: r.open })),
+      loanMedian: { latest_date: I.loanDate }, DAY: 86400000, LIVEIDX: null, EDITIONS: [], LIVE: {}, C: { fg2: '', green: 'g', orange: 'o' }, BAND_C: {},
+      document: { body: node() }, $: (id) => nodes[id] || (nodes[id] = node()), el,
+      d3: { utcFormat: () => (d) => d.toISOString().slice(0, 10), format: () => (x) => String(Math.round(x)) },
+      signed1: (x) => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(1), fmtShort: (x) => x, band: () => '', drawLiveSpark() {}, swapRating() { return null; },
+      showHeadlineUnavailable() { throw Error('unexpected fallback'); } };
+    vm.runInNewContext(html.slice(start, end) + '\nrenderAcsiLive(' + JSON.stringify(data) + ');', ctx);
+    return nodes;
+  };
+  // CoreWeave's latest session is thin (1 trade on 1 Dec): the spread keeps 23 Nov's 4-trade level, the gap uses 1 Dec.
+  const thin = structuredClone(cds);
+  thin.entities[0].series = [{ date: '2026-11-23', bp: 1139, trades: 4 }, { date: '2026-12-01', bp: 1300, trades: 1 }];
+  let nodes = run(thin);
+  assert.equal(nodes['spread-num'].textContent, String(Math.round((1139 + 359) / 2)));
+  const rows = text(nodes['lv-why']);
+  assert.match(rows, /1139 bp/);
+  assert.match(rows, /The official gap uses 1300 bp \(2026-12-01, 1 trade\), too thin a session for the spread/);
+  // No qualifying CoreWeave session within 10 days: the spread is withheld and the headline says why.
+  const none = structuredClone(cds);
+  none.entities[0].series = [{ date: '2026-12-01', bp: 1300, trades: 2 }];
+  nodes = run(none);
+  assert.equal(nodes['spread-num'].textContent, '—');
+  assert.equal(nodes['spread-chg'].hidden, true);
+  assert.match(nodes['hl-a'].textContent + ' ' + nodes['hl-b'].textContent, /No AI credit spread today: each name needs a CDS session of 3 or more trades/);
+  assert.notEqual(nodes['gap-num'].textContent, '—');
 });

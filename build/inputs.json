@@ -17,7 +17,12 @@
    "grade": "A",
    "source": "DTCC public trade data, SEC dissemination (24 Nov)",
    "url": "https://pddata.dtcc.com/ppd/secdashboard",
-   "note": "Median of the day's eligible on-the-run 5-year trades, latest completed session on or before the edition date and at most 10 days old. An unsigned upfront takes its side of the coupon from CoreWeave's latest dated public CDS mark. Replaces the v0.1 cash-bond spread. Decoder dtcc-attested-v3."
+   "note": "Median of the day's eligible on-the-run 5-year trades, latest completed session on or before the edition date and at most 10 days old. An unsigned upfront takes its side of the coupon from CoreWeave's latest dated public CDS mark. Replaces the v0.1 cash-bond spread. Decoder dtcc-attested-v3.",
+   "spread_level": {
+    "bp": 1139,
+    "date": "2026-11-23",
+    "trades": 4
+   }
   },
   {
    "id": "F2",
@@ -36,7 +41,12 @@
    "grade": "A",
    "source": "DTCC public trade data, SEC dissemination (25 Nov)",
    "url": "https://pddata.dtcc.com/ppd/secdashboard",
-   "note": "Median of the day's eligible on-the-run 5-year trades, latest completed session on or before the edition date and at most 10 days old. Decoder dtcc-attested-v3."
+   "note": "Median of the day's eligible on-the-run 5-year trades, latest completed session on or before the edition date and at most 10 days old. Decoder dtcc-attested-v3.",
+   "spread_level": {
+    "bp": 373,
+    "date": "2026-11-25",
+    "trades": 11
+   }
   },
   {
    "id": "F3",

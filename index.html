@@ -536,7 +536,7 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
         </div>
       </div>
       <h1 id="headline" class="sp-h1"><span id="hl-a">Insuring CoreWeave and Oracle debt costs</span> <span class="hl-b" id="hl-b">—</span></h1>
-      <p class="gdesc sp-desc">The average of the two names’ five-year CDS spreads, read from DTCC’s public swap tape. One unit; nothing scored, nothing subtracted. <a href="#limits">Why it replaces the gap ↓</a></p>
+      <p class="gdesc sp-desc">The average of the two names’ five-year CDS spreads, read from DTCC’s public swap tape, each from a session of three or more trades. One unit; nothing scored, nothing subtracted. <a href="#limits">Why it replaces the gap ↓</a></p>
       <div class="lvstrip" id="lv-strip" hidden>
         <div class="lvs-head" id="lv-head"><span>AI credit spread, day by day</span><span id="lv-range"></span></div>
         <div id="lv-spark"></div>
@@ -781,7 +781,7 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     <div class="board-body">
       <div class="card">
         <ol class="unk">
-          <li id="limits"><div><b>What the gap can't tell you, and what replaces it.</b>The gap compares two markets; it is not a measure of total risk. If credit and GPU rents collapse together, a real AI bust, it stays near zero and reads "aligned". Its halves are scored on hand-picked 0–100 scales, so their difference has no economic unit (the <a href="#sens-h">sensitivity table</a> shows how far the anchors move it). Between weekly editions, GPU rents and loan prices are held, so daily moves in the gap are credit moves. Its debt side is five-year CDS while its GPU side is short-term rent, and five-year contracts on new chips trade far below on-demand rates. And CoreWeave, a thinly traded name, drives most of the number. So, announced on 2 December 2026 and four weeks ahead as the rules require: method v0.3 makes the headline the <strong>AI credit spread</strong>, the equal-weighted average of CoreWeave's and Oracle's five-year CDS in basis points, from each name's latest completed DTCC session within 10 days. It has a unit, it rises in a bust, and it involves no scoring. GPU rents are shown beside it in dollars per hour, with five-year contract prices added when a dated public source is available. It is published next to the gap in the editions of 4, 11, 18 and 25 December and replaces it from the first edition of January 2027. This page shows it first from 2 December; until the switch, the gap is the official reading. Its weak spot is the same as today's: two names, and CoreWeave trades a few times a day.</div></li>
+          <li id="limits"><div><b>What the gap can't tell you, and what replaces it.</b>The gap compares two markets; it is not a measure of total risk. If credit and GPU rents collapse together, a real AI bust, it stays near zero and reads "aligned". Its halves are scored on hand-picked 0–100 scales, so their difference has no economic unit (the <a href="#sens-h">sensitivity table</a> shows how far the anchors move it). Between weekly editions, GPU rents and loan prices are held, so daily moves in the gap are credit moves. Its debt side is five-year CDS while its GPU side is short-term rent, and five-year contracts on new chips trade far below on-demand rates. And CoreWeave, a thinly traded name, drives most of the number. So, announced on 2 December 2026 and four weeks ahead as the rules require: method v0.3 makes the headline the <strong>AI credit spread</strong>, the equal-weighted average of CoreWeave's and Oracle's five-year CDS in basis points, from each name's latest completed DTCC session of at least three trades within 10 days. It has a unit, it rises in a bust, and it involves no scoring. GPU rents are shown beside it in dollars per hour, with five-year contract prices added when a dated public source is available. It is published next to the gap in the editions of 4, 11, 18 and 25 December and replaces it from the first edition of January 2027. This page shows it first from 2 December; until the switch, the gap is the official reading. Its weak spot is the same as today's: two names, and CoreWeave trades a few times a day.</div></li>
           <li><div><b>It tracks the stressed edge of AI credit.</b>The debt side covers the borrowers where AI credit stress shows first: CoreWeave, Oracle and the data-center campuses Oracle leases. Hyperscaler corporate debt (Microsoft, Alphabet, Amazon, Meta) is out of scope.</div></li>
           <li><div><b>Default protection also prices hedging.</b>Oracle CDS is widely bought as a hedge against an AI downturn, so it carries hedging demand as well as default risk.</div></li>
           <li><div><b>A rating from the swap is a price, not a forecast.</b>Next to each CDS level is the rating the swap market is pricing: the rating whose median 5-year CDS sits closest, on the grid Groundbreaker published in <a href="https://www.groundbrkr.com/p/mark-to-swap-how-the-market-is-mispricing" target="_blank" rel="noopener">Mark to Swap</a> (after Moody's Market Implied Ratings), set against S&amp;P's rating. The gap says the swap market and the agency disagree; it does not say when or whether a default comes. The grid ends at CCC-, so wider levels read "CCC- or lower".</div></li>
@@ -945,11 +945,19 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
   $('gap-num').textContent = gapText();
   var bpText = function (v) { return v === null || v === undefined || !isFinite(v) ? '—' : Math.round(v).toLocaleString('en-US'); };
   // The proposed v0.3 headline, shown first: CoreWeave (F1) and Oracle (F2) 5-year CDS at this edition, equal-weighted.
-  var cdsRaw = function (id) { var r = D.inputs.find(function (x) { return x.id === id; });
-    return r && /default swap/i.test(r.instrument || '') && r.raw !== null && r.raw !== '' ? Number(r.raw) : null; };
-  var EDS = (function () { var a = cdsRaw('F1'), b = cdsRaw('F2'); return a !== null && b !== null ? (a + b) / 2 : null; })();
+  // Each level comes from a session of at least MINT eligible trades (the edition's spread_level); same rule as computeIndex.
+  var MINT = (window.ACSI_HEADLINE && window.ACSI_HEADLINE.MIN_SPREAD_TRADES) || 3;
+  var spreadLevel = function (id) {
+    var r = D.inputs.find(function (x) { return x.id === id; });
+    if (!r || !/default swap/i.test(r.instrument || '')) return null;
+    if (r.spread_level !== undefined) { var l = r.spread_level; return l && isFinite(Number(l.bp)) && Number(l.trades) >= MINT ? { bp: Number(l.bp), date: l.date, trades: Number(l.trades) } : null; }
+    var m = /\((\d+) trades?,/.exec(r.shown || ''), raw = r.raw !== null && r.raw !== undefined && r.raw !== '' ? Number(r.raw) : null;
+    return raw !== null && m && Number(m[1]) >= MINT ? { bp: raw, date: r.obs_date, trades: Number(m[1]) } : null;
+  };
+  var ESL = { CRWV: spreadLevel('F1'), ORCL: spreadLevel('F2') };
+  var EDS = ESL.CRWV && ESL.ORCL ? (ESL.CRWV.bp + ESL.ORCL.bp) / 2 : null;
   $('spread-num').textContent = bpText(EDS);
-  if (EDS === null) { $('hl-a').textContent = 'The AI credit spread needs both CDS levels this week.'; $('hl-b').textContent = ''; }
+  if (EDS === null) { $('hl-a').textContent = 'No AI credit spread this week:'; $('hl-b').textContent = 'each name needs a CDS session of ' + MINT + ' or more trades.'; }
   else $('hl-b').textContent = (EDS / 100).toFixed(1) + '% a year, on average.';
   var st = $('gap-state');
   st.textContent = IDX.state === 'Stress sits in the debt' ? 'The stress sits in the debt' : IDX.state === 'Stress sits in the GPUs' ? 'The stress sits in the GPUs' : IDX.state;
@@ -1001,7 +1009,7 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
       return { s: sym, v: fmt(l.value) + unit, c: d === null ? null : (d >= 0 ? '▲ ' : '▼ ') + fmt(Math.abs(d)), cc: d === null ? null : ((d > 0) === upIsStress ? C.red : C.green), n: 'vs ' + fmtShort(pr && pr.date).toUpperCase() };
     };
     var items = [
-      { s: 'AI credit spread', v: bpText(EDS) + ' bp', c: 'proposed v0.3', cc: C.orange, n: 'Weekly ' + ED.as_of },
+      { s: 'AI credit spread', v: EDS === null ? '—' : bpText(EDS) + ' bp', c: EDS === null ? 'withheld' : 'proposed v0.3', cc: C.orange, n: 'Weekly ' + ED.as_of },
       BOND32 ? { s: 'CoreWeave 2032 bond', v: BOND32.price_text + '¢', c: 'below 100¢', cc: C.red, n: fmtShort(BOND32.date) } : null,
       chgItem('crwv', 'Insure CoreWeave debt', function (x) { return (x / 100).toFixed(1); }, '%/yr', true),
       chgItem('orcl', 'Insure Oracle debt', function (x) { return (x / 100).toFixed(2); }, '%/yr', true),
@@ -1024,7 +1032,11 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     // Live items precede the weekly snapshot. Keep the first quote for each label.
     var seen = Object.create(null), current = typeof LIVEIDX !== 'undefined' && LIVEIDX;
     items = items.filter(function (it) { if (seen[it.s]) return false; seen[it.s] = true; return true; }).map(function (it) {
-      if (it.s === 'AI credit spread') return current && isFinite(current.S) ? Object.assign({}, it, { v: Math.round(current.S).toLocaleString('en-US') + ' bp', n: 'CDS headline ' + current.date }) : it;
+      if (it.s === 'AI credit spread') {
+        if (!current) return it;
+        var hasS = typeof current.S === 'number' && isFinite(current.S);
+        return Object.assign({}, it, { v: hasS ? Math.round(current.S).toLocaleString('en-US') + ' bp' : '—', c: hasS ? 'proposed v0.3' : 'withheld', n: 'CDS headline ' + current.date });
+      }
       if (['Debt stress', 'GPU stress', 'Stress gap'].indexOf(it.s) < 0) return it;
       var value = it.v, description = it.c, color = it.cc;
       if (current) {
@@ -1382,9 +1394,10 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
   // ---------- the spread on a 0–1,500 bp scale: each name, their average, and the usual distress line ----------
   var drawSpreadScale = function () {
     var host = $('spread-scale'); if (!host) return; host.replaceChildren();
-    var L = LIVEIDX && isFinite(LIVEIDX.S) ? LIVEIDX : null;
-    var S = L ? L.S : EDS, cw = L ? L.c.bp : cdsRaw('F1'), oc = L ? L.o.bp : cdsRaw('F2');
-    if (S === null || !isFinite(S) || cw === null || oc === null) { host.hidden = true; return; }
+    // live: the levels that set today's spread; otherwise the edition's. A withheld live spread hides the scale.
+    var L = LIVEIDX, liveS = L && typeof L.S === 'number' && isFinite(L.S) && L.sC && L.sO;
+    var S = L ? (liveS ? L.S : null) : EDS, cw = L ? (liveS ? L.sC.bp : null) : ESL.CRWV && ESL.CRWV.bp, oc = L ? (liveS ? L.sO.bp : null) : ESL.ORCL && ESL.ORCL.bp;
+    if (typeof S !== 'number' || !isFinite(S) || typeof cw !== 'number' || typeof oc !== 'number') { host.hidden = true; return; }
     host.hidden = false;
     var W = Math.max(260, host.clientWidth), H = 64, m = { l: 6, r: 6 }, ty = 30, f0 = d3.format(',.0f');
     var top = Math.max(1500, Math.ceil((Math.max(cw, oc) * 1.08) / 500) * 500);
@@ -1837,8 +1850,8 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     var p2 = function (n) { return String(n).padStart(2, '0'); };
     var shareUrl = function () { var d = new Date(); return location.origin + '/s/' + d.getUTCFullYear() + p2(d.getUTCMonth() + 1) + p2(d.getUTCDate()) + '-' + p2(d.getUTCHours()) + p2(d.getUTCMinutes()); };
     var shareText = function () {
-      var L = LIVEIDX && isFinite(LIVEIDX.S) ? LIVEIDX : null, f0 = d3.format(',.0f');
-      var S = L ? L.S : EDS, cw = L ? L.c.bp : cdsRaw('F1'), oc = L ? L.o.bp : cdsRaw('F2');
+      var L = LIVEIDX, f0 = d3.format(',.0f'), liveS = L && typeof L.S === 'number' && isFinite(L.S) && L.sC && L.sO;
+      var S = L ? (liveS ? L.S : null) : EDS, cw = L ? (liveS ? L.sC.bp : null) : ESL.CRWV && ESL.CRWV.bp, oc = L ? (liveS ? L.sO.bp : null) : ESL.ORCL && ESL.ORCL.bp;
       var t = S === null
         ? 'AI Credit Stress Index, ' + fmtShort(ED.as_of) + ' edition: stress gap ' + gapText() + '.'
         : 'AI credit spread, ' + (L ? 'CDS as of ' + fmtShort(L.date) : fmtShort(ED.as_of) + ' edition') + ': ' + f0(S) + ' bp. Insuring CoreWeave and Oracle debt costs ' + (S / 100).toFixed(1) + '% a year on average (CoreWeave ' + f0(cw) + ' bp, Oracle ' + f0(oc) + ' bp).';
@@ -2110,12 +2123,14 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     var x = d3.scalePoint().domain(chartPts.map(function (p) { return p.date; })).range([m.l, W - m.r]);
     var REF = pts.ref || null;  // a real point a week earlier; none yet means no reference line
     var bp = function (v) { return Math.round(v).toLocaleString('en-US') + ' bp'; };
-    var vals = pts.map(function (p) { return p.S; }).concat(REF ? [REF.S] : []);
+    var hasS = function (p) { return p && typeof p.S === 'number' && isFinite(p.S); };
+    var vals = pts.filter(hasS).map(function (p) { return p.S; }).concat(hasS(REF) ? [REF.S] : []);
+    if (!vals.length) return;
     var lo = d3.min(vals), hi = d3.max(vals), pad = Math.max(6, (hi - lo) * 0.15);
     var y = d3.scaleLinear().domain([lo - pad, hi + pad]).range([H - m.b, m.t]);
     var svg = d3.select(host).append('svg').attr('viewBox', '0 0 ' + W + ' ' + H).attr('role', 'img')
-      .attr('aria-label', 'AI credit spread by day, from ' + bp(pts[0].S) + ' to ' + bp(pts[pts.length - 1].S));
-    if (REF) {
+      .attr('aria-label', 'AI credit spread by day, ' + (hasS(pts[0]) ? 'from ' + bp(pts[0].S) + ' ' : '') + (hasS(pts[pts.length - 1]) ? 'to ' + bp(pts[pts.length - 1].S) : 'withheld today'));
+    if (hasS(REF)) {
       svg.append('line').attr('x1', m.l).attr('x2', W - m.r + 8).attr('y1', y(REF.S)).attr('y2', y(REF.S))
         .attr('stroke', C.dim).attr('stroke-dasharray', '3 4').attr('stroke-width', 1);
       svg.append('text').attr('x', W - m.r + 14).attr('y', y(REF.S) + 4).attr('fill', C.muted).attr('font-size', 11.5)
@@ -2125,13 +2140,14 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
       .attr('d', d3.line().defined(function(p){return typeof p.G==='number' && Number.isFinite(p.G) && typeof p.S==='number' && Number.isFinite(p.S);}).x(function (p) { return x(p.date); }).y(function (p) { return y(p.S); }));
     pts.forEach(function (p, i) {
       var last = i === pts.length - 1;
+      if (!hasS(p)) return;
       svg.append('circle').attr('cx', x(p.date)).attr('cy', y(p.S)).attr('r', last ? 3.6 : 2.2).attr('fill', C.orange);
       if (last) svg.append('circle').attr('class', 'ping').attr('cx', x(p.date)).attr('cy', y(p.S)).attr('r', 3.6).attr('fill', C.orange);
     });
     var f = pts[0], l = pts[pts.length - 1];
-    svg.append('text').attr('x', x(f.date)).attr('y', H - 2).attr('fill', C.muted).attr('font-size', 11.5).text(fmtShort(f.date) + '  ' + bp(f.S));
+    svg.append('text').attr('x', x(f.date)).attr('y', H - 2).attr('fill', C.muted).attr('font-size', 11.5).text(fmtShort(f.date) + '  ' + (hasS(f) ? bp(f.S) : '—'));
     svg.append('text').attr('x', x(l.date)).attr('y', H - 2).attr('text-anchor', 'end').attr('fill', C.fg).attr('font-size', 11.5).attr('font-weight', 600)
-      .text((l.intraday ? 'today' : fmtShort(l.date)) + '  ' + bp(l.S));
+      .text((l.intraday ? 'today' : fmtShort(l.date)) + '  ' + (hasS(l) ? bp(l.S) : 'withheld'));
   };
   var renderAcsiLive = function (j) {
     var ent = {}; (j.entities || []).forEach(function (e) { ent[e.id] = e; });
@@ -2176,14 +2192,17 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
 
     // the number
     $('gap-num').textContent = signed1(L.G);
-    var sn = $('spread-num'), stx = isFinite(L.S) ? Math.round(L.S).toLocaleString('en-US') : '—';
-    if (prev && sn.textContent !== stx) { sn.classList.remove('fl-up', 'fl-dn'); void sn.offsetWidth; sn.classList.add(L.S > prev.S ? 'fl-dn' : 'fl-up'); }
+    // the proposed spread: withheld (null) when a name has no session of MIN_SPREAD_TRADES trades in the carry window
+    var isS = function (p) { return !!p && typeof p.S === 'number' && isFinite(p.S); };
+    var sn = $('spread-num'), stx = isS(L) ? Math.round(L.S).toLocaleString('en-US') : '—';
+    if (prev && isS(prev) && isS(L) && sn.textContent !== stx) { sn.classList.remove('fl-up', 'fl-dn'); void sn.offsetWidth; sn.classList.add(L.S > prev.S ? 'fl-dn' : 'fl-up'); }
     sn.textContent = stx;
-    $('hl-b').textContent = isFinite(L.S) ? (L.S / 100).toFixed(1) + '% a year, on average.' : '';
-    var sc = $('spread-chg'); sc.replaceChildren(); sc.hidden = false;
+    if (isS(L)) { $('hl-a').textContent = 'Insuring CoreWeave and Oracle debt costs'; $('hl-b').textContent = (L.S / 100).toFixed(1) + '% a year, on average.'; }
+    else { $('hl-a').textContent = 'No AI credit spread today:'; $('hl-b').textContent = 'each name needs a CDS session of 3 or more trades in the last 10 days.'; }
+    var sc = $('spread-chg'); sc.replaceChildren(); sc.hidden = !isS(L);
     var bpArrow = function (d) { var r = Math.round(d), s = el('span', null, (r > 0 ? '▲ ' : r < 0 ? '▼ ' : '● ') + Math.abs(r) + ' bp'); s.style.color = r > 0 ? C.orange : r < 0 ? C.green : C.fg2; return s; };
-    if (P && isFinite(P.S)) { sc.appendChild(bpArrow(L.S - P.S)); sc.appendChild(el('small', null, ' on ' + (L.intraday ? 'the day' : d3.utcFormat('%a %-d %b')(new Date(L.date + 'T00:00:00Z'))))); }
-    if (pts.ref && isFinite(pts.ref.S)) { sc.append('  '); sc.appendChild(bpArrow(L.S - pts.ref.S)); sc.appendChild(el('small', null, ' on the week')); }
+    if (isS(L) && isS(P)) { sc.appendChild(bpArrow(L.S - P.S)); sc.appendChild(el('small', null, ' on ' + (L.intraday ? 'the day' : d3.utcFormat('%a %-d %b')(new Date(L.date + 'T00:00:00Z'))))); }
+    if (isS(L) && isS(pts.ref)) { sc.append('  '); sc.appendChild(bpArrow(L.S - pts.ref.S)); sc.appendChild(el('small', null, ' on the week')); }
     if (typeof drawSpreadScale === 'function') drawSpreadScale();
     var st = $('gap-state');
     st.textContent = L.state === 'Stress sits in the debt' ? 'The stress sits in the debt' : L.state === 'Stress sits in the GPUs' ? 'The stress sits in the GPUs' : L.state;
@@ -2211,12 +2230,14 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     } else $('lv-spark').replaceChildren();
     // the two inputs that move live, one row each: name, swap-implied rating against S&P's, level
     var why = $('lv-why'); why.replaceChildren(); var f0 = d3.format(',.0f');
-    [['Oracle', 'ORCL', L.o], ['CoreWeave', 'CRWV', L.c]].forEach(function (x) {
-      if (!x[2]) return;
-      var rt = swapRating(j, x[1], x[2].bp), r = el('div', 'lvr'), l = el('div', 'lvr-l');
+    var day = function (p) { return d3.utcFormat('%-d %b')(new Date(p.date + 'T00:00:00Z')) + (p.trades ? ', ' + p.trades + (Number(p.trades) === 1 ? ' trade' : ' trades') : ''); };
+    [['Oracle', 'ORCL', L.o, L.sO], ['CoreWeave', 'CRWV', L.c, L.sC]].forEach(function (x) {
+      var used = x[3] || x[2]; if (!used) return;
+      var rt = swapRating(j, x[1], used.bp), r = el('div', 'lvr'), l = el('div', 'lvr-l');
       l.appendChild(el('span', 'lvr-n', x[0] + ' 5Y CDS'));
-      if (rt && rt.agency) l.appendChild(el('span', 'lvr-s', 'Priced ' + rt.implied + ' · rated ' + rt.agency));
-      r.appendChild(l); r.appendChild(el('b', 'lvr-v', f0(x[2].bp) + ' bp')); why.appendChild(r);
+      l.appendChild(el('span', 'lvr-s', (rt && rt.agency ? 'Priced ' + rt.implied + ' · rated ' + rt.agency + ' · ' : '') + day(used)));
+      if (x[3] && x[2] && x[2].date !== x[3].date) l.appendChild(el('span', 'lvr-s', 'The official gap uses ' + f0(x[2].bp) + ' bp (' + day(x[2]) + '), too thin a session for the spread.'));
+      r.appendChild(l); r.appendChild(el('b', 'lvr-v', f0(used.bp) + ' bp')); why.appendChild(r);
     });
   };
   (function () {

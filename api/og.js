@@ -61,9 +61,11 @@ function card(I, live) {
   const LV = live && live.cds ? liveIndex(I, live.cds) : null;
   const logo = h('svg', { width: 24, height: 24 }, { type: 'path', props: { d: 'M5 22 L12 15 L17 18.5 L27 8', stroke: C.green, strokeWidth: 3, fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } });
   logo.props.viewBox = '0 0 32 32';
-  const raw = (id) => { const r = (I.inputs || []).find((x) => x.id === id); return r && /default swap/i.test(r.instrument || '') && r.raw !== null && r.raw !== undefined && r.raw !== '' ? { bp: Number(r.raw), date: r.obs_date } : null; };
-  const S = LV && Number.isFinite(LV.S) ? LV.S : Number.isFinite(I.S) ? I.S : null;
-  const cw = LV ? { bp: LV.c.bp, date: LV.c.date } : raw('F1'), oc = LV ? { bp: LV.o.bp, date: LV.o.date } : raw('F2');
+  // The live spread when today has one; otherwise the edition's. Components are the sessions that set the spread.
+  const useLive = !!(LV && Number.isFinite(LV.S) && LV.spread_sources);
+  const S = useLive ? LV.S : Number.isFinite(I.S) ? I.S : null;
+  const src = useLive ? LV.spread_sources : I.spreadLevels;
+  const cw = src ? src.CRWV : null, oc = src ? src.ORCL : null;
   const items = live && live.items ? live.items.filter((it) => it.k !== 'crwv' && it.k !== 'orcl') : [];
   const bottom = items.length
     ? h('div', { width: 1080, alignItems: 'center', flexWrap: 'wrap' },
@@ -85,12 +87,12 @@ function card(I, live) {
       h('div', mono(18, C.muted, 400), 'aistress.si')),
     h('div', { width: 1080, flexGrow: 1, marginTop: 24 },
       h('div', { flexDirection: 'column', width: 562, justifyContent: 'center' },
-        h('div', mono(18, LV ? C.green : C.muted, LV ? 600 : 400, { letterSpacing: 2 }), LV ? 'AI CREDIT SPREAD · CDS AS OF ' + longDate(LV.date) : 'AI CREDIT SPREAD · WEEKLY · ' + longDate(I.asOf)),
+        h('div', mono(18, useLive ? C.green : C.muted, useLive ? 600 : 400, { letterSpacing: 2 }), useLive ? 'AI CREDIT SPREAD · CDS AS OF ' + longDate(LV.date) : 'AI CREDIT SPREAD · WEEKLY · ' + longDate(I.asOf)),
         h('div', { alignItems: 'flex-end', marginTop: 4 },
           h('div', { fontFamily: 'Inter', fontWeight: 800, fontSize: 172, lineHeight: 1, letterSpacing: -8, color: C.fg }, S === null ? '—' : Math.round(S).toLocaleString('en-US')),
           h('div', mono(28, C.muted, 400, { marginLeft: 14, marginBottom: 24 }), 'bp')),
         h('div', { fontFamily: 'Inter', fontWeight: 700, fontSize: 30, lineHeight: 1.2, letterSpacing: -1, color: C.fg2, marginTop: 10, width: 540 },
-          S === null ? 'The AI credit spread needs both CDS levels.' : 'Insuring CoreWeave and Oracle debt costs ' + (S / 100).toFixed(1) + '% a year, on average.'),
+          S === null ? 'No AI credit spread: each name needs a CDS session of 3 or more trades.' : 'Insuring CoreWeave and Oracle debt costs ' + (S / 100).toFixed(1) + '% a year, on average.'),
         h('div', mono(16, C.muted, 400, { marginTop: 14, letterSpacing: 1 }), 'PROPOSED v0.3 · OFFICIAL UNTIL JAN: v0.2 GAP ' + (LV ? LV.gapText : I.gapText))),
       h('div', { width: 518, flexDirection: 'column', justifyContent: 'center', paddingLeft: 47, borderLeft: '1px solid ' + C.line },
         cdsBlock('COREWEAVE · 5Y CDS', cw && cw.bp, cw && cw.date ? fmtDay(cw.date) : null),
