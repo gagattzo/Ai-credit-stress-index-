@@ -1,9 +1,10 @@
-// GET /api/og -> 1200x630 PNG share card (satori draws it, resvg rasterizes it): the official weekly reading plus live context.
+// GET /api/og -> 1200x630 PNG share card (satori draws it, resvg rasterizes it): the AI credit spread (proposed v0.3), the two
+// CDS levels behind it, and the official v0.2 gap until January, plus live context.
 // Used as og:image for the site and for every /s/<stamp> share link. On any failure it
 // redirects to the static /og.png so a shared link never shows a broken card.
 const fs = require('fs');
 const path = require('path');
-const { loadData, computeIndex, liveIndex, getLiveContext, MON, baseUrl } = require('./_acsi');
+const { loadData, computeIndex, liveIndex, getLiveContext, fmtDay, MON, baseUrl } = require('./_acsi');
 
 const C = { bg: '#09090a', card: '#111114', line: '#212125', line2: '#2b2b30', track: '#1b1b1f', fg: '#ededef', fg2: '#c4c4ca', muted: '#8a8a92', dim: '#5d5d65', green: '#45b08c', amber: '#d8a03d', orange: '#e2773f', red: '#e5534b' };
 const BAND_C = { Calm: C.green, Elevated: C.amber, Stressed: C.orange, Distressed: C.red };
@@ -39,35 +40,40 @@ const stamp = (iso) => {
   return d.getUTCDate() + ' ' + MON[d.getUTCMonth()].toUpperCase() + ' ' + p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()) + ' UTC';
 };
 
-const SIDE_W = 470;
-function sideBlock(label, v, b) {
-  const col = BAND_C[b] || C.dim;
-  const fill = Math.round(SIDE_W * Math.max(0.5, Math.min(100, v || 0)) / 100);
+const SIDE_W = 470, SCALE_BP = 1500;
+// One CDS level on a 0 to 1,500 bp bar, with the 1,000 bp line where credit is usually called distressed.
+function cdsBlock(label, bp, when) {
+  const col = bp >= 1000 ? C.red : bp >= 500 ? C.orange : C.amber;
+  const fill = Math.round(SIDE_W * Math.max(4, Math.min(SCALE_BP, bp || 0)) / SCALE_BP);
+  const mark = Math.round(SIDE_W * 1000 / SCALE_BP);
   return h('div', { flexDirection: 'column', width: SIDE_W },
     h('div', mono(17, C.muted, 400, { letterSpacing: 2 }), label),
-    h('div', { alignItems: 'center', marginTop: 6 },
-      h('div', { fontFamily: 'Inter', fontWeight: 800, fontSize: 76, lineHeight: 1, letterSpacing: -3, color: C.fg }, v === null ? '—' : String(Math.round(v))),
-      h('div', mono(18, C.dim, 400, { marginLeft: 8, marginTop: 26 }), '/100'),
-      h('div', mono(16, col, 600, { marginLeft: 18, marginTop: 10, letterSpacing: 2, border: '1.5px solid ' + col, borderRadius: 8, padding: '4px 10px' }), b.toUpperCase())),
-    h('div', { marginTop: 14, width: SIDE_W, height: 12, borderRadius: 6, backgroundColor: C.track },
-      h('div', { width: fill, height: 12, borderRadius: 6, backgroundColor: col })));
+    h('div', { alignItems: 'flex-end', marginTop: 6 },
+      h('div', { fontFamily: 'Inter', fontWeight: 800, fontSize: 76, lineHeight: 1, letterSpacing: -3, color: C.fg }, bp == null ? '—' : Math.round(bp).toLocaleString('en-US')),
+      h('div', mono(20, C.dim, 400, { marginLeft: 10, marginBottom: 8 }), 'bp'),
+      when ? h('div', mono(16, C.muted, 400, { marginLeft: 18, marginBottom: 10, letterSpacing: 1 }), when.toUpperCase()) : null),
+    h('div', { marginTop: 14, width: SIDE_W, height: 12, borderRadius: 6, backgroundColor: C.track, position: 'relative' },
+      h('div', { width: fill, height: 12, borderRadius: 6, backgroundColor: col }),
+      h('div', { position: 'absolute', left: mark, top: -5, width: 2, height: 22, backgroundColor: C.red })));
 }
 
 function card(I, live) {
   const LV = live && live.cds ? liveIndex(I, live.cds) : null;
   const logo = h('svg', { width: 24, height: 24 }, { type: 'path', props: { d: 'M5 22 L12 15 L17 18.5 L27 8', stroke: C.green, strokeWidth: 3, fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } });
   logo.props.viewBox = '0 0 32 32';
-  const stateCol = (LV ? LV.state : I.state) === 'Aligned' || I.G === null ? C.muted : C.orange;
-  const when = live && live.items.length ? stamp(live.updated) : null;
-  const bottom = live && live.items.length
+  const raw = (id) => { const r = (I.inputs || []).find((x) => x.id === id); return r && /default swap/i.test(r.instrument || '') && r.raw !== null && r.raw !== undefined && r.raw !== '' ? { bp: Number(r.raw), date: r.obs_date } : null; };
+  const S = LV && Number.isFinite(LV.S) ? LV.S : Number.isFinite(I.S) ? I.S : null;
+  const cw = LV ? { bp: LV.c.bp, date: LV.c.date } : raw('F1'), oc = LV ? { bp: LV.o.bp, date: LV.o.date } : raw('F2');
+  const items = live && live.items ? live.items.filter((it) => it.k !== 'crwv' && it.k !== 'orcl') : [];
+  const bottom = items.length
     ? h('div', { width: 1080, alignItems: 'center', flexWrap: 'wrap' },
         h('div', { alignItems: 'center', marginRight: 28 },
           h('div', { width: 12, height: 12, borderRadius: 6, backgroundColor: C.green, boxShadow: '0 0 0 5px rgba(69,176,140,.22)' }),
-          h('div', mono(16, C.green, 600, { marginLeft: 13, letterSpacing: 1 }), 'SOURCE OBSERVATIONS')),
-        live.items.map((it, i) => h('div', { alignItems: 'baseline', marginRight: i === live.items.length - 1 ? 0 : 28 },
+          h('div', mono(16, C.green, 600, { marginLeft: 13, letterSpacing: 1 }), 'LIVE CONTEXT')),
+        items.map((it, i) => h('div', { alignItems: 'baseline', marginRight: i === items.length - 1 ? 0 : 28 },
           h('div', mono(16, C.muted, 400), it.label),
           h('div', mono(20, C.fg, 600, { marginLeft: 9 }), it.value))))
-    : h('div', mono(17, C.muted, 400), 'Method ' + I.method + ' · weekly · data to ' + longDate(I.asOf));
+    : h('div', mono(17, C.muted, 400), 'Proposed v0.3 headline · official v0.2 reading until January · data to ' + longDate(I.asOf));
 
   return h('div', { width: 1200, height: 630, backgroundColor: C.bg, color: C.fg, fontFamily: 'Inter', position: 'relative' },
    h('div', { position: 'absolute', left: 60, top: 46, width: 1080, height: 542, flexDirection: 'column' },
@@ -79,14 +85,17 @@ function card(I, live) {
       h('div', mono(18, C.muted, 400), 'aistress.si')),
     h('div', { width: 1080, flexGrow: 1, marginTop: 24 },
       h('div', { flexDirection: 'column', width: 562, justifyContent: 'center' },
-        h('div', mono(18, LV ? C.green : C.muted, LV ? 600 : 400, { letterSpacing: 2 }), LV ? 'STRESS GAP · CDS AS OF ' + longDate(LV.date) : 'STRESS GAP · WEEKLY · ' + longDate(I.asOf)),
-        h('div', { fontFamily: 'Inter', fontWeight: 800, fontSize: LV ? 172 : 190, lineHeight: 1, letterSpacing: LV ? -8 : -9, color: C.fg, marginTop: 4 }, LV ? LV.gapText : I.gapText),
-        h('div', { fontFamily: 'Inter', fontWeight: 700, fontSize: 40, letterSpacing: -1, color: stateCol, marginTop: 6 }, LV ? LV.state : I.state),
-        LV ? h('div', mono(17, C.muted, 400, { marginTop: 12, letterSpacing: 1 }), 'METHOD v0.2 · ORCL ' + LV.source_dates.ORCL + ' · CRWV ' + LV.source_dates.CRWV) : null),
+        h('div', mono(18, LV ? C.green : C.muted, LV ? 600 : 400, { letterSpacing: 2 }), LV ? 'AI CREDIT SPREAD · CDS AS OF ' + longDate(LV.date) : 'AI CREDIT SPREAD · WEEKLY · ' + longDate(I.asOf)),
+        h('div', { alignItems: 'flex-end', marginTop: 4 },
+          h('div', { fontFamily: 'Inter', fontWeight: 800, fontSize: 172, lineHeight: 1, letterSpacing: -8, color: C.fg }, S === null ? '—' : Math.round(S).toLocaleString('en-US')),
+          h('div', mono(28, C.muted, 400, { marginLeft: 14, marginBottom: 24 }), 'bp')),
+        h('div', { fontFamily: 'Inter', fontWeight: 700, fontSize: 30, lineHeight: 1.2, letterSpacing: -1, color: C.fg2, marginTop: 10, width: 540 },
+          S === null ? 'The AI credit spread needs both CDS levels.' : 'Insuring CoreWeave and Oracle debt costs ' + (S / 100).toFixed(1) + '% a year, on average.'),
+        h('div', mono(16, C.muted, 400, { marginTop: 14, letterSpacing: 1 }), 'PROPOSED v0.3 · OFFICIAL UNTIL JAN: v0.2 GAP ' + (LV ? LV.gapText : I.gapText))),
       h('div', { width: 518, flexDirection: 'column', justifyContent: 'center', paddingLeft: 47, borderLeft: '1px solid ' + C.line },
-        sideBlock('FINANCING STRESS · DEBT', LV ? LV.F : I.F, LV ? LV.Fb : I.Fb),
+        cdsBlock('COREWEAVE · 5Y CDS', cw && cw.bp, cw && cw.date ? fmtDay(cw.date) : null),
         h('div', { height: 34 }),
-        sideBlock('GPU ASSET STRESS · RENTS', I.A, I.Ab))),
+        cdsBlock('ORACLE · 5Y CDS', oc && oc.bp, oc && oc.date ? fmtDay(oc.date) : null))),
     h('div', { width: 1080, borderTop: '1px solid ' + C.line, paddingTop: 20, marginTop: 22 }, bottom)));
 }
 
