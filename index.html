@@ -1302,7 +1302,7 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
       s2.appendChild(v); $('yr-stats').appendChild(s2);
     };
     var mon = d3.utcFormat('%b %Y'), f0 = d3.format(',.0f');
-    if (YEAR.sp.length > 1) { var a = YEAR.sp[0], b = YEAR.sp[YEAR.sp.length - 1]; stat(C.orange, 'AI credit spread · ' + mon(a.t) + ' → ' + fmtShort(b.t.toISOString()), f0(a.v) + ' → ' + f0(b.v), 'bp', YEAR.spChg); }
+    if (YEAR.spChg !== null) { var a = YEAR.sp[0], b = YEAR.sp[YEAR.sp.length - 1]; stat(C.orange, 'AI credit spread · ' + mon(a.t) + ' → ' + fmtShort(b.t.toISOString()), f0(a.v) + ' → ' + f0(b.v), 'bp', YEAR.spChg); }
     if (YEAR.h.length > 1) { var c0 = YEAR.h[0], c1 = YEAR.h[YEAR.h.length - 1]; stat(C.green, 'H100 rent · ' + mon(c0.t) + ' → ' + fmtShort(c1.t.toISOString()), '$' + c0.v.toFixed(2) + ' → $' + c1.v.toFixed(2), '/hr', YEAR.hChg); }
   })();
 
