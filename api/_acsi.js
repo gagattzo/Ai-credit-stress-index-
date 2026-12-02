@@ -60,7 +60,7 @@ function computeIndex(D) {
     if (!r || !/default swap/i.test(r.instrument || '')) return null;
     if (r.spread_level !== undefined) {
       const l = r.spread_level;
-      return l && Number.isFinite(Number(l.bp)) && Number(l.trades) >= MIN_SPREAD_TRADES ? { bp: Number(l.bp), date: l.date, trades: Number(l.trades) } : null;
+      return l && typeof l.bp === 'number' && Number.isFinite(l.bp) && Number(l.trades) >= MIN_SPREAD_TRADES ? { bp: Number(l.bp), date: l.date, trades: Number(l.trades) } : null;
     }
     const m = /\((\d+) trades?,/.exec(r.shown || '');
     const raw = r.raw !== null && r.raw !== undefined && r.raw !== '' ? Number(r.raw) : null;

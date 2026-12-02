@@ -950,7 +950,7 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
   var spreadLevel = function (id) {
     var r = D.inputs.find(function (x) { return x.id === id; });
     if (!r || !/default swap/i.test(r.instrument || '')) return null;
-    if (r.spread_level !== undefined) { var l = r.spread_level; return l && isFinite(Number(l.bp)) && Number(l.trades) >= MINT ? { bp: Number(l.bp), date: l.date, trades: Number(l.trades) } : null; }
+    if (r.spread_level !== undefined) { var l = r.spread_level; return l && typeof l.bp === 'number' && isFinite(l.bp) && Number(l.trades) >= MINT ? { bp: Number(l.bp), date: l.date, trades: Number(l.trades) } : null; }
     var m = /\((\d+) trades?,/.exec(r.shown || ''), raw = r.raw !== null && r.raw !== undefined && r.raw !== '' ? Number(r.raw) : null;
     return raw !== null && m && Number(m[1]) >= MINT ? { bp: raw, date: r.obs_date, trades: Number(m[1]) } : null;
   };
