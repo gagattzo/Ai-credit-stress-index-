@@ -17,7 +17,7 @@ const load = (date) => {
   return JSON.parse(JSON.stringify(ctx.window.ACSI_DATA));
 };
 const D = load('2026-11-27');
-const I = api.computeIndex(api.loadData());  // the current edition data, which records the spread's qualifying sessions
+const I = api.computeIndex(D);  // the 27 Nov edition: spread 756 bp from its qualifying sessions
 const quality = { status: 'complete', calculation_eligible: true, available_dates: ['2026-11-30', '2026-12-01'],
   missing_dates: [], invalid_dates: [], error_dates: [] };
 const cds = { decoder_version: 'dtcc-attested-v3', source_quality: quality, entities: [
@@ -95,11 +95,13 @@ test('the page no longer sells the gap or prints a missing bond price', () => {
 
 test('the share card leads with the spread, live and weekly, and names the official gap', () => {
   const flat = (t) => JSON.stringify(t);
-  const liveCard = flat(og.card(I, { items: [], cds }));
+  const liveCard = flat(og.card(I, { items: [], cds }, now));
   assert.ok(liveCard.includes('AI CREDIT SPREAD · CDS AS OF'));
   assert.ok(liveCard.includes('"792"'));
-  assert.ok(liveCard.includes('OFFICIAL UNTIL JAN: v0.2 GAP ' + live.gapText));
-  const weekly = flat(og.card(I, null));
+  // the official gap on the card is the weekly edition's, not the live research reading
+  assert.ok(liveCard.includes('OFFICIAL v0.2 GAP +67.8 (27 NOV)'));
+  assert.ok(!liveCard.includes(live.gapText));
+  const weekly = flat(og.card(I, null, now));
   assert.ok(weekly.includes('AI CREDIT SPREAD · WEEKLY'));
   assert.ok(weekly.includes('"756"'));
   assert.ok(weekly.includes('"1,139"') && weekly.includes('"373"'));  // the qualifying sessions, not the one-trade print
@@ -137,4 +139,25 @@ test('a thin latest session is named next to the level the spread uses, and a wi
   assert.equal(nodes['spread-chg'].hidden, true);
   assert.match(nodes['hl-a'].textContent + ' ' + nodes['hl-b'].textContent, /No AI credit spread today: each name needs a CDS session of 3 or more trades/);
   assert.notEqual(nodes['gap-num'].textContent, '—');
+});
+
+test('the share card shows a withheld live spread as withheld, never the edition number', () => {
+  const thin = structuredClone(cds);
+  thin.entities[0].series = [{ date: '2026-12-01', bp: 1300, trades: 2 }];  // CoreWeave: no 3-trade session in 10 days
+  const c = JSON.stringify(og.card(I, { items: [], cds: thin }, now));
+  assert.ok(c.includes('AI CREDIT SPREAD · CDS AS OF'));
+  assert.ok(c.includes('No AI credit spread today'));
+  assert.ok(!c.includes('"756"'));
+  assert.ok(c.includes('1 DEC · 2 TRADES'));
+});
+
+test('the outage fallback resets both halves of the headline after a withheld reading', () => {
+  const fallback = html.slice(html.indexOf('  var showHeadlineUnavailable = function'), html.indexOf('  // Loader: same-origin API'));
+  const nodes = {};
+  const ctx = { EDS: 756, LIVEIDX: null, IDX: { ...I }, ED: { as_of: '2026-11-27', method: 'v0.2' }, TICK_BASE: [], LIVE: {}, C: {}, BAND_C: {},
+    band: () => 'Calm', gapText: () => I.gapText, document: { body: node() }, $: (id) => nodes[id] || (nodes[id] = node()), el: node, renderTicker() {} };
+  vm.createContext(ctx);
+  ctx.$('hl-a').textContent = 'No AI credit spread today:';
+  vm.runInContext(fallback + '\nshowHeadlineUnavailable();', ctx);
+  assert.equal(nodes['hl-a'].textContent + ' ' + nodes['hl-b'].textContent, 'Insuring CoreWeave and Oracle debt costs 7.6% a year, on average.');
 });

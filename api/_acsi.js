@@ -50,25 +50,9 @@ function computeIndex(D) {
   const G = F !== null && A !== null ? F - A : null;
   const dead = Number(ED.dead_band);
   const state = G === null ? 'Insufficient data' : G >= dead ? 'Stress sits in the debt' : G <= -dead ? 'Stress sits in the GPUs' : 'Aligned';
-  // Proposed v0.3 headline for this edition: the equal-weighted CoreWeave (F1) and Oracle (F2) 5-year CDS spread in bp.
-  // Only defined when both inputs are CDS levels (method v0.2 onwards); the v0.1 edition read CoreWeave from a bond.
-  // Each level must come from a session of at least MIN_SPREAD_TRADES eligible trades: an edition records it as
-  // spread_level ({bp, date, trades}, or null when no session qualified). An edition published before that rule counts
-  // its CDS input only if the session behind it, as recorded in `shown`, met the minimum.
-  const spreadLevel = (id) => {
-    const r = D.inputs.find((x) => x.id === id);
-    if (!r || !/default swap/i.test(r.instrument || '')) return null;
-    if (r.spread_level !== undefined) {
-      const l = r.spread_level;
-      return l && typeof l.bp === 'number' && Number.isFinite(l.bp) && Number(l.trades) >= MIN_SPREAD_TRADES ? { bp: Number(l.bp), date: l.date, trades: Number(l.trades) } : null;
-    }
-    const m = /\((\d+) trades?,/.exec(r.shown || '');
-    const raw = r.raw !== null && r.raw !== undefined && r.raw !== '' ? Number(r.raw) : null;
-    return raw !== null && m && Number(m[1]) >= MIN_SPREAD_TRADES ? { bp: raw, date: r.obs_date, trades: Number(m[1]) } : null;
-  };
-  const l1 = spreadLevel('F1'), l2 = spreadLevel('F2');
-  const S = l1 && l2 ? (l1.bp + l2.bp) / 2 : null;
-  const spreadLevels = S === null ? null : { CRWV: l1, ORCL: l2 };
+  // Proposed v0.3 headline for this edition: the equal-weighted CoreWeave (F1) and Oracle (F2) 5-year CDS spread in bp,
+  // each level from a session of at least three eligible trades. The rule is shared with the browser (headline.js).
+  const { S, levels: spreadLevels } = editionSpread(D);
   const r0 = (v) => (v === null ? null : Math.round(v));
   const signed = (v) => (v === null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v));
   return {
@@ -83,7 +67,7 @@ function computeIndex(D) {
 // CoreWeave's. No ceiling: past the distress line a score keeps rising. Loans and GPU rents hold at the edition.
 // Also returns the same day on v0.1 (capped at 100) and v0.2 on the edition date, so changes compare like with like.
 // Returns null when there is nothing to re-price.
-const { liveIndex, MIN_SPREAD_TRADES } = require('../headline');
+const { liveIndex, editionSpread } = require('../headline');
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const fmtDay = (iso) => { const d = new Date(String(iso).slice(0, 10) + 'T00:00:00Z'); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()]; };

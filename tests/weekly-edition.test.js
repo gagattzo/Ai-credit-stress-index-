@@ -152,3 +152,15 @@ test('an edition records the sessions that set the proposed spread, at least thr
   assert.equal(api.computeIndex(D).S, (1290 + 352) / 2);
   assert.equal(readData(path.join(root, 'e', '2026-12-04', 'data.js')).inputs[0].spread_level.bp, 1290);
 });
+
+test('a Friday with no trades for either name cannot carry an 11-day-old session into the spread', async () => {
+  const root = scratch();
+  const data = cds();
+  data.entities[0].series = data.entities[0].series.filter((p) => p.date !== '2026-12-04');  // Oracle's last session: 30 Nov
+  const out = await publish({ root, date: '2026-12-04', cds: data });
+  assert.equal(out.status, 'published');
+  assert.equal(out.spread, null);
+  const D = readData(path.join(root, 'data.js'));
+  assert.equal(D.inputs.find((r) => r.id === 'F1').spread_level, null);
+  assert.equal(api.computeIndex(D).S, null);
+});
