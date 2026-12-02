@@ -7,17 +7,26 @@ module.exports = async (req, res) => {
   const base = baseUrl(req);
   const id = String((req.query && req.query.id) || '').replace(/[^0-9A-Za-z-]/g, '').slice(0, 32) || 'latest';
   let title = 'AI Credit Stress Index';
-  let desc = 'Where the stress in AI infrastructure sits: in the debt that financed the build-out, or in what the GPUs earn. Weekly, with live CDS and crowd odds.';
+  let desc = 'The AI credit spread: what it costs to insure CoreWeave and Oracle debt for five years, from DTCC’s public swap tape, with GPU rents beside it. Weekly, with live CDS and crowd odds.';
   try {
     const I = computeIndex(loadData());
     const live = await getLiveContext(baseUrl(req));
     const L = liveIndex(I, live.cds);
-    title = 'AI Credit Stress Index: ' + (L ? L.gapText : I.gapText) + ' · ' + (L ? 'CDS as of ' + L.date : 'weekly ' + I.asOf);
-    desc = L ? 'Method v0.2. Oracle CDS observed ' + L.source_dates.ORCL + '; CoreWeave CDS observed ' + L.source_dates.CRWV + '. GPU inputs held at the weekly edition. Bond research is separate.' : 'Current CDS update unavailable. Frozen weekly edition ' + I.asOf + ', method ' + I.method + '.';
+    const bp = (v) => Math.round(v).toLocaleString('en-US') + ' bp';
+    // The proposed v0.3 headline leads; the v0.2 gap stays the official reading until January.
+    title = L && Number.isFinite(L.S) ? 'AI credit spread: ' + bp(L.S) + ' · CDS as of ' + L.date
+      : L ? 'AI Credit Stress Index: research gap ' + L.gapText + ' · CDS as of ' + L.date + ' (spread withheld)'
+      : Number.isFinite(I.S) ? 'AI credit spread: ' + bp(I.S) + ' · weekly ' + I.asOf
+      : 'AI Credit Stress Index: ' + I.gapText + ' · weekly ' + I.asOf;
+    const official = I.G === null ? '—' : (I.G >= 0 ? '+' : '−') + Math.abs(I.G).toFixed(1);
+    const offText = 'The official reading until January is the v0.2 stress gap of the ' + I.asOf + ' weekly edition, ' + official + '.';
+    desc = L && L.spread_sources ? 'CoreWeave and Oracle five-year CDS, equal-weighted (proposed method v0.3): Oracle ' + L.spread_sources.ORCL.date + ' (' + L.spread_sources.ORCL.trades + ' trades), CoreWeave ' + L.spread_sources.CRWV.date + ' (' + L.spread_sources.CRWV.trades + ' trades). ' + offText
+      : L ? 'The proposed v0.3 spread is withheld: a name has no CDS session of 3 or more trades in 10 days. ' + offText
+      : 'Current CDS update unavailable. Frozen weekly edition ' + I.asOf + ', method ' + I.method + (Number.isFinite(I.S) ? '; proposed v0.3 spread ' + bp(I.S) : '') + '.';
 
   } catch (e) { /* keep the generic text */ }
   const page = base + '/s/' + id;
-  const img = base + '/api/og?release=20261128-repair&v=' + encodeURIComponent(id);
+  const img = base + '/api/og?release=20261202-spread&v=' + encodeURIComponent(id);
   const html = '<!doctype html><html lang="en"><head><meta charset="utf-8">'
     + '<meta name="viewport" content="width=device-width, initial-scale=1">'
     + '<title>' + esc(title) + '</title>'
