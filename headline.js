@@ -124,7 +124,8 @@
       };
       const calc = cap => E.fin.reduce((sum,r)=>sum + (r.id==='F1' ? score('F1',pc.bp,cap) : r.id==='F2' ? score('F2',po.bp,cap) : cap ? r.score : r.open),0)/E.fin.length;
       const F=calc(false), F1=calc(true);
-      return {date:d,F,G:F-E.A,G1:F1-E.A,o:po,c:pc,edition:E.asOf,intraday:!!(po.intraday||pc.intraday)};
+      // S: the proposed v0.3 headline, the equal-weighted CoreWeave and Oracle 5-year CDS spread in bp (no scoring).
+      return {date:d,F,G:F-E.A,G1:F1-E.A,S:(pc.bp+po.bp)/2,o:po,c:pc,edition:E.asOf,intraday:!!(po.intraday||pc.intraday)};
     }
     const chart=dates.map(d=>point(d)||{date:d,G:null});
     const pts=chart.filter(p=>p.G!==null), last=pts[pts.length-1];
@@ -139,7 +140,7 @@
     const L=pts[pts.length-1], ref=pts.reference;
     const one=v=>(v>=0.05?'+':v<=-0.05?'\u2212':'')+Math.abs(v).toFixed(1);
     const band=s=>s<25?'Calm':s<50?'Elevated':s<75?'Stressed':'Distressed';
-    return {...L, method:'v0.2', decoder_version:cds.decoder_version||null, A:I.A, pts, gapText:one(L.G),v01G:L.G1,v01Text:one(L.G1),refG:ref?ref.G:null,refText:ref?one(ref.G):'—',closeText:one(I.G),Fb:band(L.F),state:L.G>=I.dead?'Stress sits in the debt':L.G<=-I.dead?'Stress sits in the GPUs':'Aligned',source_dates:{ORCL:L.o.date,CRWV:L.c.date},freshness:age((now||new Date()).toISOString().slice(0,10),L.date)>0?'dated':'today',status:'research',settlement_eligible:false,institutional_use_eligible:false};
+    return {...L, method:'v0.2', decoder_version:cds.decoder_version||null, A:I.A, pts, gapText:one(L.G),spreadText:Math.round(L.S).toLocaleString('en-US'),refS:ref?ref.S:null,v01G:L.G1,v01Text:one(L.G1),refG:ref?ref.G:null,refText:ref?one(ref.G):'—',closeText:one(I.G),Fb:band(L.F),state:L.G>=I.dead?'Stress sits in the debt':L.G<=-I.dead?'Stress sits in the GPUs':'Aligned',source_dates:{ORCL:L.o.date,CRWV:L.c.date},freshness:age((now||new Date()).toISOString().slice(0,10),L.date)>0?'dated':'today',status:'research',settlement_eligible:false,institutional_use_eligible:false};
   }
   return {timeline,liveIndex,availability,CDS_CARRY_DAYS,MAX_PENDING_FILES};
 });

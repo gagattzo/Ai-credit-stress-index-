@@ -160,6 +160,16 @@ h1 { font-size: clamp(36px, 6.4vw, 64px); line-height: 1.02; letter-spacing: -.0
 .card.official { border-color: #3d3218; padding: 26px 30px; display: flex; flex-direction: column; gap: 18px; border-radius: 18px; }
 .card.official .sharebar { margin-top: auto; }
 .miniflip { border-top: 1px solid var(--line); padding-top: 14px; }
+.proposed { border: 1px dashed var(--line2); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+.pr-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+.pr-head b { color: var(--fg2); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: 11.5px; }
+.pr-head a { color: var(--muted); } .pr-head a:hover { color: var(--fg); }
+.pr-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.pr-num { font-family: var(--mono); font-size: 26px; font-weight: 600; color: var(--fg); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.pr-unit { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.pr-lbl { font-size: 13px; color: var(--fg2); }
+.pr-note { font-size: 12.5px; color: var(--muted); margin: 0; line-height: 1.5; }
+.pr-note b { color: var(--fg2); font-family: var(--mono); font-weight: 600; }
 .mf-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px; color: var(--fg2); }
 .mf-head a { font-size: 13px; color: var(--muted); white-space: nowrap; } .mf-head a:hover { color: var(--fg); }
 #mf svg { display: block; overflow: visible; margin-top: 8px; }
@@ -500,7 +510,7 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
           <span class="lbl" id="gap-lbl">STRESS GAP</span>
           <span class="gstate" id="gap-state">—</span>
           <span class="lvchg" id="lv-chg" hidden></span>
-          <span class="gdesc">Debt stress minus GPU stress. Above +<span id="dead">15</span>, lenders are far more worried than GPU rents justify.</span>
+          <span class="gdesc">Debt stress minus GPU stress, each scored 0–100. Above +<span id="dead">15</span>, debt markets are pricing more strain than GPU rents show. <a href="#limits">What it can't tell you ↓</a></span>
         </div>
       </div>
       <div class="lvstrip" id="lv-strip" hidden>
@@ -512,6 +522,11 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
         <div class="meter"><div class="mlab"><b>Debt stress</b><small title="Called financing stress in the methodology">bonds, loans, insurance</small></div><div class="mbar"><i id="m-fin-bar"></i></div><div class="mval"><b id="m-fin">—</b>/100<em id="m-fin-b"></em></div></div>
         <div class="meter"><div class="mlab"><b>GPU stress</b><small title="Called GPU asset stress in the methodology">what GPUs rent for</small></div><div class="mbar"><i id="m-gpu-bar"></i></div><div class="mval"><b id="m-gpu">—</b>/100<em id="m-gpu-b"></em></div></div>
         <div class="mscale" aria-hidden="true"><span></span><div><span>0 calm</span><span>25</span><span>50</span><span>75</span><span>100 distress</span></div><span></span></div>
+      </div>
+      <div class="proposed" id="prop" aria-label="Proposed headline, method v0.3">
+        <div class="pr-head"><b>Proposed headline · v0.3</b><a href="#limits">Why it changes ↓</a></div>
+        <div class="pr-row"><span class="pr-num" id="pr-live">—</span><span class="pr-unit">bp</span><span class="pr-lbl">AI credit spread: CoreWeave and Oracle 5-year CDS, equal-weighted</span></div>
+        <p class="pr-note"><span id="pr-ed-w">At the <span id="pr-ed-d">27 Nov</span> edition: <b id="pr-ed">—</b>. </span>Runs next to the gap in the weekly editions of 4, 11, 18 and 25 December, then replaces it from the first edition of January 2027. GPU rents stay beside it in dollars per hour, not subtracted.</p>
       </div>
       <p class="fact" id="fact" hidden></p>
       <div class="miniflip">
@@ -745,6 +760,7 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     <div class="board-body">
       <div class="card">
         <ol class="unk">
+          <li id="limits"><div><b>What the gap can't tell you, and what replaces it.</b>The gap compares two markets; it is not a measure of total risk. If credit and GPU rents collapse together, a real AI bust, it stays near zero and reads "aligned". Its halves are scored on hand-picked 0–100 scales, so their difference has no economic unit (the <a href="#sens-h">sensitivity table</a> shows how far the anchors move it). Between weekly editions, GPU rents and loan prices are held, so daily moves in the gap are credit moves. Its debt side is five-year CDS while its GPU side is short-term rent, and five-year contracts on new chips trade far below on-demand rates. And CoreWeave, a thinly traded name, drives most of the number. So, announced on 2 December 2026 and four weeks ahead as the rules require: method v0.3 makes the headline the <b>AI credit spread</b>, the equal-weighted average of CoreWeave's and Oracle's five-year CDS in basis points, from each name's latest completed DTCC session within 10 days. It has a unit, it rises in a bust, and it involves no scoring. GPU rents are shown beside it in dollars per hour, with five-year contract prices added when a dated public source is available. It is published next to the gap in the editions of 4, 11, 18 and 25 December and replaces it from the first edition of January 2027. Its weak spot is the same as today's: two names, and CoreWeave trades a few times a day.</div></li>
           <li><div><b>It tracks the stressed edge of AI credit.</b>The debt side covers the borrowers where AI credit stress shows first: CoreWeave, Oracle and the data-center campuses Oracle leases. Hyperscaler corporate debt (Microsoft, Alphabet, Amazon, Meta) is out of scope.</div></li>
           <li><div><b>Default protection also prices hedging.</b>Oracle CDS is widely bought as a hedge against an AI downturn, so it carries hedging demand as well as default risk.</div></li>
           <li><div><b>A rating from the swap is a price, not a forecast.</b>Next to each CDS level is the rating the swap market is pricing: the rating whose median 5-year CDS sits closest, on the grid Groundbreaker published in <a href="https://www.groundbrkr.com/p/mark-to-swap-how-the-market-is-mispricing" target="_blank" rel="noopener">Mark to Swap</a> (after Moody's Market Implied Ratings), set against S&amp;P's rating. The gap says the swap market and the agency disagree; it does not say when or whether a default comes. The grid ends at CCC-, so wider levels read "CCC- or lower".</div></li>
@@ -906,12 +922,21 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
   $('wk').textContent = 'W' + d3.utcFormat('%V')(asOf); $('wk-d').textContent = '· ' + fmtShort(ED.as_of).toUpperCase();
   $('dead').textContent = ED.dead_band;
   $('gap-num').textContent = gapText();
+  var bpText = function (v) { return v === null || v === undefined || !isFinite(v) ? '—' : Math.round(v).toLocaleString('en-US'); };
+  var EDS = (function () {  // proposed v0.3 headline at this edition: CoreWeave (F1) and Oracle (F2) CDS, equal-weighted
+    var raw = function (id) { var r = D.inputs.find(function (x) { return x.id === id; });
+      return r && /default swap/i.test(r.instrument || '') && r.raw !== null && r.raw !== '' ? Number(r.raw) : null; };
+    var a = raw('F1'), b = raw('F2'); return a !== null && b !== null ? (a + b) / 2 : null;
+  })();
+  if (EDS === null) $('pr-ed-w').hidden = true;
+  else { $('pr-ed').textContent = bpText(EDS) + ' bp'; $('pr-ed-d').textContent = fmtShort(ED.as_of); }
+  $('pr-live').textContent = bpText(EDS);
   var st = $('gap-state');
   st.textContent = IDX.state === 'Stress sits in the debt' ? 'The stress sits in the debt' : IDX.state === 'Stress sits in the GPUs' ? 'The stress sits in the GPUs' : IDX.state;
   st.style.color = IDX.state === 'Aligned' || IDX.G === null ? C.fg2 : IDX.state === 'Stress sits in the GPUs' ? C.green : C.orange;
   (function () {
     var hl = {
-      'Stress sits in the debt': ['Lenders are nervous.', 'GPU rents aren\u2019t.'],
+      'Stress sits in the debt': ['Lenders are nervous.', 'Spot GPU rents aren\u2019t.'],
       'Stress sits in the GPUs': ['GPU rents are sliding.', 'Lenders aren\u2019t worried.'],
       'Aligned': ['Lenders and GPU rents', 'tell the same story.'],
     }[IDX.state] || ['Not enough fresh data', 'for a reading this week.'];
@@ -1936,6 +1961,7 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
   var showHeadlineUnavailable = function (quality) {
     LIVEIDX = null; document.body.classList.remove('is-live');
     $('gap-num').textContent = gapText(); $('gap-state').textContent = IDX.state;
+    $('pr-live').textContent = typeof EDS === 'number' && isFinite(EDS) ? Math.round(EDS).toLocaleString('en-US') : '—';
     $('ey-t').textContent = 'Weekly edition'; $('k-method').textContent = ED.method; $('lv-dot').className = 'ldot off';
     [['fin',IDX.F],['gpu',IDX.A]].forEach(function(item){
       var k=item[0],v=item[1]; $('m-'+k).textContent=v===null?'—':Math.round(v);
@@ -2130,6 +2156,7 @@ td.pos { color: var(--orange); } td.neg { color: var(--green); }
     var gn = $('gap-num'), txt = signed1(L.G);
     if (prev && gn.textContent !== txt) { gn.classList.remove('fl-up', 'fl-dn'); void gn.offsetWidth; gn.classList.add(L.G > prev.G ? 'fl-dn' : 'fl-up'); }
     gn.textContent = txt;
+    $('pr-live').textContent = isFinite(L.S) ? Math.round(L.S).toLocaleString('en-US') : '—';  // proposed v0.3 headline, live
     var st = $('gap-state');
     st.textContent = L.state === 'Stress sits in the debt' ? 'The stress sits in the debt' : L.state === 'Stress sits in the GPUs' ? 'The stress sits in the GPUs' : L.state;
     st.style.color = L.state === 'Aligned' ? C.fg2 : L.state === 'Stress sits in the GPUs' ? C.green : C.orange;
