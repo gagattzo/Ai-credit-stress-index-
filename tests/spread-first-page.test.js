@@ -94,11 +94,13 @@ test('the page no longer sells the gap or prints a missing bond price', () => {
 
 test('the share card leads with the spread, live and weekly, and names the official gap', () => {
   const flat = (t) => JSON.stringify(t);
-  const liveCard = flat(og.card(I, { items: [], cds }));
+  const liveCard = flat(og.card(I, { items: [], cds }, now));
   assert.ok(liveCard.includes('AI CREDIT SPREAD · CDS AS OF'));
   assert.ok(liveCard.includes('"792"'));
-  assert.ok(liveCard.includes('OFFICIAL UNTIL JAN: v0.2 GAP ' + live.gapText));
-  const weekly = flat(og.card(I, null));
+  // the official gap on the card is the weekly edition's, not the live research reading
+  assert.ok(liveCard.includes('OFFICIAL v0.2 GAP +67.8 (27 NOV)'));
+  assert.ok(!liveCard.includes(live.gapText));
+  const weekly = flat(og.card(I, null, now));
   assert.ok(weekly.includes('AI CREDIT SPREAD · WEEKLY'));
   assert.ok(weekly.includes('"873"'));
   assert.ok(weekly.includes('"1,373"') && weekly.includes('"373"'));

@@ -57,8 +57,9 @@ function cdsBlock(label, bp, when) {
       h('div', { position: 'absolute', left: mark, top: -5, width: 2, height: 22, backgroundColor: C.red })));
 }
 
-function card(I, live) {
-  const LV = live && live.cds ? liveIndex(I, live.cds) : null;
+function card(I, live, now = new Date()) {
+  const LV = live && live.cds ? liveIndex(I, live.cds, now) : null;
+  const official = I.G === null ? '—' : (I.G >= 0 ? '+' : '−') + Math.abs(I.G).toFixed(1);
   const logo = h('svg', { width: 24, height: 24 }, { type: 'path', props: { d: 'M5 22 L12 15 L17 18.5 L27 8', stroke: C.green, strokeWidth: 3, fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } });
   logo.props.viewBox = '0 0 32 32';
   const raw = (id) => { const r = (I.inputs || []).find((x) => x.id === id); return r && /default swap/i.test(r.instrument || '') && r.raw !== null && r.raw !== undefined && r.raw !== '' ? { bp: Number(r.raw), date: r.obs_date } : null; };
@@ -91,7 +92,7 @@ function card(I, live) {
           h('div', mono(28, C.muted, 400, { marginLeft: 14, marginBottom: 24 }), 'bp')),
         h('div', { fontFamily: 'Inter', fontWeight: 700, fontSize: 30, lineHeight: 1.2, letterSpacing: -1, color: C.fg2, marginTop: 10, width: 540 },
           S === null ? 'The AI credit spread needs both CDS levels.' : 'Insuring CoreWeave and Oracle debt costs ' + (S / 100).toFixed(1) + '% a year, on average.'),
-        h('div', mono(16, C.muted, 400, { marginTop: 14, letterSpacing: 1 }), 'PROPOSED v0.3 · OFFICIAL UNTIL JAN: v0.2 GAP ' + (LV ? LV.gapText : I.gapText))),
+        h('div', mono(16, C.muted, 400, { marginTop: 14, letterSpacing: 1 }), 'PROPOSED v0.3 · OFFICIAL v0.2 GAP ' + official + ' (' + fmtDay(I.asOf).toUpperCase() + ')')),
       h('div', { width: 518, flexDirection: 'column', justifyContent: 'center', paddingLeft: 47, borderLeft: '1px solid ' + C.line },
         cdsBlock('COREWEAVE · 5Y CDS', cw && cw.bp, cw && cw.date ? fmtDay(cw.date) : null),
         h('div', { height: 34 }),
@@ -106,7 +107,7 @@ module.exports = async (req, res) => {
     const I = computeIndex(loadData());
     const q = req.query || {};
     const live = q.live === '0' ? null : await getLiveContext(baseUrl(req));
-    const svg = await satori(card(I, live), { width: 1200, height: 630, fonts: fonts() });
+    const svg = await satori(card(I, live, new Date()), { width: 1200, height: 630, fonts: fonts() });
     const buf = new Resvg(svg, { fitTo: { mode: 'width', value: 1200 } }).render().asPng();
     res.statusCode = 200;
     res.setHeader('content-type', 'image/png');
