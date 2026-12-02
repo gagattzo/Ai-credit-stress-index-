@@ -15,10 +15,13 @@ module.exports = async (req, res) => {
     const bp = (v) => Math.round(v).toLocaleString('en-US') + ' bp';
     // The proposed v0.3 headline leads; the v0.2 gap stays the official reading until January.
     title = L && Number.isFinite(L.S) ? 'AI credit spread: ' + bp(L.S) + ' · CDS as of ' + L.date
+      : L ? 'AI Credit Stress Index: research gap ' + L.gapText + ' · CDS as of ' + L.date + ' (spread withheld)'
       : Number.isFinite(I.S) ? 'AI credit spread: ' + bp(I.S) + ' · weekly ' + I.asOf
       : 'AI Credit Stress Index: ' + I.gapText + ' · weekly ' + I.asOf;
     const official = I.G === null ? '—' : (I.G >= 0 ? '+' : '−') + Math.abs(I.G).toFixed(1);
-    desc = L ? 'CoreWeave and Oracle five-year CDS, equal-weighted (proposed method v0.3). Oracle observed ' + L.source_dates.ORCL + '; CoreWeave observed ' + L.source_dates.CRWV + '. The official reading until January is the v0.2 stress gap of the ' + I.asOf + ' weekly edition, ' + official + '.'
+    const offText = 'The official reading until January is the v0.2 stress gap of the ' + I.asOf + ' weekly edition, ' + official + '.';
+    desc = L && L.spread_sources ? 'CoreWeave and Oracle five-year CDS, equal-weighted (proposed method v0.3): Oracle ' + L.spread_sources.ORCL.date + ' (' + L.spread_sources.ORCL.trades + ' trades), CoreWeave ' + L.spread_sources.CRWV.date + ' (' + L.spread_sources.CRWV.trades + ' trades). ' + offText
+      : L ? 'The proposed v0.3 spread is withheld: a name has no CDS session of 3 or more trades in 10 days. ' + offText
       : 'Current CDS update unavailable. Frozen weekly edition ' + I.asOf + ', method ' + I.method + (Number.isFinite(I.S) ? '; proposed v0.3 spread ' + bp(I.S) : '') + '.';
 
   } catch (e) { /* keep the generic text */ }

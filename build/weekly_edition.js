@@ -63,7 +63,9 @@ const SPEC = {
     note: "Median of the day's eligible on-the-run 5-year trades, latest completed session on or before the edition date and at most 10 days old." },
 };
 
-function cdsInput(prev, p, decoder) {
+// spread: the session that sets this name in the proposed v0.3 spread (at least MIN_SPREAD_TRADES eligible trades, within
+// the carry window), or null when none qualifies and the spread is withheld for this edition. The gap input is p.
+function cdsInput(prev, p, decoder, spread) {
   const s = SPEC[prev.id], trades = Number(p.trades) || 0;
   return {
     id: prev.id, side: 'financing', order: prev.order, name: s.name, instrument: s.instrument,
@@ -73,6 +75,7 @@ function cdsInput(prev, p, decoder) {
     source: 'DTCC public trade data, SEC dissemination (' + fmtDay(p.date) + ')',
     url: 'https://pddata.dtcc.com/ppd/secdashboard',
     note: s.note + ' Decoder ' + decoder + '.',
+    spread_level: spread ? { bp: spread.bp, date: spread.date, trades: Number(spread.trades) } : null,
   };
 }
 
@@ -133,7 +136,7 @@ async function publish({ root = REPO, date, cds, dryRun = false }) {
   if (!L) throw new Unpublishable(['There is no v0.2 reading at the ' + date + ' close.']);
 
   const decoder = cds.decoder_version || 'unknown';
-  const swapIn = (r) => (r.id === 'F1' ? cdsInput(r, L.c, decoder) : r.id === 'F2' ? cdsInput(r, L.o, decoder) : r);
+  const swapIn = (r) => (r.id === 'F1' ? cdsInput(r, L.c, decoder, L.S === null ? null : L.sC) : r.id === 'F2' ? cdsInput(r, L.o, decoder, L.S === null ? null : L.sO) : r);
   const ed = readEditionCsv(path.join(root, 'build', 'edition.csv'));
   const edition = Object.assign({}, ed.rec, { as_of: date, method: METHOD, label: LABEL, treasury_note: '' });
 
@@ -150,6 +153,7 @@ async function publish({ root = REPO, date, cds, dryRun = false }) {
     status: dryRun ? 'dry-run' : 'published', date, method: METHOD, decoder,
     financing: I.F, gpu: I.A, gap: I.G,
     cds: { CRWV: { date: L.c.date, bp: L.c.bp, trades: L.c.trades }, ORCL: { date: L.o.date, bp: L.o.bp, trades: L.o.trades } },
+    spread: L.S === null ? null : { bp: L.S, CRWV: { date: L.sC.date, bp: L.sC.bp, trades: Number(L.sC.trades) }, ORCL: { date: L.sO.date, bp: L.sO.bp, trades: Number(L.sO.trades) } },
     notes: (q.notes || []).map((n) => n.code),
   };
   if (dryRun) return summary;
@@ -165,6 +169,9 @@ async function publish({ root = REPO, date, cds, dryRun = false }) {
 
   const written = readData(path.join(root, 'data.js'));
   const W = computeIndex(written);
+  if ((W.S === null) !== (L.S === null) || (W.S !== null && Math.abs(W.S - L.S) > 1e-9)) {
+    throw new Error('data.js does not hold the proposed spread of the ' + date + ' close (' + W.S + ' vs ' + L.S + ').');
+  }
   if (W.asOf !== date || W.method !== METHOD || Math.abs(W.G - I.G) > 1e-9) {
     throw new Error('data.js does not hold the ' + date + ' edition after the build.');
   }

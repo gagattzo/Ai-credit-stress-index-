@@ -10,12 +10,42 @@
   // A CDS level (F1 CoreWeave, F2 Oracle) prices a day for at most this many calendar days after its last trade day:
   // the lab method's max_carry_days (acsi-lab methods/v0.2-live.yaml). After that the headline goes dark.
   const CDS_CARRY_DAYS = 10;
+  // Proposed v0.3 spread only (announced 2 Dec 2026): a CDS level sets the spread only if its session had at least this
+  // many eligible trades. A thinner session leaves the name at its previous qualifying session, within the same carry
+  // window; with none, the spread is withheld. The v0.2 gap keeps reading the latest session, whatever its size.
+  const MIN_SPREAD_TRADES = 3;
   const finite = x => typeof x === 'number' && Number.isFinite(x);
   const age = (to, from) => (Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')) / DAY;
   // The headline uses completed sessions only: an intraday level is provisional and never prices it.
   const completed = e => (e && Array.isArray(e.series) ? e.series : []).filter(p => !p.intraday);
   const at = (e, d) => completed(e)
     .filter(p => p.date <= d && finite(p.bp) && p.bp >= 0)
+    .sort((a,b) => a.date.localeCompare(b.date)).pop() || null;
+  // The sessions behind the proposed spread of the 27 Nov 2026 edition, published before the rule. Recorded on 2 Dec 2026
+  // from the same DTCC data; the published edition files are not rewritten. Later editions record spread_level themselves.
+  const PRE_RULE_LEVELS = {
+    '2026-11-27': { CRWV: { bp: 1139, date: '2026-11-23', trades: 4 }, ORCL: { bp: 373, date: '2026-11-25', trades: 11 } },
+  };
+  const level = (l) => l && typeof l.bp === 'number' && Number.isFinite(l.bp) && Number(l.trades) >= MIN_SPREAD_TRADES
+    ? { bp: l.bp, date: l.date, trades: Number(l.trades) } : null;
+  // The proposed v0.3 spread of a weekly edition (D: an edition's data). Only defined when F1 and F2 are CDS levels.
+  function editionSpread(D) {
+    const ed = D && Array.isArray(D.edition) && D.edition[0] ? D.edition[0].as_of : null;
+    const pick = (id, name) => {
+      const r = (D && Array.isArray(D.inputs) ? D.inputs : []).find((x) => x.id === id);
+      if (!r || !/default swap/i.test(r.instrument || '')) return null;
+      if (r.spread_level !== undefined) return level(r.spread_level);
+      if (PRE_RULE_LEVELS[ed]) return level(PRE_RULE_LEVELS[ed][name]);
+      // Published before the rule and not recorded above: the CDS input counts only if its session, as shown, qualified.
+      const m = /\((\d+) trades?,/.exec(r.shown || '');
+      const raw = r.raw !== null && r.raw !== undefined && r.raw !== '' ? Number(r.raw) : null;
+      return raw !== null && m ? level({ bp: raw, date: r.obs_date, trades: Number(m[1]) }) : null;
+    };
+    const c = pick('F1', 'CRWV'), o = pick('F2', 'ORCL');
+    return c && o ? { S: (c.bp + o.bp) / 2, levels: { CRWV: c, ORCL: o } } : { S: null, levels: null };
+  }
+  const atSpread = (e, d) => completed(e)
+    .filter(p => p.date <= d && finite(p.bp) && p.bp >= 0 && Number(p.trades) >= MIN_SPREAD_TRADES)
     .sort((a,b) => a.date.localeCompare(b.date)).pop() || null;
   const INPUTS = ['CRWV','ORCL'];
   // Which source problems can change the values this headline uses: the latest completed-session CDS level of each
@@ -124,13 +154,18 @@
       };
       const calc = cap => E.fin.reduce((sum,r)=>sum + (r.id==='F1' ? score('F1',pc.bp,cap) : r.id==='F2' ? score('F2',po.bp,cap) : cap ? r.score : r.open),0)/E.fin.length;
       const F=calc(false), F1=calc(true);
-      // S: the proposed v0.3 headline, the equal-weighted CoreWeave and Oracle 5-year CDS spread in bp (no scoring).
-      return {date:d,F,G:F-E.A,G1:F1-E.A,S:(pc.bp+po.bp)/2,o:po,c:pc,edition:E.asOf,intraday:!!(po.intraday||pc.intraday)};
+      // S: the proposed v0.3 headline, the equal-weighted CoreWeave and Oracle 5-year CDS spread in bp (no scoring),
+      // from each name's latest qualifying session (MIN_SPREAD_TRADES) within the carry window, or null.
+      const sc=atSpread(c,d), so=atSpread(o,d);
+      const S = sc && so && age(d,sc.date) <= CDS_CARRY_DAYS && age(d,so.date) <= CDS_CARRY_DAYS ? (sc.bp+so.bp)/2 : null;
+      return {date:d,F,G:F-E.A,G1:F1-E.A,S,sC:S===null?null:sc,sO:S===null?null:so,o:po,c:pc,edition:E.asOf,intraday:!!(po.intraday||pc.intraday)};
     }
     const chart=dates.map(d=>point(d)||{date:d,G:null});
     const pts=chart.filter(p=>p.G!==null), last=pts[pts.length-1];
     if (!last) return [];
     for (const p of [last.c,last.o]) if (age(today,p.date)>CDS_CARRY_DAYS) return [];
+    // The gap goes dark above when its own inputs are too old for today; the spread is withheld when its sessions are.
+    if (last.S !== null && [last.sC,last.sO].some(p => age(today,p.date) > CDS_CARRY_DAYS)) { last.S = null; last.sC = null; last.sO = null; }
     pts.chart=chart;
     pts.reference=point(I.asOf);
     return pts;
@@ -140,7 +175,7 @@
     const L=pts[pts.length-1], ref=pts.reference;
     const one=v=>(v>=0.05?'+':v<=-0.05?'\u2212':'')+Math.abs(v).toFixed(1);
     const band=s=>s<25?'Calm':s<50?'Elevated':s<75?'Stressed':'Distressed';
-    return {...L, method:'v0.2', decoder_version:cds.decoder_version||null, A:I.A, pts, gapText:one(L.G),spreadText:Math.round(L.S).toLocaleString('en-US'),refS:ref?ref.S:null,v01G:L.G1,v01Text:one(L.G1),refG:ref?ref.G:null,refText:ref?one(ref.G):'—',closeText:one(I.G),Fb:band(L.F),state:L.G>=I.dead?'Stress sits in the debt':L.G<=-I.dead?'Stress sits in the GPUs':'Aligned',source_dates:{ORCL:L.o.date,CRWV:L.c.date},freshness:age((now||new Date()).toISOString().slice(0,10),L.date)>0?'dated':'today',status:'research',settlement_eligible:false,institutional_use_eligible:false};
+    return {...L, method:'v0.2', decoder_version:cds.decoder_version||null, A:I.A, pts, gapText:one(L.G),spreadText:L.S===null?'\u2014':Math.round(L.S).toLocaleString('en-US'),refS:ref?ref.S:null,spread_sources:L.S===null?null:{ORCL:{date:L.sO.date,bp:L.sO.bp,trades:Number(L.sO.trades)},CRWV:{date:L.sC.date,bp:L.sC.bp,trades:Number(L.sC.trades)}},v01G:L.G1,v01Text:one(L.G1),refG:ref?ref.G:null,refText:ref?one(ref.G):'—',closeText:one(I.G),Fb:band(L.F),state:L.G>=I.dead?'Stress sits in the debt':L.G<=-I.dead?'Stress sits in the GPUs':'Aligned',source_dates:{ORCL:L.o.date,CRWV:L.c.date},freshness:age((now||new Date()).toISOString().slice(0,10),L.date)>0?'dated':'today',status:'research',settlement_eligible:false,institutional_use_eligible:false};
   }
-  return {timeline,liveIndex,availability,CDS_CARRY_DAYS,MAX_PENDING_FILES};
+  return {timeline,liveIndex,availability,editionSpread,CDS_CARRY_DAYS,MAX_PENDING_FILES,MIN_SPREAD_TRADES};
 });

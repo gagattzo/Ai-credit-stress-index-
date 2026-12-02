@@ -50,21 +50,16 @@ function computeIndex(D) {
   const G = F !== null && A !== null ? F - A : null;
   const dead = Number(ED.dead_band);
   const state = G === null ? 'Insufficient data' : G >= dead ? 'Stress sits in the debt' : G <= -dead ? 'Stress sits in the GPUs' : 'Aligned';
-  // Proposed v0.3 headline for this edition: the equal-weighted CoreWeave (F1) and Oracle (F2) 5-year CDS spread in bp.
-  // Only defined when both inputs are CDS levels (method v0.2 onwards); the v0.1 edition read CoreWeave from a bond.
-  const cdsRaw = (id) => {
-    const r = D.inputs.find((x) => x.id === id);
-    return r && /default swap/i.test(r.instrument || '') && r.raw !== null && r.raw !== undefined && r.raw !== '' ? Number(r.raw) : null;
-  };
-  const s1 = cdsRaw('F1'), s2 = cdsRaw('F2');
-  const S = s1 !== null && s2 !== null ? (s1 + s2) / 2 : null;
+  // Proposed v0.3 headline for this edition: the equal-weighted CoreWeave (F1) and Oracle (F2) 5-year CDS spread in bp,
+  // each level from a session of at least three eligible trades. The rule is shared with the browser (headline.js).
+  const { S, levels: spreadLevels } = editionSpread(D);
   const r0 = (v) => (v === null ? null : Math.round(v));
   const signed = (v) => (v === null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v));
   return {
     asOf: ED.as_of, method: ED.method, label: ED.label,
     F, A, G, Fi: r0(F), Ai: r0(A), Gi: r0(G), gapText: signed(r0(G)),
     Fb: F === null ? 'Insufficient data' : band(F), Ab: A === null ? 'Insufficient data' : band(A), state,
-    fin, dead, inputs: D.inputs, loanDate, S,
+    fin, dead, inputs: D.inputs, loanDate, S, spreadLevels,
   };
 }
 
@@ -72,7 +67,7 @@ function computeIndex(D) {
 // CoreWeave's. No ceiling: past the distress line a score keeps rising. Loans and GPU rents hold at the edition.
 // Also returns the same day on v0.1 (capped at 100) and v0.2 on the edition date, so changes compare like with like.
 // Returns null when there is nothing to re-price.
-const { liveIndex } = require('../headline');
+const { liveIndex, editionSpread } = require('../headline');
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const fmtDay = (iso) => { const d = new Date(String(iso).slice(0, 10) + 'T00:00:00Z'); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()]; };

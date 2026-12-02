@@ -1,6 +1,6 @@
 // Machine-readable research status. A request-time calculation is never a frozen fixing.
 const { loadData, computeIndex } = require('./_acsi');
-const { liveIndex, availability } = require('../headline');
+const { liveIndex, availability, MIN_SPREAD_TRADES } = require('../headline');
 const cdsHandler = require('./cds');
 
 function snapshot(edition, cds, now = new Date()) {
@@ -20,10 +20,13 @@ function snapshot(edition, cds, now = new Date()) {
       credit_score: edition.F, gpu_score: edition.A, gap: edition.G },
     proposed_headline: {
       method_version: 'v0.3', status: 'proposed', unit: 'bp',
-      definition: 'Equal-weighted average of the CoreWeave and Oracle 5-year CDS spreads, from each name\'s latest completed DTCC session within 10 days. GPU rents are published beside it in dollars per hour and are not subtracted.',
+      definition: 'Equal-weighted average of the CoreWeave and Oracle 5-year CDS spreads. Each name\'s level is its latest completed DTCC session with at least ' + MIN_SPREAD_TRADES + ' eligible trades, at most 10 days old; a thinner session does not set it, and with no qualifying session the spread is withheld. GPU rents are published beside it in dollars per hour and are not subtracted.',
+      min_trades_per_session: MIN_SPREAD_TRADES,
       current: current ? { observation_date: current.date, spread_bp: current.S,
-        components_bp: { CRWV: current.c.bp, ORCL: current.o.bp } } : null,
-      weekly_edition: { observation_date: edition.asOf, spread_bp: edition.S },
+        components_bp: current.spread_sources ? { CRWV: current.spread_sources.CRWV.bp, ORCL: current.spread_sources.ORCL.bp } : null,
+        sources: current.spread_sources,
+        withheld_reason: current.S === null ? 'A name has no session with at least ' + MIN_SPREAD_TRADES + ' eligible trades in the last 10 days.' : null } : null,
+      weekly_edition: { observation_date: edition.asOf, spread_bp: edition.S, sources: edition.spreadLevels },
       side_by_side_editions: ['2026-12-04', '2026-12-11', '2026-12-18', '2026-12-25'],
       replaces_gap_from: 'first weekly edition of January 2027',
     },
@@ -39,6 +42,7 @@ function snapshot(edition, cds, now = new Date()) {
       'Between weekly editions GPU rents and loan prices are held, so daily moves in the gap are credit moves.',
       'The debt side is 5-year CDS; the GPU side is short-term rental indexes, and 5-year contracts on new chips trade far below on-demand rates.',
       'CoreWeave, a thinly traded name, drives most of both the gap and the proposed credit spread.',
+      'The proposed spread needs a session of at least 3 trades for each name within 10 days, so it can be withheld when the gap is not.',
       'Research data and a simplified CDS model have not passed independent benchmark validation.',
       'A derivative needs an approved default, correction, stale-price and oracle policy.'],
   };

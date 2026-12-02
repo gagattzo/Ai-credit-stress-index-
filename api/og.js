@@ -62,9 +62,13 @@ function card(I, live, now = new Date()) {
   const official = I.G === null ? '—' : (I.G >= 0 ? '+' : '−') + Math.abs(I.G).toFixed(1);
   const logo = h('svg', { width: 24, height: 24 }, { type: 'path', props: { d: 'M5 22 L12 15 L17 18.5 L27 8', stroke: C.green, strokeWidth: 3, fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } });
   logo.props.viewBox = '0 0 32 32';
-  const raw = (id) => { const r = (I.inputs || []).find((x) => x.id === id); return r && /default swap/i.test(r.instrument || '') && r.raw !== null && r.raw !== undefined && r.raw !== '' ? { bp: Number(r.raw), date: r.obs_date } : null; };
-  const S = LV && Number.isFinite(LV.S) ? LV.S : Number.isFinite(I.S) ? I.S : null;
-  const cw = LV ? { bp: LV.c.bp, date: LV.c.date } : raw('F1'), oc = LV ? { bp: LV.o.bp, date: LV.o.date } : raw('F2');
+  // With a live reading the card shows its spread, or that it is withheld today, with each name's latest session; it
+  // never falls back to the edition's spread. Without one it shows the edition. Components are the sessions behind S.
+  const useLive = !!LV, liveHasS = !!(LV && Number.isFinite(LV.S) && LV.spread_sources);
+  const S = useLive ? (liveHasS ? LV.S : null) : Number.isFinite(I.S) ? I.S : null;
+  const src = useLive ? (liveHasS ? LV.spread_sources : { CRWV: LV.c, ORCL: LV.o }) : I.spreadLevels;
+  const cw = src ? src.CRWV : null, oc = src ? src.ORCL : null;
+  const when = (p) => (p && p.date ? fmtDay(p.date) + (p.trades ? ' · ' + p.trades + (Number(p.trades) === 1 ? ' TRADE' : ' TRADES') : '') : null);
   const items = live && live.items ? live.items.filter((it) => it.k !== 'crwv' && it.k !== 'orcl') : [];
   const bottom = items.length
     ? h('div', { width: 1080, alignItems: 'center', flexWrap: 'wrap' },
@@ -86,17 +90,17 @@ function card(I, live, now = new Date()) {
       h('div', mono(18, C.muted, 400), 'aistress.si')),
     h('div', { width: 1080, flexGrow: 1, marginTop: 24 },
       h('div', { flexDirection: 'column', width: 562, justifyContent: 'center' },
-        h('div', mono(18, LV ? C.green : C.muted, LV ? 600 : 400, { letterSpacing: 2 }), LV ? 'AI CREDIT SPREAD · CDS AS OF ' + longDate(LV.date) : 'AI CREDIT SPREAD · WEEKLY · ' + longDate(I.asOf)),
+        h('div', mono(18, useLive ? C.green : C.muted, useLive ? 600 : 400, { letterSpacing: 2 }), useLive ? 'AI CREDIT SPREAD · CDS AS OF ' + longDate(LV.date) : 'AI CREDIT SPREAD · WEEKLY · ' + longDate(I.asOf)),
         h('div', { alignItems: 'flex-end', marginTop: 4 },
           h('div', { fontFamily: 'Inter', fontWeight: 800, fontSize: 172, lineHeight: 1, letterSpacing: -8, color: C.fg }, S === null ? '—' : Math.round(S).toLocaleString('en-US')),
           h('div', mono(28, C.muted, 400, { marginLeft: 14, marginBottom: 24 }), 'bp')),
         h('div', { fontFamily: 'Inter', fontWeight: 700, fontSize: 30, lineHeight: 1.2, letterSpacing: -1, color: C.fg2, marginTop: 10, width: 540 },
-          S === null ? 'The AI credit spread needs both CDS levels.' : 'Insuring CoreWeave and Oracle debt costs ' + (S / 100).toFixed(1) + '% a year, on average.'),
+          S === null ? (LV ? 'No AI credit spread today: each name needs a CDS session of 3 or more trades in 10 days.' : 'No AI credit spread at this edition: each name needs a CDS session of 3 or more trades.') : 'Insuring CoreWeave and Oracle debt costs ' + (S / 100).toFixed(1) + '% a year, on average.'),
         h('div', mono(16, C.muted, 400, { marginTop: 14, letterSpacing: 1 }), 'PROPOSED v0.3 · OFFICIAL v0.2 GAP ' + official + ' (' + fmtDay(I.asOf).toUpperCase() + ')')),
       h('div', { width: 518, flexDirection: 'column', justifyContent: 'center', paddingLeft: 47, borderLeft: '1px solid ' + C.line },
-        cdsBlock('COREWEAVE · 5Y CDS', cw && cw.bp, cw && cw.date ? fmtDay(cw.date) : null),
+        cdsBlock('COREWEAVE · 5Y CDS', cw && cw.bp, when(cw)),
         h('div', { height: 34 }),
-        cdsBlock('ORACLE · 5Y CDS', oc && oc.bp, oc && oc.date ? fmtDay(oc.date) : null))),
+        cdsBlock('ORACLE · 5Y CDS', oc && oc.bp, when(oc)))),
     h('div', { width: 1080, borderTop: '1px solid ' + C.line, paddingTop: 20, marginTop: 22 }, bottom)));
 }
 

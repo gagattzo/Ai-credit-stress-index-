@@ -69,6 +69,9 @@ test('the edition is the v0.2 headline frozen at the Friday close', async () => 
   assert.ok(Math.abs(dry.gap - G) < 1e-9, `gap ${dry.gap} vs ${G}`);
   assert.deepEqual(dry.cds.CRWV, { date: '2026-12-03', bp: 1290, trades: 2 });
   assert.deepEqual(dry.cds.ORCL, { date: '2026-12-04', bp: 352, trades: 7 });
+  // CoreWeave's latest session (3 Dec) had 2 trades and its last 3-trade session (23 Nov) is 11 days old: the gap is
+  // published, the proposed v0.3 spread is withheld for this edition.
+  assert.equal(dry.spread, null);
   assert.ok(!fs.existsSync(path.join(root, 'e', '2026-12-04')));
 
   const out = await publish({ root, date: '2026-12-04', cds: cds() });
@@ -79,6 +82,9 @@ test('the edition is the v0.2 headline frozen at the Friday close', async () => 
   assert.equal(f1.instrument, 'CoreWeave 5-year credit default swap');
   assert.equal(f1.raw, 1290); assert.equal(f1.obs_date, '2026-12-03'); assert.equal(f1.window_days, 10); assert.equal(f1.grade, 'A');
   assert.equal(f1.price, undefined);
+  assert.equal(f1.spread_level, null);
+  assert.equal(D.inputs.find((r) => r.id === 'F2').spread_level, null);
+  assert.equal(api.computeIndex(D).S, null);
   assert.equal(D.borrowers.find((b) => b.id === 'crwv32').in_index, '');
   assert.ok(Math.abs(api.computeIndex(D).G - G) < 1e-9);
 
@@ -131,4 +137,30 @@ test('the default close is the most recent Friday before today', () => {
 test('the curated inputs file keeps its format when rewritten', () => {
   const text = fs.readFileSync(path.join(REPO, 'build', 'inputs.json'), 'utf8');
   assert.equal(JSON.stringify(JSON.parse(text), null, 1), text);
+});
+
+test('an edition records the sessions that set the proposed spread, at least three trades each', async () => {
+  const root = scratch();
+  const data = cds();
+  data.entities[1].series[2] = { date: '2026-12-03', bp: 1290, trades: 3 };
+  const out = await publish({ root, date: '2026-12-04', cds: data });
+  assert.equal(out.status, 'published');
+  assert.deepEqual(out.spread, { bp: (1290 + 352) / 2, CRWV: { date: '2026-12-03', bp: 1290, trades: 3 }, ORCL: { date: '2026-12-04', bp: 352, trades: 7 } });
+  const D = readData(path.join(root, 'data.js'));
+  assert.deepEqual(D.inputs.find((r) => r.id === 'F1').spread_level, { bp: 1290, date: '2026-12-03', trades: 3 });
+  assert.deepEqual(D.inputs.find((r) => r.id === 'F2').spread_level, { bp: 352, date: '2026-12-04', trades: 7 });
+  assert.equal(api.computeIndex(D).S, (1290 + 352) / 2);
+  assert.equal(readData(path.join(root, 'e', '2026-12-04', 'data.js')).inputs[0].spread_level.bp, 1290);
+});
+
+test('a Friday with no trades for either name cannot carry an 11-day-old session into the spread', async () => {
+  const root = scratch();
+  const data = cds();
+  data.entities[0].series = data.entities[0].series.filter((p) => p.date !== '2026-12-04');  // Oracle's last session: 30 Nov
+  const out = await publish({ root, date: '2026-12-04', cds: data });
+  assert.equal(out.status, 'published');
+  assert.equal(out.spread, null);
+  const D = readData(path.join(root, 'data.js'));
+  assert.equal(D.inputs.find((r) => r.id === 'F1').spread_level, null);
+  assert.equal(api.computeIndex(D).S, null);
 });
