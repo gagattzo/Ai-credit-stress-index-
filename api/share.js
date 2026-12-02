@@ -15,7 +15,7 @@ module.exports = async (req, res) => {
     const bp = (v) => Math.round(v).toLocaleString('en-US') + ' bp';
     // The proposed v0.3 headline leads; the v0.2 gap stays the official reading until January.
     title = L && Number.isFinite(L.S) ? 'AI credit spread: ' + bp(L.S) + ' · CDS as of ' + L.date
-      : L ? 'AI Credit Stress Index: ' + L.gapText + ' · CDS as of ' + L.date + ' (spread withheld)'
+      : L ? 'AI Credit Stress Index: research gap ' + L.gapText + ' · CDS as of ' + L.date + ' (spread withheld)'
       : Number.isFinite(I.S) ? 'AI credit spread: ' + bp(I.S) + ' · weekly ' + I.asOf
       : 'AI Credit Stress Index: ' + I.gapText + ' · weekly ' + I.asOf;
     const official = I.G === null ? '—' : (I.G >= 0 ? '+' : '−') + Math.abs(I.G).toFixed(1);
