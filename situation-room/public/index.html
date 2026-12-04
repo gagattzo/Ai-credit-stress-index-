@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>AI Credit Stress Index · Situation room (design C, live)</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+body{margin:0;background:#0B0E13}
+a{color:#E6EBF2}a:hover{color:#FFA455}
+button,input{font-family:inherit}
+button:disabled{opacity:.38;cursor:default}
+button:focus-visible,a:focus-visible{outline:2px solid #4C90F0;outline-offset:2px}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.num{font-variant-numeric:tabular-nums}
+@keyframes sr-sweep{to{transform:rotate(360deg)}}
+@keyframes sr-pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.sr-sweep{animation:sr-sweep 9s linear infinite}
+.sr-pulse{animation:sr-pulse 2.4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.sr-sweep,.sr-pulse{animation:none}}
+@media (max-width: 700px){.sr-arrow{transform:rotate(90deg);width:100%;text-align:center}}
+</style>
+
+<style>
+@media (max-width: 700px){.sr-nav{flex-wrap:nowrap!important;overflow-x:auto;width:100%}.sr-nav a{flex:none}.sr-askrow{flex-wrap:nowrap!important;overflow-x:auto;padding-bottom:2px}.sr-askrow>*{flex:none}}
+#boot{min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:#0B0E13;color:#8FB8F6;font:600 13px/1.4 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.12em;text-align:center;padding:24px}
+#boot button{font:inherit;color:#0B0E13;background:#E6EBF2;border:0;border-radius:4px;padding:10px 14px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="root"><div id="boot">CONNECTING TO THE LIVE FEED…</div></div>
+<template id="tpl">
+<div id="top" style="min-height: 100vh; background: #0B0E13; color: #E6EBF2; font-family: 'IBM Plex Sans', system-ui, sans-serif">
+
+<div class="mono" style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 16px; padding: 7px 12px; background: #E6EBF2; color: #0B0E13; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-align: center"><span>COMPARISON BUILD · DESIGN C · SAME LIVE DATA AS BARTEK’S PAGE · {{ srcStamp }}</span><a href="https://beta.aistress.si/" target="_blank" rel="noopener" style="color: #0B0E13; text-decoration: underline">OPEN BARTEK’S VERSION ↗</a></div>
+<div class="mono" style="padding: 5px 12px; background: #0F2A1C; border-bottom: 1px solid #1B4A31; color: #7EE2A8; font-size: 10.5px; font-weight: 600; letter-spacing: 0.16em; text-align: center">PUBLIC DATA · DTCC SWAP REPORTS · FIXED AT T+1 · NOT INVESTMENT ADVICE</div>
+
+<header style="background: #0E131A; border-bottom: 1px solid #253042">
+<div style="max-width: 1680px; margin: 0 auto; padding: 8px clamp(10px, 1.4vw, 20px); box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px">
+<a href="#top" style="display: flex; align-items: center; gap: 10px; color: #E6EBF2; text-decoration: none">
+<svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><rect x="0" y="0" width="7.5" height="7.5" rx="2" fill="#5A3A1C"/><rect x="9.25" y="0" width="7.5" height="7.5" rx="2" fill="#B8641F"/><rect x="18.5" y="0" width="7.5" height="7.5" rx="2" fill="#F59E42"/><rect x="0" y="9.25" width="7.5" height="7.5" rx="2" fill="#26314A"/><rect x="9.25" y="9.25" width="7.5" height="7.5" rx="2" fill="#5A3A1C"/><rect x="18.5" y="9.25" width="7.5" height="7.5" rx="2" fill="#B8641F"/><rect x="0" y="18.5" width="7.5" height="7.5" rx="2" fill="#203A6E"/><rect x="9.25" y="18.5" width="7.5" height="7.5" rx="2" fill="#26314A"/><rect x="18.5" y="18.5" width="7.5" height="7.5" rx="2" fill="#5A3A1C"/></svg>
+<span style="font-family: 'Space Grotesk', 'IBM Plex Sans', sans-serif; font-weight: 700; font-size: 17px; letter-spacing: -0.01em">AI Credit Stress Index</span>
+</a>
+<span class="mono" style="display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-right: auto; font-size: 11px; letter-spacing: 0.1em; color: #8B97A8"><span style="padding: 3px 7px; border-radius: 3px; background: #1B2636; border: 1px solid #2B3850; color: #C9D1DE; font-weight: 600">SITUATION ROOM</span><span aria-hidden="true">›</span><span>{{ sessionLabel }}</span></span>
+<nav aria-label="Panels" class="mono sr-nav" style="display: flex; flex-wrap: wrap; gap: 2px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em">
+<a href="#sitrep" aria-current="page" style="padding: 11px 9px; color: #E6EBF2; text-decoration: none; box-shadow: inset 0 -2px 0 #4C90F0">OVERVIEW</a>
+<a href="#stress" style="padding: 11px 9px; color: #A9B4C4; text-decoration: none">STRESS</a>
+<a href="#index" style="padding: 11px 9px; color: #A9B4C4; text-decoration: none">TIMELINE</a>
+<a href="#roster" style="padding: 11px 9px; color: #A9B4C4; text-decoration: none">NAMES</a>
+<a href="#method" style="padding: 11px 9px; color: #A9B4C4; text-decoration: none">METHOD</a>
+<a href="#data" style="padding: 11px 9px; color: #A9B4C4; text-decoration: none">DATA</a>
+</nav>
+<span class="mono" style="display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 10px; border-radius: 4px; background: #24190D; border: 1px solid #5A3A1C; color: #FFB877; font-size: 11px; font-weight: 700; letter-spacing: 0.08em"><span class="sr-pulse" aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: #FFA455; box-shadow: 0 0 10px #FFA455"></span>{{ statusPill }}</span>
+<a href="#data" style="display: inline-flex; align-items: center; min-height: 38px; padding: 0 14px; border-radius: 4px; background: #E6EBF2; color: #0B0E13; text-decoration: none; font-size: 13px; font-weight: 700">Get the data</a>
+</div>
+</header>
+
+<div style="background: #0D1218; border-bottom: 1px solid #253042">
+<div style="max-width: 1680px; margin: 0 auto; padding: 8px clamp(10px, 1.4vw, 20px); box-sizing: border-box; display: flex; flex-direction: column; gap: 8px">
+<div class="sr-askrow" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<span class="mono" style="display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 10px; border-radius: 4px; background: #121821; border: 1px solid #2B3850; color: #8FB8F6; font-size: 11px; font-weight: 600; letter-spacing: 0.1em"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8FB8F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-5-6-5 M12 19h8"/></svg>ASK THE INDEX</span>
+<sc-for list="{{ qs }}" as="qq" hint-placeholder-count="5">
+<button type="button" onClick="{{ qq.pick }}" aria-pressed="{{ qq.on }}" style="min-height: 36px; padding: 0 13px; border-radius: 18px; border: 1px solid {{ qq.line }}; background: {{ qq.bg }}; color: {{ qq.fg }}; cursor: pointer; font-size: 12.5px">{{ qq.q }}</button>
+</sc-for>
+</div>
+<sc-if value="{{ hasAnswer }}" hint-placeholder-val="{{ false }}">
+<div role="region" aria-live="polite" aria-label="Answer" style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 16px; padding: 12px 14px; border-radius: 6px; background: #121821; border: 1px solid #2F4466">
+<div style="flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<span class="mono" style="font-size: 11px; letter-spacing: 0.08em; color: #8FB8F6">› {{ askQ }}</span>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #E6EBF2">{{ answer }}</p>
+<span class="mono" style="font-size: 10.5px; letter-spacing: 0.06em; color: #8B97A8">{{ source }}</span>
+</div>
+<button type="button" onClick="{{ closeQ }}" class="mono" style="flex: none; min-height: 36px; padding: 0 12px; border-radius: 4px; border: 1px solid #2B3850; background: transparent; color: #A9B4C4; cursor: pointer; font-size: 11px; letter-spacing: 0.08em">CLOSE ✕</button>
+</div>
+</sc-if>
+</div>
+</div>
+
+<div class="mono num" style="background: #0B0F15; border-bottom: 1px solid #253042; overflow-x: auto">
+<div style="max-width: 1680px; margin: 0 auto; padding: 0 clamp(10px, 1.4vw, 20px); box-sizing: border-box; display: flex; align-items: stretch; font-size: 12px; color: #C9D1DE; white-space: nowrap">
+<sc-for list="{{ tick }}" as="tk" hint-placeholder-count="10"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-right: 1px solid #253042"><sc-if value="{{ tk.hasIcon }}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="{{ tk.iconColor }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ tk.icon }}"/></svg></sc-if><span style="color: #8B97A8">{{ tk.k }}</span><strong style="color: {{ tk.vColor }}">{{ tk.v }}</strong><span style="color: {{ tk.cColor }}">{{ tk.c }}</span></span></sc-for>
+</div>
+</div>
+
+<main style="max-width: 1680px; margin: 0 auto; padding: 12px clamp(10px, 1.4vw, 20px) 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 12px">
+
+<section id="sitrep" aria-labelledby="h-sitrep" style="flex: 1 1 340px; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; background: #121821; border: 1px solid #253042; border-radius: 6px; overflow: hidden">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; min-height: 40px; padding: 6px 12px; box-sizing: border-box; background: #161E29; border-bottom: 1px solid #253042">
+<h2 id="h-sitrep" class="mono" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; color: #C9D1DE"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8FB8F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z M14 2v6h6 M9 13h8 M9 17h8"/></svg>SITREP<span style="padding: 1px 5px; border: 1px solid #2B3850; border-radius: 3px; font-size: 9.5px; font-weight: 500; letter-spacing: 0.06em; color: #8B97A8">P-01</span></h2>
+<span class="mono" style="font-size: 10.5px; letter-spacing: 0.08em; color: #8B97A8">{{ closeLabel }} · 5Y CDS</span>
+</div>
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span class="mono" style="font-size: 10.5px; letter-spacing: 0.12em; color: #8B97A8">AI CDS · WHAT IT COSTS TO INSURE AI CREDIT</span>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px">
+<span class="mono num" style="font-size: 72px; font-weight: 600; line-height: 0.95; letter-spacing: -0.04em; color: #FFFFFF">{{ big }}<span style="font-size: 22px; font-weight: 500; letter-spacing: 0; color: #A9B4C4"> bp</span></span>
+<span class="mono num" style="font-size: 14px; font-weight: 600; color: {{ bigChgColor }}">{{ bigChg }}</span>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.45; color: #C9D1DE"><strong style="color: #FFFFFF">{{ usdYear }}</strong> to insure $1bn of debt from a typical AI borrower. {{ moveSentence }}</p>
+</div>
+<div style="padding: 12px; border-radius: 6px; background: #17202C; border: 1px solid #2B3850">
+<span class="mono" style="display: block; margin-bottom: 6px; font-size: 10px; font-weight: 700; letter-spacing: 0.14em; color: #8FB8F6">BOTTOM LINE · TL;DR</span>
+<p style="margin: 0; font-size: 14.5px; line-height: 1.5; color: #E6EBF2">Insuring AI companies’ debt costs <strong style="color: #FFA455">{{ ratioTxt }} investment grade</strong> and has <strong style="color: #FFA455">{{ sinceJune }}</strong>. {{ blTail }}</p>
+</div>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 9px">
+<sc-for list="{{ points }}" as="pt" hint-placeholder-count="5"><li style="display: flex; gap: 10px; font-size: 13.5px; line-height: 1.45; color: #C9D1DE"><span class="mono" style="flex: none; width: 20px; padding-top: 2px; font-size: 11px; color: #8B97A8">{{ pt.n }}</span><span><strong style="color: #FFFFFF">{{ pt.h }}</strong> {{ pt.b }}</span></li></sc-for>
+</ol>
+<div class="mono num" style="display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11px; letter-spacing: 0.04em; color: #8B97A8"><span>RANGE <strong style="color: #E6EBF2">{{ rangeTxt }}</strong> {{ rangeSince }}</span><span><strong style="color: #E6EBF2">{{ trades }}</strong> trades</span><span>COMPUTED <strong style="color: #E6EBF2">{{ computedTxt }}</strong></span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<a href="{{ shareHref }}" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 4px; background: #FFA455; color: #1A0A00; text-decoration: none; font-size: 13px; font-weight: 700"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1A0A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7 M16 6l-4-4-4 4 M12 2v13"/></svg>Share today’s card</a>
+<a href="#data" style="display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 4px; border: 1px solid #2B3850; color: #E6EBF2; text-decoration: none; font-size: 13px">Cite</a>
+<a href="#data" style="display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 4px; border: 1px solid #2B3850; color: #E6EBF2; text-decoration: none; font-size: 13px">Download CSV</a>
+<a href="#method" style="display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 4px; border: 1px solid #2B3850; color: #E6EBF2; text-decoration: none; font-size: 13px">Method ↓</a>
+</div>
+</div>
+</section>
+
+<section id="radar" aria-labelledby="h-radar" style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; background: #121821; border: 1px solid #253042; border-radius: 6px; overflow: hidden">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; min-height: 40px; padding: 6px 12px; box-sizing: border-box; background: #161E29; border-bottom: 1px solid #253042">
+<h2 id="h-radar" class="mono" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; color: #C9D1DE"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8FB8F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0z M12 7.5a4.5 4.5 0 1 0 .01 0z M12 12l6.5-6.5"/></svg>STRESS RADAR<span style="padding: 1px 5px; border: 1px solid #2B3850; border-radius: 3px; font-size: 9.5px; font-weight: 500; letter-spacing: 0.06em; color: #8B97A8">P-02</span></h2>
+<span class="mono" style="font-size: 10.5px; letter-spacing: 0.08em; color: #8B97A8">LOG SCALE · FURTHER OUT = PRICIER TO INSURE</span>
+</div>
+<div style="padding: 14px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-size: 13.5px; line-height: 1.5; color: #A9B4C4"><span class="mono" style="display: inline-block; padding: 2px 6px; margin-right: 8px; border-radius: 3px; background: #E6EBF2; color: #0B0E13; font-size: 10px; font-weight: 700; letter-spacing: 0.08em">TL;DR</span>{{ radarTldr }}</p>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px">
+<div style="flex: 3 1 340px; min-width: 0; max-width: 500px; margin: 0 auto">
+<div role="group" aria-label="Stress radar: the nine names by cost to insure, log scale" style="position: relative; width: 100%; aspect-ratio: 1 / 1; container-type: inline-size">
+<svg viewBox="0 0 100 100" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible">
+<circle cx="50" cy="50" r="46" fill="#0E141C" stroke="#2A3648" stroke-width="0.35"/>
+<path d="{{ secH }}" fill="rgba(111,168,255,0.06)"/>
+<path d="{{ secC }}" fill="rgba(227,232,241,0.035)"/>
+<path d="{{ secN }}" fill="rgba(255,164,85,0.06)"/>
+<circle cx="50" cy="50" r="{{ rBand }}" fill="none" stroke="rgba(242,119,122,0.10)" stroke-width="{{ wBand }}"/>
+<circle cx="50" cy="50" r="{{ rBand }}" fill="none" stroke="rgba(242,119,122,0.30)" stroke-width="{{ wBand }}" stroke-dasharray="0.5 0.9"/>
+<path d="{{ ringPath }}" fill="none" stroke="#263245" stroke-width="0.3"/>
+<path d="M50 4V96M4 50H96" fill="none" stroke="#1E2836" stroke-width="0.25"/>
+<path d="{{ divPath }}" fill="none" stroke="#34425A" stroke-width="0.3" stroke-dasharray="1 1"/>
+<path d="{{ tickPath }}" fill="none" stroke="#3E4B60" stroke-width="0.3"/>
+<circle cx="50" cy="50" r="{{ rJun }}" fill="none" stroke="#FFA455" stroke-opacity="0.65" stroke-width="0.4" stroke-dasharray="0.4 1"/>
+<circle cx="50" cy="50" r="{{ rIG }}" fill="none" stroke="{{ igCol }}" stroke-width="{{ igW }}" stroke-dasharray="1.6 1"/>
+<circle cx="50" cy="50" r="{{ rIdx }}" fill="none" stroke="#FFA455" stroke-opacity="0.22" stroke-width="2.4"/>
+<circle cx="50" cy="50" r="{{ rIdx }}" fill="none" stroke="#FFA455" stroke-width="{{ idxW }}"/>
+<circle cx="50" cy="50" r="0.9" fill="#8FB8F6"/>
+</svg>
+<sc-if value="{{ showSweep }}" hint-placeholder-val="{{ true }}">
+<div class="sr-sweep" aria-hidden="true" style="position: absolute; left: 4%; top: 4%; width: 92%; height: 92%; border-radius: 50%; background: conic-gradient(from 0deg, rgba(76,144,240,0) 0deg, rgba(76,144,240,0) 290deg, rgba(76,144,240,0.2) 360deg); pointer-events: none"></div>
+</sc-if>
+<sc-for list="{{ ringTicks }}" as="t" hint-placeholder-count="5">
+<span class="mono num" aria-hidden="true" style="position: absolute; left: {{ t.left }}; top: 50%; transform: translate(-50%, -125%); font-size: max(8px, 1.9cqw); color: #8B97A8">{{ t.t }}</span>
+</sc-for>
+<span class="mono" aria-hidden="true" style="position: absolute; left: {{ bandLeft }}; top: {{ bandTop }}; transform: translate(-50%, -50%); font-size: max(8px, 1.9cqw); font-weight: 700; letter-spacing: 0.06em; color: #FF9A9C; white-space: nowrap">≥1,000 BP</span>
+<span class="mono" aria-hidden="true" style="position: absolute; left: 17.9%; top: 11.7%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: max(8px, 1.9cqw); font-weight: 700; letter-spacing: 0.12em; color: #6FA8FF"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6FA8FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v5H3z M3 9.5h18v5H3z M3 16h18v5H3z M7 5.5h.01 M7 12h.01 M7 18.5h.01 M11 5.5h6 M11 12h6 M11 18.5h6"/></svg>HYPERSCALERS</span>
+<span class="mono" aria-hidden="true" style="position: absolute; left: 82.1%; top: 88.3%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: max(8px, 1.9cqw); font-weight: 700; letter-spacing: 0.12em; color: #E3E8F1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#E3E8F1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10H7z M10 10h4v4h-4z M9.5 3v4 M14.5 3v4 M9.5 17v4 M14.5 17v4 M3 9.5h4 M3 14.5h4 M17 9.5h4 M17 14.5h4"/></svg>CHIPS</span>
+<span class="mono" aria-hidden="true" style="position: absolute; left: 21.3%; top: 91%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: max(8px, 1.9cqw); font-weight: 700; letter-spacing: 0.12em; color: #FFA455"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFA455" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z M13.5 11l-3 4h3.5l-2.5 4"/></svg>NEOCLOUD</span>
+<button type="button" onClick="{{ pickIG }}" aria-pressed="{{ igOn }}" aria-label="{{ igAria }}" class="mono num" style="position: absolute; left: {{ igLeft }}; top: {{ igTop }}; transform: translate(-50%, -50%); padding: 2px 6px; border-radius: 3px; border: 1px dashed #A9B4C4; background: {{ igBg }}; color: {{ igFg }}; cursor: pointer; font-size: max(8.5px, 2.2cqw); font-weight: 700; white-space: nowrap; z-index: 2">{{ igTag }}</button>
+<button type="button" onClick="{{ pickIdx }}" aria-pressed="{{ idxOn }}" aria-label="{{ idxAria }}" class="mono num" style="position: absolute; left: {{ idxLeft }}; top: {{ idxTop }}; transform: translate(-50%, -50%); padding: 2px 6px; border-radius: 3px; border: 1px solid #FFA455; background: {{ idxBg }}; color: {{ idxFg }}; cursor: pointer; font-size: max(8.5px, 2.2cqw); font-weight: 700; white-space: nowrap; z-index: 2">{{ idxTag }}</button>
+<sc-for list="{{ blips }}" as="b" hint-placeholder-count="9">
+<button type="button" onClick="{{ b.pick }}" aria-pressed="{{ b.on }}" aria-label="{{ b.aria }}" class="mono num" style="position: absolute; left: {{ b.left }}; top: {{ b.top }}; transform: {{ b.tf }}; display: flex; flex-direction: {{ b.dir }}; align-items: center; gap: 2px; height: 30px; padding: 0; border: 0; background: transparent; cursor: pointer; color: {{ b.fg }}; font-size: max(8.5px, 2.3cqw); font-weight: {{ b.fw }}; white-space: nowrap; z-index: 3"><span style="flex: none; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px"><span style="display: block; width: {{ b.size }}; height: {{ b.size }}; border-radius: 50%; background: {{ b.col }}; box-shadow: {{ b.sh }}"></span></span><span style="padding: 1px 4px; border-radius: 3px; background: {{ b.labBg }}">{{ b.label }}</span></button>
+</sc-for>
+</div>
+</div>
+<div style="flex: 1 1 210px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+<div style="padding: 10px; border-radius: 6px; background: #151D28; border: 1px solid {{ g.line }}; box-shadow: {{ g.glow }}; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<span style="display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: #E6EBF2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ g.color }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ g.icon }}"/></svg>{{ g.name }}</span>
+<span class="mono num" style="font-size: 18px; font-weight: 600; color: {{ g.color }}">{{ g.level }}<span style="font-size: 11px; font-weight: 500; color: #8B97A8"> bp</span></span>
+</div>
+<svg viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true" style="width: 100%; height: 20px"><polyline fill="none" stroke="{{ g.color }}" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="{{ g.spark }}"/></svg>
+<div class="mono num" style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; font-size: 10.5px; color: #A9B4C4"><span style="color: {{ g.chgColor }}">{{ g.chg }}</span><span>{{ g.usd }} · {{ g.traded }}</span></div>
+<span style="font-size: 11.5px; line-height: 1.4; color: #8B97A8">{{ g.desc }}</span>
+</div>
+</sc-for>
+<div class="mono" style="display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 6px; background: #0F141B; border: 1px solid #253042; font-size: 10.5px; line-height: 1.4; color: #A9B4C4">
+<span style="font-weight: 700; letter-spacing: 0.12em; color: #8B97A8">KEY</span>
+<span style="display: flex; align-items: center; gap: 8px"><span style="flex: none; width: 18px; height: 0; border-top: 2px solid #FFA455"></span>{{ keyToday }}</span>
+<span style="display: flex; align-items: center; gap: 8px"><span style="flex: none; width: 18px; height: 0; border-top: 2px dotted #FFA455"></span>{{ keyJune }}</span>
+<span style="display: flex; align-items: center; gap: 8px"><span style="flex: none; width: 18px; height: 0; border-top: 2px dashed #A9B4C4"></span>{{ keyIG }}</span>
+<span style="display: flex; align-items: center; gap: 8px"><span style="flex: none; width: 18px; height: 8px; background: repeating-linear-gradient(90deg, rgba(242,119,122,0.6) 0 1px, transparent 1px 3px)"></span>≥1,000 bp: the distressed-debt line</span>
+<span style="display: flex; align-items: center; gap: 8px"><span style="flex: none; display: inline-flex; gap: 3px; width: 18px"><span style="width: 7px; height: 7px; border-radius: 50%; background: #FFA455"></span><span style="width: 7px; height: 7px; border-radius: 50%; background: #6FA8FF"></span></span>Wider · tighter today. Dot size = trades</span>
+</div>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 1px; background: #253042; border: 1px solid #253042; border-radius: 6px; overflow: hidden">
+<sc-for list="{{ zones }}" as="z" hint-placeholder-count="4">
+<div style="flex: 1 1 140px; min-width: 0; padding: 8px 10px; background: #141B25; display: flex; flex-direction: column; gap: 3px">
+<span class="mono" style="font-size: 9.5px; font-weight: 700; letter-spacing: 0.1em; color: #8B97A8">{{ z.t }} · {{ z.r }}</span>
+<span style="display: flex; align-items: baseline; gap: 8px"><span class="mono num" style="font-size: 20px; font-weight: 600; color: {{ z.color }}">{{ z.n }}</span><span style="font-size: 12px; line-height: 1.35; color: #C9D1DE">{{ z.names }}</span></span>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+
+<section id="feed" aria-labelledby="h-feed" style="flex: 1 1 340px; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; background: #121821; border: 1px solid #253042; border-radius: 6px; overflow: hidden">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; min-height: 40px; padding: 6px 12px; box-sizing: border-box; background: #161E29; border-bottom: 1px solid #253042">
+<h2 id="h-feed" class="mono" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; color: #C9D1DE"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8FB8F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9 M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>INTEL FEED<span style="padding: 1px 5px; border: 1px solid #2B3850; border-radius: 3px; font-size: 9.5px; font-weight: 500; letter-spacing: 0.06em; color: #8B97A8">P-03</span></h2>
+<span class="mono" style="font-size: 10.5px; letter-spacing: 0.08em; color: #8B97A8">{{ feedMeta }}</span>
+</div>
+<div role="group" aria-label="Feed view" class="mono" style="display: flex; gap: 4px; padding: 8px 12px; border-bottom: 1px solid #253042">
+<sc-for list="{{ feedTabs }}" as="t" hint-placeholder-count="2">
+<button type="button" onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" style="flex: 1 1 0; min-height: 36px; border-radius: 4px; border: 1px solid #2B3850; background: {{ t.bg }}; color: {{ t.fg }}; cursor: pointer; font-size: 11px; font-weight: 600; letter-spacing: 0.08em">{{ t.t }}</button>
+</sc-for>
+</div>
+<sc-if value="{{ showEvents }}" hint-placeholder-val="{{ true }}">
+<div style="max-height: 640px; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{ events }}" as="ev" hint-placeholder-count="10">
+<button type="button" onClick="{{ ev.pick }}" aria-pressed="{{ ev.on }}" style="display: flex; flex-direction: column; gap: 5px; width: 100%; padding: 10px; box-sizing: border-box; border-radius: 5px; border: 1px solid {{ ev.line }}; background: {{ ev.bg }}; color: #E6EBF2; text-align: left; cursor: pointer">
+<span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><span class="mono" style="display: inline-flex; align-items: center; gap: 5px; padding: 2px 6px; border-radius: 3px; border: 1px solid {{ ev.tagLine }}; background: {{ ev.tagBg }}; color: {{ ev.tagFg }}; font-size: 9.5px; font-weight: 700; letter-spacing: 0.1em"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="{{ ev.tagFg }}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ ev.icon }}"/></svg>{{ ev.tag }}</span><span class="mono" style="font-size: 10.5px; letter-spacing: 0.06em; color: #8B97A8">{{ ev.when }}</span></span>
+<span style="font-size: 13.5px; font-weight: 600; line-height: 1.35">{{ ev.title }}</span>
+<span style="font-size: 12.5px; line-height: 1.45; color: #A9B4C4">{{ ev.body }}</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ showSignals }}" hint-placeholder-val="{{ false }}">
+<div style="max-height: 640px; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 4px">
+<p style="margin: 2px 4px 6px; font-size: 12.5px; line-height: 1.45; color: #A9B4C4">{{ sigIntro }}</p>
+<sc-for list="{{ signals }}" as="s" hint-placeholder-count="12">
+<button type="button" onClick="{{ s.pick }}" aria-pressed="{{ s.on }}" class="mono num" style="display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 6px 8px; box-sizing: border-box; border-radius: 4px; border: 1px solid {{ s.line }}; background: {{ s.bg }}; color: #E6EBF2; text-align: left; cursor: pointer; font-size: 11.5px">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{ s.iconColor }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ s.icon }}"/></svg>
+<span style="display: flex; flex-direction: column; gap: 1px; min-width: 0"><span style="font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; font-weight: 600">{{ s.name }}</span><span style="font-size: 10.5px; color: #8B97A8">{{ s.week }} · {{ s.lv }} · {{ s.pct }}</span></span>
+<span style="font-size: 15px; font-weight: 700; color: {{ s.zCol }}">{{ s.z }}</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+</section>
+
+</div>
+
+<section aria-label="Readouts" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ reads }}" as="s" hint-placeholder-count="10">
+<div style="flex: 1 1 128px; min-width: 0; box-sizing: border-box; padding: 10px 12px; background: #121821; border: 1px solid #253042; border-radius: 6px; display: flex; flex-direction: column; gap: 5px">
+<span class="mono" style="font-size: 10px; letter-spacing: 0.12em; color: #8B97A8">{{ s.k }}</span>
+<span class="mono num" style="font-size: 22px; font-weight: 600; line-height: 1.1; color: {{ s.color }}; white-space: nowrap">{{ s.v }}</span>
+<sc-if value="{{ s.hasBar }}" hint-placeholder-val="{{ false }}">
+<span style="position: relative; display: block; height: 4px; margin: 3px 0; border-radius: 2px; background: #253042"><span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ s.barW }}; border-radius: 2px; background: {{ s.color }}"></span><sc-if value="{{ s.hasMark }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: {{ s.markL }}; top: -3px; width: 2px; height: 10px; background: #E6EBF2"></span></sc-if></span>
+</sc-if>
+<span style="font-size: 11.5px; line-height: 1.35; color: #A9B4C4">{{ s.sub }}</span>
+</div>
+</sc-for>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 12px">
+
+<section id="stress" aria-labelledby="h-stress" style="flex: 999 1 720px; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; background: #121821; border: 1px solid #253042; border-radius: 6px; overflow: hidden">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; min-height: 40px; padding: 6px 12px; box-sizing: border-box; background: #161E29; border-bottom: 1px solid #253042">
+<h2 id="h-stress" class="mono" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; color: #C9D1DE"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8FB8F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>STRESS MATRIX<span style="padding: 1px 5px; border: 1px solid #2B3850; border-radius: 3px; font-size: 9.5px; font-weight: 500; letter-spacing: 0.06em; color: #8B97A8">P-04</span><span style="font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0; color: #E6EBF2">Unusual weeks, name by name</span></h2>
+<button type="button" onClick="{{ toggleMtbl }}" aria-pressed="{{ mtbl }}" class="mono" style="min-height: 34px; padding: 0 10px; border-radius: 4px; border: 1px solid #2B3850; background: transparent; color: #A9B4C4; cursor: pointer; font-size: 11px">{{ mtblLabel }}</button>
+</div>
+<div style="padding: 14px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-size: 13.5px; line-height: 1.5; color: #A9B4C4"><span class="mono" style="display: inline-block; padding: 2px 6px; margin-right: 8px; border-radius: 3px; background: #E6EBF2; color: #0B0E13; font-size: 10px; font-weight: 700; letter-spacing: 0.08em">TL;DR</span>{{ mapTldr }}</p>
+<p class="mono" style="margin: 0; font-size: 12px; color: #C9D1DE">THIS WEEK SO FAR · <strong style="color: #FFFFFF">{{ wtdWider }}</strong> · {{ wtdNote }}</p>
+<p style="margin: 0; font-size: 12.5px; line-height: 1.5; color: #8B97A8">One square per company per week: its spread move against its own usual week. Only a week that moved more than usual is lit, amber for wider and blue for tighter, deepest at 3× the usual. A lit column is a move across the sector.</p>
+<div style="overflow-x: auto">
+<div style="min-width: 760px; display: flex; flex-direction: column; gap: 3px">
+<div class="mono" style="display: grid; grid-template-columns: 112px repeat({{ nw }}, minmax(0, 1fr)); gap: 3px; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; color: #8B97A8">
+<div style="grid-column: 1"></div><sc-for list="{{ months }}" as="mo" hint-placeholder-count="7"><div style="grid-column: {{ mo.col }} / span {{ mo.span }}; grid-row: 1; color: {{ mo.color }}">{{ mo.t }}</div></sc-for>
+</div>
+<sc-for list="{{ mapRows }}" as="row" hint-placeholder-count="11">
+<sc-if value="{{ row.hasHead }}" hint-placeholder-val="{{ false }}"><div class="mono" style="display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; color: #8B97A8"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="{{ row.iconColor }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ row.icon }}"/></svg>{{ row.head }}</div></sc-if>
+<div style="display: grid; grid-template-columns: 112px repeat({{ nw }}, minmax(0, 1fr)); gap: 3px; align-items: center">
+<button type="button" onClick="{{ row.pickRow }}" aria-label="Select {{ row.label }}" style="min-width: 0; height: 26px; padding: 0 4px 0 0; border: 0; background: transparent; text-align: left; cursor: pointer; font-size: 12.5px; font-weight: {{ row.weight }}; color: {{ row.color }}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ row.mark }}{{ row.label }}</button>
+<sc-for list="{{ row.cells }}" as="cell" hint-placeholder-count="24">
+<button type="button" onClick="{{ cell.pick }}" aria-pressed="{{ cell.on }}" aria-label="{{ cell.aria }}" class="mono" style="height: 26px; min-width: 0; padding: 0; border: 0; border-radius: 3px; cursor: pointer; font-size: 9.5px; font-weight: 700; background-color: {{ cell.bg }}; background-image: {{ cell.hatch }}; color: {{ cell.fg }}; box-shadow: {{ cell.sh }}">{{ cell.txt }}</button>
+</sc-for>
+</div>
+</sc-for>
+<div class="mono num" style="display: grid; grid-template-columns: 112px repeat({{ nw }}, minmax(0, 1fr)); gap: 3px; font-size: 9.5px; color: #8B97A8; text-align: center">
+<div style="text-align: left">week to</div>
+<sc-for list="{{ wkDays }}" as="w" hint-placeholder-count="24"><div style="color: {{ w.color }}; font-weight: {{ w.weight }}">{{ w.t }}</div></sc-for>
+</div>
+</div>
+</div>
+<div class="mono" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: 11px; color: #A9B4C4">
+<span style="display: inline-flex; align-items: center; gap: 3px">TIGHTER 3×<span style="display: inline-block; width: 14px; height: 12px; margin-left: 4px; border-radius: 3px; background: #8DB8FF"></span><span style="display: inline-block; width: 14px; height: 12px; border-radius: 3px; background: #3F78E0"></span><span style="display: inline-block; width: 14px; height: 12px; border-radius: 3px; background: #1F4FA8"></span><span style="display: inline-block; width: 14px; height: 12px; border-radius: 3px; background: #15305E"></span><span style="display: inline-block; width: 14px; height: 12px; border-radius: 3px; background: #1A2230; border: 1px solid #2B3850; box-sizing: border-box"></span><span style="display: inline-block; width: 14px; height: 12px; border-radius: 3px; background: #4A2A12"></span><span style="display: inline-block; width: 14px; height: 12px; border-radius: 3px; background: #8A4314"></span><span style="display: inline-block; width: 14px; height: 12px; border-radius: 3px; background: #D2641D"></span><span style="display: inline-block; width: 14px; height: 12px; margin-right: 4px; border-radius: 3px; background: #FFA455"></span>3× WIDER</span>
+<span style="display: inline-flex; align-items: center; gap: 6px"><span style="display: inline-block; width: 14px; height: 12px; border-radius: 3px; background-color: #1A2230; background-image: repeating-linear-gradient(135deg, rgba(255,255,255,0.22) 0 2px, transparent 2px 5px)"></span>MOSTLY ESTIMATED</span>
+<span><span style="color: #FFA455">R</span> ROLL</span>
+<span>UNLIT = WITHIN 1× A USUAL WEEK</span>
+</div>
+<sc-if value="{{ mtbl }}" hint-placeholder-val="{{ false }}">
+<div style="overflow-x: auto; border: 1px solid #253042; border-radius: 6px">
+<div class="mono num" style="min-width: 640px; font-size: 12px">
+<div style="padding: 8px 12px; background: #161E29; font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; color: #C9D1DE">{{ mtblTitle }}</div>
+<div style="display: grid; grid-template-columns: 1.3fr 1.2fr 1.4fr 0.8fr 0.8fr 1.4fr; padding: 7px 12px; border-top: 1px solid #253042; color: #8B97A8; font-size: 10.5px; letter-spacing: 0.06em"><span>NAME</span><span>FROM → TO</span><span>CHANGE</span><span>× USUAL</span><span>USUAL</span><span>SESSIONS</span></div>
+<sc-for list="{{ mtblRows }}" as="t" hint-placeholder-count="11">
+<div style="display: grid; grid-template-columns: 1.3fr 1.2fr 1.4fr 0.8fr 0.8fr 1.4fr; padding: 7px 12px; border-top: 1px solid #1F2A3A"><span>{{ t.name }}</span><span>{{ t.lv }}</span><span>{{ t.chg }}</span><span style="color: {{ t.color }}; font-weight: 700">{{ t.z }}</span><span>{{ t.u }}</span><span style="color: #A9B4C4">{{ t.ses }}</span></div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+</div>
+</section>
+
+<section id="inspect" aria-labelledby="h-inspect" style="flex: 1 1 340px; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; background: #121821; border: 1px solid #253042; border-radius: 6px; overflow: hidden">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; min-height: 40px; padding: 6px 12px; box-sizing: border-box; background: #161E29; border-bottom: 1px solid #253042">
+<h2 id="h-inspect" class="mono" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; color: #C9D1DE"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8FB8F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0z M12 1v5 M12 18v5 M1 12h5 M18 12h5 M12 10a2 2 0 1 0 .01 0z"/></svg>INSPECTOR<span style="padding: 1px 5px; border: 1px solid #2B3850; border-radius: 3px; font-size: 9.5px; font-weight: 500; letter-spacing: 0.06em; color: #8B97A8">P-05</span></h2>
+<span class="mono" style="padding: 2px 7px; border-radius: 3px; background: #1B2636; border: 1px solid #2B3850; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #E6EBF2">{{ entTicker }}</span>
+</div>
+<div role="region" aria-live="polite" aria-label="Selection details" style="padding: 14px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="flex: none; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 6px; background: #17202C; border: 1px solid #2B3850"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{ entIconColor }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ entIcon }}"/></svg></span>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><h3 style="margin: 0; font-size: 19px; font-weight: 600; color: #FFFFFF">{{ entName }}</h3><span class="mono" style="font-size: 10.5px; letter-spacing: 0.08em; color: #8B97A8">{{ entKind }}</span></div>
+</div>
+<dl style="margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: #253042; border: 1px solid #253042; border-radius: 5px; overflow: hidden">
+<div style="padding: 8px 10px; background: #141B25"><dt class="mono" style="font-size: 9.5px; letter-spacing: 0.12em; color: #8B97A8">LEVEL TODAY</dt><dd class="mono num" style="margin: 3px 0 0; font-size: 16px; font-weight: 600; color: #FFFFFF">{{ entLevel }}</dd></div>
+<div style="padding: 8px 10px; background: #141B25"><dt class="mono" style="font-size: 9.5px; letter-spacing: 0.12em; color: #8B97A8">1D</dt><dd class="mono num" style="margin: 3px 0 0; font-size: 16px; font-weight: 600; color: {{ entD1Color }}">{{ entD1 }}</dd></div>
+<div style="padding: 8px 10px; background: #141B25"><dt class="mono" style="font-size: 9.5px; letter-spacing: 0.12em; color: #8B97A8">PER $1BN</dt><dd class="mono num" style="margin: 3px 0 0; font-size: 14px; font-weight: 600; color: #E6EBF2">{{ entUsd }}</dd></div>
+<div style="padding: 8px 10px; background: #141B25"><dt class="mono" style="font-size: 9.5px; letter-spacing: 0.12em; color: #8B97A8">VS CDX IG</dt><dd class="mono num" style="margin: 3px 0 0; font-size: 14px; font-weight: 600; color: #E6EBF2">{{ entXIG }}</dd></div>
+<div style="padding: 8px 10px; background: #141B25"><dt class="mono" style="font-size: 9.5px; letter-spacing: 0.12em; color: #8B97A8">TRADES TODAY</dt><dd class="mono num" style="margin: 3px 0 0; font-size: 14px; font-weight: 600; color: #E6EBF2">{{ entTrades }}</dd></div>
+<div style="padding: 8px 10px; background: #141B25"><dt class="mono" style="font-size: 9.5px; letter-spacing: 0.12em; color: #8B97A8">1D CONTRIBUTION</dt><dd class="mono num" style="margin: 3px 0 0; font-size: 14px; font-weight: 600; color: {{ entContribColor }}">{{ entContrib }}</dd></div>
+</dl>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div class="mono num" style="display: flex; justify-content: space-between; gap: 8px; font-size: 10px; letter-spacing: 0.08em; color: #8B97A8"><span>WEEKLY CLOSES · JUN → NOW</span><span>{{ wkLo }}–{{ wkHi }} BP</span></div>
+<div style="position: relative; height: 54px; border-radius: 4px; background: #0F141B; border: 1px solid #1F2A3A">
+<svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; left: 6px; top: 6px; width: calc(100% - 12px); height: calc(100% - 12px); overflow: visible"><polyline fill="none" stroke="{{ entIconColor }}" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="{{ wkPts }}"/></svg>
+<sc-if value="{{ hasMk }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="position: absolute; left: calc(6px + (100% - 12px) * {{ mkF }}); top: calc(6px + (100% - 12px) * {{ mkT }}); width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 0 0 2px #0B0E13, 0 0 10px rgba(255,255,255,0.6)"></span></sc-if>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #253042">
+<div class="mono" style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; font-size: 10.5px; letter-spacing: 0.1em; color: #8B97A8"><span>SELECTED WEEK</span><span style="color: #C9D1DE">{{ rdWeek }}</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px"><span class="mono num" style="font-size: 40px; font-weight: 600; line-height: 1; color: {{ rdColor }}; text-shadow: {{ rdGlow }}">{{ rdZ }}</span><span style="font-size: 13px; color: #A9B4C4">{{ rdZSub }}</span></div>
+<div class="mono num" style="display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; font-size: 12px; color: #E6EBF2"><span style="color: #8B97A8">LEVEL</span><span>{{ rdLv }}</span><span style="color: #8B97A8">CHANGE</span><span>{{ rdChg }}</span><span style="color: #8B97A8">USUAL WEEK</span><span>{{ rdU }}</span><span style="color: #8B97A8">SESSIONS</span><span>{{ rdSes }}</span></div>
+<sc-if value="{{ rdHasNote }}" hint-placeholder-val="{{ false }}"><span class="mono" style="font-size: 11px; color: #FFB877">{{ rdNote }}</span></sc-if>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #C9D1DE"><span class="mono" style="display: inline-block; padding: 2px 6px; margin-right: 8px; border-radius: 3px; background: #E6EBF2; color: #0B0E13; font-size: 10px; font-weight: 700; letter-spacing: 0.08em">TL;DR</span>{{ rdPlain }}</p>
+</div>
+<div role="group" aria-label="Step through the matrix" class="mono" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+<button type="button" onClick="{{ prevWk }}" disabled="{{ atFirstWk }}" style="min-height: 38px; border-radius: 4px; border: 1px solid #2B3850; background: #151D28; color: #C9D1DE; cursor: pointer; font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em">◂ PREV WEEK</button>
+<button type="button" onClick="{{ nextWk }}" disabled="{{ atLastWk }}" style="min-height: 38px; border-radius: 4px; border: 1px solid #2B3850; background: #151D28; color: #C9D1DE; cursor: pointer; font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em">NEXT WEEK ▸</button>
+<button type="button" onClick="{{ prevRow }}" disabled="{{ atFirstRow }}" style="min-height: 38px; border-radius: 4px; border: 1px solid #2B3850; background: #151D28; color: #C9D1DE; cursor: pointer; font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em">▴ PREV NAME</button>
+<button type="button" onClick="{{ nextRow }}" disabled="{{ atLastRow }}" style="min-height: 38px; border-radius: 4px; border: 1px solid #2B3850; background: #151D28; color: #C9D1DE; cursor: pointer; font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em">NEXT NAME ▾</button>
+</div>
+<p style="margin: 0; font-size: 11.5px; line-height: 1.45; color: #8B97A8">Pick a blip, a row, a square or a feed item: every panel follows the selection.</p>
+</div>
+</section>
+
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 12px">
+
+<section id="index" aria-labelledby="h-index" style="flex: 999 1 720px; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; background: #121821; border: 1px solid #253042; border-radius: 6px; overflow: hidden">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; min-height: 40px; padding: 6px 12px; box-sizing: border-box; background: #161E29; border-bottom: 1px solid #253042">
+<h2 id="h-index" class="mono" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; color: #C9D1DE"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8FB8F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-6 4 3 5-7 4 4 M3 21h18"/></svg>TIMELINE<span style="padding: 1px 5px; border: 1px solid #2B3850; border-radius: 3px; font-size: 9.5px; font-weight: 500; letter-spacing: 0.06em; color: #8B97A8">P-06</span><span style="font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0; color: #E6EBF2">Level, benchmark and premium</span></h2>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<div role="group" aria-label="Chart view" class="mono" style="display: flex; padding: 3px; border-radius: 5px; background: #0B0E13; border: 1px solid #253042">
+<sc-for list="{{ views }}" as="v" hint-placeholder-count="3">
+<button type="button" onClick="{{ v.pick }}" aria-pressed="{{ v.on }}" style="min-height: 32px; padding: 0 10px; border: 0; border-radius: 3px; cursor: pointer; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; background: {{ v.bg }}; color: {{ v.fg }}">{{ v.t }}</button>
+</sc-for>
+</div>
+<div role="group" aria-label="Range" class="mono" style="display: flex; padding: 3px; border-radius: 5px; background: #0B0E13; border: 1px solid #253042">
+<sc-for list="{{ ranges }}" as="v" hint-placeholder-count="3">
+<button type="button" onClick="{{ v.pick }}" aria-pressed="{{ v.on }}" style="min-height: 32px; padding: 0 10px; border: 0; border-radius: 3px; cursor: pointer; font-size: 11px; font-weight: 600; background: {{ v.bg }}; color: {{ v.fg }}">{{ v.t }}</button>
+</sc-for>
+</div>
+<button type="button" onClick="{{ toggleTbl }}" aria-pressed="{{ tbl }}" class="mono" style="min-height: 38px; padding: 0 10px; border-radius: 4px; border: 1px solid #2B3850; background: transparent; color: #A9B4C4; cursor: pointer; font-size: 11px">{{ tblLabel }}</button>
+</div>
+</div>
+<div style="padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<p style="margin: 0; font-size: 13.5px; line-height: 1.5; color: #A9B4C4"><span class="mono" style="display: inline-block; padding: 2px 6px; margin-right: 8px; border-radius: 3px; background: #E6EBF2; color: #0B0E13; font-size: 10px; font-weight: 700; letter-spacing: 0.08em">TL;DR</span>{{ chartTldr }}</p>
+<div class="mono num" style="display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px">
+<sc-for list="{{ lines }}" as="l" hint-placeholder-count="2">
+<span style="display: inline-flex; align-items: center; gap: 6px; color: #A9B4C4"><span style="display: inline-block; width: 16px; height: 0; border-top: 2px {{ l.legendStyle }} {{ l.color }}"></span>{{ l.name }} <strong style="color: {{ l.color }}">{{ l.lastTxt }}</strong></span>
+</sc-for>
+<span style="display: inline-flex; align-items: center; gap: 6px; color: #A9B4C4"><span style="display: inline-block; width: 2px; height: 10px; background: rgba(255,164,85,0.6)"></span>Partial data</span>
+<span style="display: inline-flex; align-items: center; gap: 6px; color: #A9B4C4"><span style="display: inline-block; width: 7px; height: 7px; background: #FFA455; transform: rotate(45deg)"></span>Event</span>
+</div>
+<sc-if value="{{ showChart }}" hint-placeholder-val="{{ true }}">
+<div style="position: relative; height: 280px">
+<svg viewBox="0 0 600 140" preserveAspectRatio="none" role="img" aria-label="{{ chartAria }}" style="position: absolute; left: 0; top: 0; width: calc(100% - 72px); height: 100%; overflow: visible">
+<path d="{{ gridPath }}" stroke="#1C2533" stroke-width="1" vector-effect="non-scaling-stroke" fill="none"/>
+<path d="{{ pinPath }}" stroke="#5F6B7C" stroke-dasharray="3 4" stroke-width="1" vector-effect="non-scaling-stroke" fill="none"/>
+<path d="{{ partial }}" stroke="#FFA455" stroke-opacity="0.55" stroke-width="2" vector-effect="non-scaling-stroke" fill="none"/>
+<sc-for list="{{ lines }}" as="l" hint-placeholder-count="2">
+<polyline fill="none" stroke="{{ l.color }}" stroke-width="{{ l.width }}" stroke-dasharray="{{ l.dash }}" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="{{ l.pts }}"/>
+</sc-for>
+</svg>
+<sc-for list="{{ ylabels }}" as="y" hint-placeholder-count="5">
+<span class="mono num" style="position: absolute; right: 0; top: {{ y.top }}; transform: translateY(-50%); font-size: 10.5px; color: #8B97A8">{{ y.t }}</span>
+</sc-for>
+<sc-for list="{{ lines }}" as="l" hint-placeholder-count="2">
+<span class="mono num" style="position: absolute; left: calc(100% - 70px); top: {{ l.top }}; transform: translateY(-50%); padding: 2px 5px; border-radius: 3px; font-size: 10.5px; font-weight: 700; background: {{ l.color }}; color: #0B0E13">{{ l.lastTxt }}</span>
+</sc-for>
+<span class="mono" style="position: absolute; left: 6px; top: 4px; padding: 2px 6px; border-radius: 3px; border: 1px solid #2B3850; font-size: 10px; letter-spacing: 0.06em; color: #A9B4C4; background: rgba(18,24,33,0.85)">{{ backTag }}</span>
+</div>
+<div class="mono" style="position: relative; height: 14px; font-size: 10.5px; color: #8B97A8">
+<sc-for list="{{ xlabels }}" as="x" hint-placeholder-count="5">
+<span style="position: absolute; left: {{ x.left }}; transform: {{ x.tf }}; white-space: nowrap">{{ x.t }}</span>
+</sc-for>
+</div>
+<div aria-label="Events on the timeline" role="group" class="mono" style="position: relative; height: 40px; margin-right: 72px; border-top: 1px solid #1F2A3A">
+<sc-for list="{{ pins }}" as="p" hint-placeholder-count="3">
+<span aria-hidden="true" style="position: absolute; left: {{ p.lx }}; top: {{ p.mTop }}; width: 7px; height: 7px; background: #FFA455; transform: translate(-50%, 0) rotate(45deg)"></span>
+<span style="position: absolute; left: {{ p.lx }}; top: {{ p.top }}; transform: {{ p.labTf }}; font-size: 10px; letter-spacing: 0.06em; color: #C9D1DE; white-space: nowrap">{{ p.t }}</span>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ tbl }}" hint-placeholder-val="{{ false }}">
+<div style="overflow-x: auto; border: 1px solid #253042; border-radius: 6px">
+<div class="mono num" style="min-width: 640px; font-size: 12px">
+<div style="display: grid; grid-template-columns: 1.1fr repeat(6, 1fr) 1.6fr; padding: 8px 12px; background: #161E29; color: #8B97A8; font-size: 10.5px; letter-spacing: 0.06em"><span>SESSION</span><span>AI CDS</span><span>CDX IG</span><span>PREMIUM</span><span>HYPER.</span><span>CHIPS</span><span>NEOCLOUD</span><span>STATUS</span></div>
+<sc-for list="{{ tabRows }}" as="t" hint-placeholder-count="8">
+<div style="display: grid; grid-template-columns: 1.1fr repeat(6, 1fr) 1.6fr; padding: 7px 12px; border-top: 1px solid #1F2A3A"><span>{{ t.d }}</span><span>{{ t.i }}</span><span>{{ t.b }}</span><span>{{ t.p }}</span><span>{{ t.h }}</span><span>{{ t.c }}</span><span>{{ t.n }}</span><span style="color: #A9B4C4">{{ t.s }}</span></div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+<p class="mono" style="margin: 0; font-size: 11.5px; line-height: 1.6; color: #8B97A8">{{ tlSummary }}</p>
+</div>
+</section>
+
+<section id="attrib" aria-labelledby="h-attrib" style="flex: 1 1 380px; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; background: #121821; border: 1px solid #253042; border-radius: 6px; overflow: hidden">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; min-height: 40px; padding: 6px 12px; box-sizing: border-box; background: #161E29; border-bottom: 1px solid #253042">
+<h2 id="h-attrib" class="mono" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; color: #C9D1DE"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8FB8F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1 M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>ATTRIBUTION · 1 DAY<span style="padding: 1px 5px; border: 1px solid #2B3850; border-radius: 3px; font-size: 9.5px; font-weight: 500; letter-spacing: 0.06em; color: #8B97A8">P-07</span></h2>
+<span class="mono" style="font-size: 10.5px; letter-spacing: 0.08em; color: #8B97A8">{{ attrMeta }}</span>
+</div>
+<div style="padding: 14px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-size: 13.5px; line-height: 1.5; color: #A9B4C4"><span class="mono" style="display: inline-block; padding: 2px 6px; margin-right: 8px; border-radius: 3px; background: #E6EBF2; color: #0B0E13; font-size: 10px; font-weight: 700; letter-spacing: 0.08em">TL;DR</span>{{ attrTldr }}</p>
+<div style="position: relative; height: 280px">
+<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%">
+<sc-for list="{{ links }}" as="l" hint-placeholder-count="12">
+<path d="{{ l.d }}" fill="none" stroke="{{ l.col }}" stroke-width="{{ l.w }}" stroke-dasharray="{{ l.dash }}" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+</sc-for>
+</svg>
+<sc-for list="{{ atRows }}" as="a" hint-placeholder-count="9">
+<button type="button" onClick="{{ a.pick }}" aria-pressed="{{ a.on }}" style="position: absolute; left: 0; top: {{ a.top }}; transform: translateY(-50%); width: 38%; height: 26px; box-sizing: border-box; display: flex; align-items: center; gap: 6px; padding: 0 6px; border-radius: 4px; border: 0; background: {{ a.bg }}; color: #E6EBF2; cursor: pointer; font-size: 12px; text-align: left">
+<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="{{ a.iconColor }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="{{ a.icon }}"/></svg>
+<span style="flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ a.name }}</span>
+<span class="mono num" style="flex: none; font-weight: 700; color: {{ a.color }}">{{ a.v }}</span>
+</button>
+</sc-for>
+<sc-for list="{{ atGroups }}" as="g" hint-placeholder-count="3">
+<div style="position: absolute; left: 52%; top: {{ g.top }}; transform: translateY(-50%); width: 18%; padding: 5px 2px; box-sizing: border-box; border-radius: 5px; background: #17202C; border: 1px solid #2B3850; display: flex; flex-direction: column; align-items: center; gap: 1px">
+<span class="mono" style="display: inline-flex; align-items: center; gap: 3px; font-size: 8.5px; font-weight: 700; letter-spacing: 0.06em; color: #A9B4C4"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="{{ g.iconColor }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ g.icon }}"/></svg>{{ g.t }}</span>
+<span class="mono num" style="font-size: 13px; font-weight: 700; color: {{ g.color }}">{{ g.v }}</span>
+</div>
+</sc-for>
+<div style="position: absolute; left: 80%; top: 48%; transform: translateY(-50%); width: 20%; padding: 8px 2px; box-sizing: border-box; border-radius: 5px; background: #24190D; border: 1px solid #5A3A1C; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center">
+<span class="mono" style="font-size: 8.5px; font-weight: 700; letter-spacing: 0.1em; color: #FFB877">AI CDS</span>
+<span class="mono num" style="font-size: 16px; font-weight: 700; color: {{ attrTotalColor }}">{{ attrTotal }}</span>
+<span class="mono num" style="font-size: 9px; color: #C9D1DE">{{ attrMove }}</span>
+</div>
+</div>
+<div class="mono num" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 11px; color: #A9B4C4"><span>{{ wfFrom }} <strong style="color: #E6EBF2">{{ wfStart }}</strong></span><sc-for list="{{ wfGroups }}" as="wg" hint-placeholder-count="3"><span aria-hidden="true">→</span><span>{{ wg.t }} <strong style="color: {{ wg.color }}">{{ wg.v }}</strong></span></sc-for><span aria-hidden="true">→</span><span>{{ wfTo }} <strong style="color: #E6EBF2">{{ wfEnd }}</strong></span></div>
+<p style="margin: 0; font-size: 12px; line-height: 1.45; color: #8B97A8">Line width is each name’s share of the day’s move, in bp. Blue tightened, amber widened, dashed did not move. Pick a name to inspect it.</p>
+</div>
+</section>
+
+</div>
+
+<section id="roster" aria-labelledby="h-roster" style="box-sizing: border-box; display: flex; flex-direction: column; background: #121821; border: 1px solid #253042; border-radius: 6px; overflow: hidden">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; min-height: 40px; padding: 6px 12px; box-sizing: border-box; background: #161E29; border-bottom: 1px solid #253042">
+<h2 id="h-roster" class="mono" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; color: #C9D1DE"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8FB8F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13 M8 12h13 M8 18h13 M3 6h.01 M3 12h.01 M3 18h.01"/></svg>ROSTER<span style="padding: 1px 5px; border: 1px solid #2B3850; border-radius: 3px; font-size: 9.5px; font-weight: 500; letter-spacing: 0.06em; color: #8B97A8">P-08</span><span style="font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0; color: #E6EBF2">9 names, 3 groups</span></h2>
+<span class="mono" style="font-size: 10.5px; letter-spacing: 0.08em; color: #8B97A8">EQUALLY WEIGHTED · GROUPED BY ROLE IN THE BUILD-OUT</span>
+</div>
+<div style="padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<p style="margin: 0; font-size: 13.5px; line-height: 1.5; color: #A9B4C4"><span class="mono" style="display: inline-block; padding: 2px 6px; margin-right: 8px; border-radius: 3px; background: #E6EBF2; color: #0B0E13; font-size: 10px; font-weight: 700; letter-spacing: 0.08em">TL;DR</span>{{ rosterTldr }}</p>
+<div style="overflow-x: auto; border: 1px solid #253042; border-radius: 6px">
+<div style="min-width: 1140px">
+<div class="mono" style="display: grid; grid-template-columns: minmax(170px, 1.6fr) 110px 70px 64px 100px 56px 80px 110px minmax(110px, 1fr) minmax(140px, 1.2fr); gap: 12px; align-items: center; padding: 8px 12px; background: #161E29; font-size: 10px; letter-spacing: 0.08em; color: #8B97A8"><span>NAME</span><span>GROUP</span><span style="text-align: right">LEVEL BP</span><span style="text-align: right">× CDX IG</span><span style="text-align: right">$/YR PER $1BN</span><span style="text-align: right">1D</span><span style="text-align: right">1D CONTRIB.</span><span>TRADES</span><span>WEEKLY · JUL → NOW</span><span>0–400 BP · ┆ IG 59</span></div>
+<sc-for list="{{ roster }}" as="co" hint-placeholder-count="9">
+<button type="button" onClick="{{ co.pick }}" aria-pressed="{{ co.on }}" aria-label="{{ co.aria }}" class="num" style="display: grid; grid-template-columns: minmax(170px, 1.6fr) 110px 70px 64px 100px 56px 80px 110px minmax(110px, 1fr) minmax(140px, 1.2fr); gap: 12px; align-items: center; width: 100%; min-height: 46px; padding: 6px 12px; box-sizing: border-box; border: 0; border-top: 1px solid #1F2A3A; background: {{ co.rowBg }}; box-shadow: {{ co.rowRing }}; color: #E6EBF2; text-align: left; cursor: pointer; font-size: 13px">
+<span style="display: flex; align-items: center; gap: 8px; min-width: 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ co.iconColor }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="{{ co.icon }}"/></svg><span style="font-weight: 600">{{ co.name }}</span><span class="mono" style="font-size: 10.5px; color: #8B97A8">{{ co.ticker }}</span></span>
+<span style="font-size: 12.5px; color: #A9B4C4">{{ co.group }}</span>
+<span class="mono" style="text-align: right; font-weight: 600">{{ co.level }}</span>
+<span class="mono" style="text-align: right; color: #A9B4C4">{{ co.xIG }}</span>
+<span class="mono" style="text-align: right">{{ co.usd }}</span>
+<span class="mono" style="text-align: right; color: {{ co.chgCol }}">{{ co.chg }}</span>
+<span class="mono" style="text-align: right; color: {{ co.contribCol }}">{{ co.contrib }}</span>
+<span class="mono" style="display: flex; align-items: center; gap: 6px"><span style="display: block; width: {{ co.tw }}; height: 6px; border-radius: 2px; background: #4C6A9E"></span>{{ co.trades }}</span>
+<svg viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true" style="width: 100%; height: 24px"><polyline fill="none" stroke="{{ co.line }}" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="{{ co.spark }}"/></svg>
+<span style="position: relative; display: block; height: 8px; border-radius: 2px; background: #1A2230"><span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ co.w }}; border-radius: 2px; background: {{ co.bar }}; box-shadow: {{ co.barGlow }}"></span><span style="position: absolute; left: 14.75%; top: -4px; bottom: -4px; border-left: 1px dashed #A9B4C4"></span><sc-if value="{{ co.off }}" hint-placeholder-val="{{ false }}"><span class="mono" style="position: absolute; right: 0; top: -15px; font-size: 9px; color: #FFB877">OFF SCALE ›</span></sc-if></span>
+</button>
+</sc-for>
+</div>
+</div>
+</div>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 12px">
+
+<section id="method" aria-labelledby="h-method" style="flex: 999 1 640px; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; background: #121821; border: 1px solid #253042; border-radius: 6px; overflow: hidden">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; min-height: 40px; padding: 6px 12px; box-sizing: border-box; background: #161E29; border-bottom: 1px solid #253042">
+<h2 id="h-method" class="mono" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; color: #C9D1DE"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8FB8F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h6v5H3z M15 5h6v5h-6z M9 7.5h6 M18 10v4 M15 14h6v5h-6z"/></svg>METHOD · DATA LINEAGE<span style="padding: 1px 5px; border: 1px solid #2B3850; border-radius: 3px; font-size: 9.5px; font-weight: 500; letter-spacing: 0.06em; color: #8B97A8">P-09</span></h2>
+<span class="mono" style="font-size: 10.5px; letter-spacing: 0.08em; color: #8B97A8">{{ methodMeta }}</span>
+</div>
+<div style="padding: 14px; display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; font-size: 13.5px; line-height: 1.5; color: #A9B4C4"><span class="mono" style="display: inline-block; padding: 2px 6px; margin-right: 8px; border-radius: 3px; background: #E6EBF2; color: #0B0E13; font-size: 10px; font-weight: 700; letter-spacing: 0.08em">TL;DR</span>Public trades in, one number out, nothing tuned by hand. Every step can be checked against the public record.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px">
+<div style="flex: 1 1 150px; min-width: 0; padding: 10px; box-sizing: border-box; border-radius: 6px; background: #151D28; border: 1px solid #2B3850; display: flex; flex-direction: column; gap: 6px">
+<span class="mono" style="font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; color: #8FB8F6">00 · SOURCES</span>
+<span style="font-size: 12px; line-height: 1.45; color: #C9D1DE">DTCC public swap reports</span>
+<span style="font-size: 12px; line-height: 1.45; color: #C9D1DE">Federal Reserve H.15 (Treasury yields)</span>
+<span style="font-size: 12px; line-height: 1.45; color: #C9D1DE">CFTC swap data (CDX IG)</span>
+<span class="mono" style="font-size: 10px; letter-spacing: 0.04em; color: #8B97A8">No dealer quotes, no vendor feed.</span>
+</div>
+<span class="sr-arrow mono" aria-hidden="true" style="flex: none; align-self: center; font-size: 16px; color: #4C90F0">→</span>
+<div style="flex: 1 1 150px; min-width: 0; padding: 10px; box-sizing: border-box; border-radius: 6px; background: #151D28; border: 1px solid #2B3850; display: flex; flex-direction: column; gap: 4px">
+<span class="mono" style="font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; color: #8FB8F6">{{ tradesStage }}</span>
+<sc-for list="{{ roster }}" as="t" hint-placeholder-count="9">
+<span class="mono num" style="display: grid; grid-template-columns: minmax(0, 1fr) 62px 18px; align-items: center; gap: 6px; font-size: 10.5px; color: #C9D1DE"><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ t.name }}</span><span style="display: block; width: {{ t.tw2 }}; height: 5px; border-radius: 2px; background: #4C6A9E"></span><span style="text-align: right">{{ t.trades }}</span></span>
+</sc-for>
+</div>
+<span class="sr-arrow mono" aria-hidden="true" style="flex: none; align-self: center; font-size: 16px; color: #4C90F0">→</span>
+<div style="flex: 1 1 150px; min-width: 0; padding: 10px; box-sizing: border-box; border-radius: 6px; background: #151D28; border: 1px solid #2B3850; display: flex; flex-direction: column; gap: 4px">
+<span class="mono" style="font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; color: #8FB8F6">02 · 9 LEVELS, BP</span>
+<sc-for list="{{ roster }}" as="t" hint-placeholder-count="9">
+<span class="mono num" style="display: flex; justify-content: space-between; gap: 6px; font-size: 10.5px; color: #C9D1DE"><span>{{ t.name }}</span><strong style="color: {{ t.line }}">{{ t.level }}</strong></span>
+</sc-for>
+</div>
+<span class="sr-arrow mono" aria-hidden="true" style="flex: none; align-self: center; font-size: 16px; color: #4C90F0">→</span>
+<div style="flex: 1 1 150px; min-width: 0; padding: 10px; box-sizing: border-box; border-radius: 6px; background: #24190D; border: 1px solid #5A3A1C; display: flex; flex-direction: column; justify-content: center; gap: 6px">
+<span class="mono" style="font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; color: #FFB877">03 · INDEX</span>
+<span class="mono num" style="font-size: 34px; font-weight: 600; line-height: 1; color: #FFFFFF">{{ big }}<span style="font-size: 14px; color: #A9B4C4"> bp</span></span>
+<span class="mono" style="font-size: 10.5px; color: #C9D1DE">{{ errTxt }}</span>
+<span style="font-size: 12px; line-height: 1.45; color: #A9B4C4">Geometric mean, equally weighted.</span>
+</div>
+<span class="sr-arrow mono" aria-hidden="true" style="flex: none; align-self: center; font-size: 16px; color: #4C90F0">→</span>
+<div style="flex: 1 1 150px; min-width: 0; padding: 10px; box-sizing: border-box; border-radius: 6px; background: #151D28; border: 1px solid #2B3850; display: flex; flex-direction: column; justify-content: center; gap: 6px">
+<span class="mono" style="font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; color: #8FB8F6">04 · FIX AT T+1</span>
+<span style="font-size: 12px; line-height: 1.45; color: #C9D1DE">Recomputed as reports arrive; fixed at T+1, the 24-hour reporting deadline.</span>
+<span class="mono" style="font-size: 10px; letter-spacing: 0.04em; color: #8B97A8">{{ fixNote }}</span>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<div style="flex: 1 1 220px; min-width: 0; padding: 12px; box-sizing: border-box; border-radius: 6px; border: 1px solid #253042; display: flex; flex-direction: column; gap: 6px">
+<span class="mono" style="font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: #E6EBF2">01 COLLECT · {{ trades }} TRADES</span>
+<span style="font-size: 12.5px; line-height: 1.5; color: #A9B4C4">Every trade in 5-year CDS on these names, as reported under US swap rules. Legs of index and package trades are set aside.</span>
+<span class="mono" style="font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; color: #8FB8F6">PUBLIC SOURCES</span>
+<span style="font-size: 12px; line-height: 1.5; color: #8B97A8">DTCC’s public swap reports and the Federal Reserve’s Treasury yield. No dealer quotes, no vendor feed.</span>
+</div>
+<div style="flex: 1 1 220px; min-width: 0; padding: 12px; box-sizing: border-box; border-radius: 6px; border: 1px solid #253042; display: flex; flex-direction: column; gap: 6px">
+<span class="mono" style="font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: #E6EBF2">02 LEVEL · 9 NAMES</span>
+<span style="font-size: 12.5px; line-height: 1.5; color: #A9B4C4">Each trade is read as a spread on the standard contract. A name’s level is the median of its day; a name that did not trade moves with its peers and is marked as estimated.</span>
+<span class="mono" style="font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; color: #8FB8F6">NOTHING TUNED</span>
+<span style="font-size: 12px; line-height: 1.5; color: #8B97A8">No fitted weights, no chosen thresholds. Every statistic is estimated from earlier sessions only.</span>
+</div>
+<div style="flex: 1 1 220px; min-width: 0; padding: 12px; box-sizing: border-box; border-radius: 6px; border: 1px solid #253042; display: flex; flex-direction: column; gap: 6px">
+<span class="mono" style="font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: #E6EBF2">03 INDEX · {{ big }} BP</span>
+<span style="font-size: 12.5px; line-height: 1.5; color: #A9B4C4">The geometric mean of the levels, equally weighted. It is published with its standard error, and withheld when that error is as large as a session’s move.</span>
+<span class="mono" style="font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; color: #8FB8F6">REPRODUCIBLE</span>
+<span style="font-size: 12px; line-height: 1.5; color: #8B97A8">Decimal arithmetic throughout: the same reports give the same index, digit for digit.</span>
+</div>
+</div>
+</div>
+</section>
+
+<section id="data" aria-labelledby="h-data" style="flex: 1 1 460px; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; background: #121821; border: 1px solid #253042; border-radius: 6px; overflow: hidden">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; min-height: 40px; padding: 6px 12px; box-sizing: border-box; background: #161E29; border-bottom: 1px solid #253042">
+<h2 id="h-data" class="mono" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; color: #C9D1DE"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8FB8F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c4.97 0 9 1.34 9 3s-4.03 3-9 3-9-1.34-9-3 4.03-3 9-3z M3 6v12c0 1.66 4.03 3 9 3s9-1.34 9-3V6 M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/></svg>DATA · ACCESS AND GOVERNANCE<span style="padding: 1px 5px; border: 1px solid #2B3850; border-radius: 3px; font-size: 9.5px; font-weight: 500; letter-spacing: 0.06em; color: #8B97A8">P-10</span></h2>
+</div>
+<div style="padding: 14px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-size: 13.5px; line-height: 1.5; color: #A9B4C4"><span class="mono" style="display: inline-block; padding: 2px 6px; margin-right: 8px; border-radius: 3px; background: #E6EBF2; color: #0B0E13; font-size: 10px; font-weight: 700; letter-spacing: 0.08em">TL;DR</span>Every session as CSV or JSON, and the rules the index is run by. Once a day is fixed, it never changes.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<div style="flex: 1 1 200px; min-width: 0; padding: 12px; box-sizing: border-box; border-radius: 6px; background: #151D28; border: 1px solid #2B3850; display: flex; flex-direction: column; gap: 8px">
+<span class="mono" style="font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; color: #8FB8F6">ACCESS · DATA</span>
+<span style="font-size: 12.5px; line-height: 1.45; color: #C9D1DE">CSV · JSON: every session since 25 Jun 2026, in bp.</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<a href="{{ csvHref }}" target="_blank" rel="noopener" class="mono" style="display: inline-flex; align-items: center; min-height: 36px; padding: 0 10px; border-radius: 4px; background: #E6EBF2; color: #0B0E13; text-decoration: none; font-size: 11px; font-weight: 700">Download CSV</a>
+<a href="{{ jsonHref }}" target="_blank" rel="noopener" class="mono" style="display: inline-flex; align-items: center; min-height: 36px; padding: 0 10px; border-radius: 4px; border: 1px solid #2B3850; color: #E6EBF2; text-decoration: none; font-size: 11px">JSON</a>
+<a href="{{ jsonHref }}" target="_blank" rel="noopener" class="mono" style="display: inline-flex; align-items: center; min-height: 36px; padding: 0 10px; border-radius: 4px; border: 1px solid #2B3850; color: #E6EBF2; text-decoration: none; font-size: 11px">API</a>
+</div>
+</div>
+<div style="flex: 1 1 200px; min-width: 0; padding: 12px; box-sizing: border-box; border-radius: 6px; background: #151D28; border: 1px solid #2B3850; display: flex; flex-direction: column; gap: 8px">
+<span class="mono" style="font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; color: #8FB8F6">CITE</span>
+<span class="mono" style="font-size: 11px; line-height: 1.5; color: #C9D1DE">{{ cite }}</span>
+<button type="button" onClick="{{ copyCite }}" class="mono" style="align-self: flex-start; min-height: 34px; padding: 0 12px; border-radius: 4px; border: 1px solid #2B3850; background: transparent; color: #E6EBF2; cursor: pointer; font-size: 11px; font-weight: 600; letter-spacing: 0.08em">{{ copyLabel }}</button>
+</div>
+<div style="flex: 1 1 200px; min-width: 0; padding: 12px; box-sizing: border-box; border-radius: 6px; border: 1px solid #253042; display: flex; flex-direction: column; gap: 8px">
+<span class="mono" style="font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; color: #8FB8F6">GOVERNANCE</span>
+<dl style="margin: 0; display: flex; flex-direction: column; gap: 6px; font-size: 12px; line-height: 1.45">
+<div><dt class="mono" style="display: inline; font-size: 10px; letter-spacing: 0.1em; color: #8B97A8">SCHEDULE </dt><dd style="display: inline; margin: 0; color: #C9D1DE">Recomputed as reports arrive; fixed at T+1, the 24-hour reporting deadline.</dd></div>
+<div><dt class="mono" style="display: inline; font-size: 10px; letter-spacing: 0.1em; color: #8B97A8">CORRECTIONS </dt><dd style="display: inline; margin: 0; color: #C9D1DE">None after fixing: later reports are not used.</dd></div>
+<div><dt class="mono" style="display: inline; font-size: 10px; letter-spacing: 0.1em; color: #8B97A8">BASKET </dt><dd style="display: inline; margin: 0; color: #C9D1DE">Declared, not scored; reviewed at each CDS roll.</dd></div>
+</dl>
+</div>
+<div style="flex: 1 1 200px; min-width: 0; padding: 12px; box-sizing: border-box; border-radius: 6px; border: 1px solid #253042; display: flex; flex-direction: column; gap: 8px">
+<span class="mono" style="font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; color: #8FB8F6">DATA FLAGS</span>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 12px; line-height: 1.45; color: #C9D1DE">
+<li><span class="mono" style="color: #FFB877">{{ flagStatusK }}</span> {{ flagStatus }}</li>
+<li><span class="mono" style="color: #FFB877">PARTIAL</span> {{ flagPartial }}</li>
+<li><span class="mono" style="color: #FFB877">BACK-CALC.</span> {{ flagBack }}</li>
+<li><span class="mono" style="color: #FFB877">ROLL</span> {{ flagRoll }}</li>
+</ul>
+</div>
+<div style="flex: 1 1 200px; min-width: 0; padding: 12px; box-sizing: border-box; border-radius: 6px; border: 1px solid #253042; display: flex; flex-direction: column; gap: 6px">
+<span class="mono" style="font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; color: #8FB8F6">SOURCES</span>
+<span style="font-size: 12px; line-height: 1.45; color: #C9D1DE">DTCC public swap reports</span>
+<span style="font-size: 12px; line-height: 1.45; color: #C9D1DE">Federal Reserve H.15 (Treasury yields)</span>
+<span style="font-size: 12px; line-height: 1.45; color: #C9D1DE">CFTC swap data (CDX IG)</span>
+<span class="mono" style="font-size: 10px; letter-spacing: 0.04em; color: #8B97A8">No dealer quotes, no vendor feed.</span>
+</div>
+</div>
+</div>
+</section>
+
+</div>
+
+</main>
+
+<footer class="mono" style="max-width: 1680px; margin: 0 auto; padding: 16px clamp(10px, 1.4vw, 20px) 24px; box-sizing: border-box; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; font-size: 10.5px; letter-spacing: 0.08em; color: #8B97A8">
+<span>{{ footer }}</span>
+<span>DESIGN C · COMPARISON BUILD · DATA: BETA.AISTRESS.SI</span>
+</footer>
+
+</div>
+</template>
+<script src="/app.js"></script>
+</body></html>
