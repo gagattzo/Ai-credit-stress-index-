@@ -568,7 +568,7 @@ class Component extends DCLogic {
 // ---------------------------------------------------------------------------
 async function load() {
   try {
-    const r = await fetch('/api/snapshot', { cache: 'no-store' });
+    const r = await fetch('/api/situation-room', { cache: 'no-store' });
     if (!r.ok) throw new Error('feed returned ' + r.status);
     window.SNAP = await r.json();
     if (!comp) comp = new Component({ sweep: true });
