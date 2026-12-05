@@ -6,18 +6,23 @@
    "order": 1,
    "name": "Neocloud credit (CoreWeave)",
    "instrument": "CoreWeave 5-year credit default swap",
-   "raw": 1373,
+   "raw": 1271,
    "unit": "bp",
-   "shown": "1,373 bp (1 trade, 24 Nov)",
-   "obs_date": "2026-11-24",
+   "shown": "1,271 bp (5 trades, 4 Dec)",
+   "obs_date": "2026-12-04",
    "calm": 500,
    "distress": 1000,
    "fresh_days": 7,
    "window_days": 10,
    "grade": "A",
-   "source": "DTCC public trade data, SEC dissemination (24 Nov)",
+   "source": "DTCC public trade data, SEC dissemination (4 Dec)",
    "url": "https://pddata.dtcc.com/ppd/secdashboard",
-   "note": "Median of the day's eligible on-the-run 5-year trades, latest completed session on or before the edition date and at most 10 days old. An unsigned upfront takes its side of the coupon from CoreWeave's latest dated public CDS mark. Replaces the v0.1 cash-bond spread. Decoder dtcc-attested-v3."
+   "note": "Median of the day's eligible on-the-run 5-year trades, latest completed session on or before the edition date and at most 10 days old. An unsigned upfront takes its side of the coupon from CoreWeave's latest dated public CDS mark. Replaces the v0.1 cash-bond spread. Decoder dtcc-attested-v3.",
+   "spread_level": {
+    "bp": 1271,
+    "date": "2026-12-04",
+    "trades": 5
+   }
   },
   {
    "id": "F2",
@@ -25,18 +30,23 @@
    "order": 2,
    "name": "Levered hyperscaler",
    "instrument": "Oracle 5-year credit default swap",
-   "raw": 373,
+   "raw": 395,
    "unit": "bp",
-   "shown": "373 bp (11 trades, 25 Nov)",
-   "obs_date": "2026-11-25",
+   "shown": "395 bp (15 trades, 4 Dec)",
+   "obs_date": "2026-12-04",
    "calm": 100,
    "distress": 1000,
    "fresh_days": 7,
    "window_days": 10,
    "grade": "A",
-   "source": "DTCC public trade data, SEC dissemination (25 Nov)",
+   "source": "DTCC public trade data, SEC dissemination (4 Dec)",
    "url": "https://pddata.dtcc.com/ppd/secdashboard",
-   "note": "Median of the day's eligible on-the-run 5-year trades, latest completed session on or before the edition date and at most 10 days old. Decoder dtcc-attested-v3."
+   "note": "Median of the day's eligible on-the-run 5-year trades, latest completed session on or before the edition date and at most 10 days old. Decoder dtcc-attested-v3.",
+   "spread_level": {
+    "bp": 395,
+    "date": "2026-12-04",
+    "trades": 15
+   }
   },
   {
    "id": "F3",

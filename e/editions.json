@@ -144,6 +144,78 @@
      "obs_date": "2026-11-24"
     }
    ]
+  },
+  {
+   "asOf": "2026-12-04",
+   "method": "v0.2",
+   "A": 15.333333333333334,
+   "G": 61.8074074074074,
+   "dead": 15,
+   "loanDate": "2026-11-20",
+   "fin": [
+    {
+     "id": "F1",
+     "score": 154.2,
+     "open": 154.2
+    },
+    {
+     "id": "F2",
+     "score": 32.77777777777778,
+     "open": 32.77777777777778
+    },
+    {
+     "id": "F3",
+     "score": 44.44444444444444,
+     "open": 44.44444444444444
+    }
+   ],
+   "inputs": [
+    {
+     "id": "F1",
+     "side": "financing",
+     "raw": 1271,
+     "calm": 500,
+     "distress": 1000,
+     "window_days": 10,
+     "obs_date": "2026-12-04"
+    },
+    {
+     "id": "F2",
+     "side": "financing",
+     "raw": 395,
+     "calm": 100,
+     "distress": 1000,
+     "window_days": 10,
+     "obs_date": "2026-12-04"
+    },
+    {
+     "id": "F3",
+     "side": "financing",
+     "raw": null,
+     "calm": 98,
+     "distress": 80,
+     "window_days": 56,
+     "obs_date": ""
+    },
+    {
+     "id": "A1",
+     "side": "asset",
+     "raw": 3.1,
+     "calm": 3.56,
+     "distress": 2.06,
+     "window_days": 14,
+     "obs_date": "2026-11-24"
+    },
+    {
+     "id": "A2",
+     "side": "asset",
+     "raw": 29.5,
+     "calm": -8,
+     "distress": -40,
+     "window_days": 14,
+     "obs_date": "2026-11-24"
+    }
+   ]
   }
  ]
 }
