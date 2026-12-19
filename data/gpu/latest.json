@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "method": "gpu-list-research-v1",
-  "checked_at": "2026-12-19T14:26:08Z",
+  "checked_at": "2026-12-19T19:11:23Z",
   "history_started_at": "2026-11-29T12:19:53Z",
-  "observation_count": 46,
+  "observation_count": 47,
   "status": "ok",
   "source_errors": [],
   "sources": [
@@ -11,7 +11,7 @@
       "source": "runpod_prices",
       "url": "https://api.runpod.io/graphql",
       "status": "ok",
-      "observed_at": "2026-12-19T14:26:08Z",
+      "observed_at": "2026-12-19T19:11:23Z",
       "sha256": "6291129c2298aa0247a8ba8d8dafcf1ea28462da318b589bd754654594b0e9db",
       "attempts": 1
     },
@@ -19,16 +19,16 @@
       "source": "runpod_stock",
       "url": "https://api.runpod.io/graphql",
       "status": "ok",
-      "observed_at": "2026-12-19T14:26:08Z",
-      "sha256": "782bd4a18d29374f62aad85e65c95087407311ad1b114ebbf9254d28fd6cfe63",
+      "observed_at": "2026-12-19T19:11:23Z",
+      "sha256": "3e3731799487cf030dc7a8d27b58a4a557196d21db7488ae6a1a64dcb927205f",
       "attempts": 1
     },
     {
       "source": "akash",
       "url": "https://console-api.akash.network/v1/gpu-prices",
       "status": "ok",
-      "observed_at": "2026-12-19T14:26:08Z",
-      "sha256": "8064873ecf3c9626083d4c2371f9f9f37c6933d078330dfa736e2026bb6b80c6",
+      "observed_at": "2026-12-19T19:11:23Z",
+      "sha256": "f8100119809d5f9e361455a78bf209566ef70fa5dda77afcebcf3d932e44d8f3",
       "attempts": 1
     }
   ],
@@ -45,21 +45,21 @@
       "price_kind": "advertised list",
       "usd_per_gpu_hr": 4.39,
       "quality": "observed",
-      "observed_at": "2026-12-19T14:26:08Z",
+      "observed_at": "2026-12-19T19:11:23Z",
       "source_url": "https://www.runpod.io/pricing",
       "availability": {
         "status": "high",
         "gpu_count_query": 1,
         "available_gpu_counts": null,
         "scope": "best reported stock across locations; not a reservation",
-        "observed_at": "2026-12-19T14:26:08Z",
+        "observed_at": "2026-12-19T19:11:23Z",
         "source_status": "ok"
       },
       "changes": {
         "1d": {
           "pct": 0.0,
-          "from": "2026-12-18T14:07:21Z",
-          "to": "2026-12-19T14:26:08Z",
+          "from": "2026-12-18T19:04:34Z",
+          "to": "2026-12-19T19:11:23Z",
           "from_price": 4.39
         },
         "7d": null,
@@ -251,6 +251,10 @@
         {
           "at": "2026-12-19T14:26:08Z",
           "price": 4.39
+        },
+        {
+          "at": "2026-12-19T19:11:23Z",
+          "price": 4.39
         }
       ]
     },
@@ -266,21 +270,21 @@
       "price_kind": "advertised list",
       "usd_per_gpu_hr": 2.69,
       "quality": "observed",
-      "observed_at": "2026-12-19T14:26:08Z",
+      "observed_at": "2026-12-19T19:11:23Z",
       "source_url": "https://www.runpod.io/pricing",
       "availability": {
         "status": "unknown",
         "gpu_count_query": 1,
         "available_gpu_counts": null,
         "scope": "best reported stock across locations; not a reservation",
-        "observed_at": "2026-12-19T14:26:08Z",
+        "observed_at": "2026-12-19T19:11:23Z",
         "source_status": "ok"
       },
       "changes": {
         "1d": {
           "pct": 0.0,
-          "from": "2026-12-18T14:07:21Z",
-          "to": "2026-12-19T14:26:08Z",
+          "from": "2026-12-18T19:04:34Z",
+          "to": "2026-12-19T19:11:23Z",
           "from_price": 2.69
         },
         "7d": null,
@@ -472,6 +476,10 @@
         {
           "at": "2026-12-19T14:26:08Z",
           "price": 2.69
+        },
+        {
+          "at": "2026-12-19T19:11:23Z",
+          "price": 2.69
         }
       ]
     },
@@ -487,21 +495,21 @@
       "price_kind": "marketplace median ask; offer mix varies",
       "usd_per_gpu_hr": 2.56,
       "quality": "observed",
-      "observed_at": "2026-12-19T14:26:08Z",
+      "observed_at": "2026-12-19T19:11:23Z",
       "source_url": "https://akash.network/pricing/gpus/",
       "availability": {
         "status": "available",
-        "available_gpus": 6,
+        "available_gpus": 7,
         "total_gpus": 56,
         "scope": "advertised marketplace capacity; not utilization",
-        "observed_at": "2026-12-19T14:26:08Z",
+        "observed_at": "2026-12-19T19:11:23Z",
         "source_status": "ok"
       },
       "changes": {
         "1d": {
           "pct": 0.0,
-          "from": "2026-12-18T14:07:21Z",
-          "to": "2026-12-19T14:26:08Z",
+          "from": "2026-12-18T19:04:34Z",
+          "to": "2026-12-19T19:11:23Z",
           "from_price": 2.56
         },
         "7d": null,
@@ -693,6 +701,10 @@
         {
           "at": "2026-12-19T14:26:08Z",
           "price": 2.56
+        },
+        {
+          "at": "2026-12-19T19:11:23Z",
+          "price": 2.56
         }
       ]
     },
@@ -708,21 +720,21 @@
       "price_kind": "advertised list",
       "usd_per_gpu_hr": 5.29,
       "quality": "observed",
-      "observed_at": "2026-12-19T14:26:08Z",
+      "observed_at": "2026-12-19T19:11:23Z",
       "source_url": "https://www.runpod.io/pricing",
       "availability": {
         "status": "high",
         "gpu_count_query": 1,
         "available_gpu_counts": null,
         "scope": "best reported stock across locations; not a reservation",
-        "observed_at": "2026-12-19T14:26:08Z",
+        "observed_at": "2026-12-19T19:11:23Z",
         "source_status": "ok"
       },
       "changes": {
         "1d": {
           "pct": 0.0,
-          "from": "2026-12-18T14:07:21Z",
-          "to": "2026-12-19T14:26:08Z",
+          "from": "2026-12-18T19:04:34Z",
+          "to": "2026-12-19T19:11:23Z",
           "from_price": 5.29
         },
         "7d": null,
@@ -914,6 +926,10 @@
         {
           "at": "2026-12-19T14:26:08Z",
           "price": 5.29
+        },
+        {
+          "at": "2026-12-19T19:11:23Z",
+          "price": 5.29
         }
       ]
     },
@@ -929,21 +945,21 @@
       "price_kind": "advertised list",
       "usd_per_gpu_hr": 3.59,
       "quality": "observed",
-      "observed_at": "2026-12-19T14:26:08Z",
+      "observed_at": "2026-12-19T19:11:23Z",
       "source_url": "https://www.runpod.io/pricing",
       "availability": {
         "status": "unknown",
         "gpu_count_query": 1,
         "available_gpu_counts": null,
         "scope": "best reported stock across locations; not a reservation",
-        "observed_at": "2026-12-19T14:26:08Z",
+        "observed_at": "2026-12-19T19:11:23Z",
         "source_status": "ok"
       },
       "changes": {
         "1d": {
           "pct": 0.0,
-          "from": "2026-12-18T14:07:21Z",
-          "to": "2026-12-19T14:26:08Z",
+          "from": "2026-12-18T19:04:34Z",
+          "to": "2026-12-19T19:11:23Z",
           "from_price": 3.59
         },
         "7d": null,
@@ -1135,6 +1151,10 @@
         {
           "at": "2026-12-19T14:26:08Z",
           "price": 3.59
+        },
+        {
+          "at": "2026-12-19T19:11:23Z",
+          "price": 3.59
         }
       ]
     },
@@ -1150,14 +1170,14 @@
       "price_kind": "marketplace median ask; offer mix varies",
       "usd_per_gpu_hr": null,
       "quality": "not_listed",
-      "observed_at": "2026-12-19T14:26:08Z",
+      "observed_at": "2026-12-19T19:11:23Z",
       "source_url": "https://akash.network/pricing/gpus/",
       "availability": {
         "status": "unknown",
         "available_gpus": null,
         "total_gpus": null,
         "scope": "advertised marketplace capacity; not utilization",
-        "observed_at": "2026-12-19T14:26:08Z",
+        "observed_at": "2026-12-19T19:11:23Z",
         "source_status": "ok"
       },
       "changes": {
@@ -1351,6 +1371,10 @@
         {
           "at": "2026-12-19T14:26:08Z",
           "price": null
+        },
+        {
+          "at": "2026-12-19T19:11:23Z",
+          "price": null
         }
       ]
     },
@@ -1366,21 +1390,21 @@
       "price_kind": "advertised list",
       "usd_per_gpu_hr": 8.99,
       "quality": "observed",
-      "observed_at": "2026-12-19T14:26:08Z",
+      "observed_at": "2026-12-19T19:11:23Z",
       "source_url": "https://www.runpod.io/pricing",
       "availability": {
-        "status": "medium",
+        "status": "low",
         "gpu_count_query": 1,
         "available_gpu_counts": null,
         "scope": "best reported stock across locations; not a reservation",
-        "observed_at": "2026-12-19T14:26:08Z",
+        "observed_at": "2026-12-19T19:11:23Z",
         "source_status": "ok"
       },
       "changes": {
         "1d": {
           "pct": 0.0,
-          "from": "2026-12-18T14:07:21Z",
-          "to": "2026-12-19T14:26:08Z",
+          "from": "2026-12-18T19:04:34Z",
+          "to": "2026-12-19T19:11:23Z",
           "from_price": 8.99
         },
         "7d": null,
@@ -1572,6 +1596,10 @@
         {
           "at": "2026-12-19T14:26:08Z",
           "price": 8.99
+        },
+        {
+          "at": "2026-12-19T19:11:23Z",
+          "price": 8.99
         }
       ]
     },
@@ -1587,21 +1615,21 @@
       "price_kind": "advertised list",
       "usd_per_gpu_hr": 5.98,
       "quality": "observed",
-      "observed_at": "2026-12-19T14:26:08Z",
+      "observed_at": "2026-12-19T19:11:23Z",
       "source_url": "https://www.runpod.io/pricing",
       "availability": {
         "status": "unknown",
         "gpu_count_query": 1,
         "available_gpu_counts": null,
         "scope": "best reported stock across locations; not a reservation",
-        "observed_at": "2026-12-19T14:26:08Z",
+        "observed_at": "2026-12-19T19:11:23Z",
         "source_status": "ok"
       },
       "changes": {
         "1d": {
           "pct": 0.0,
-          "from": "2026-12-18T14:07:21Z",
-          "to": "2026-12-19T14:26:08Z",
+          "from": "2026-12-18T19:04:34Z",
+          "to": "2026-12-19T19:11:23Z",
           "from_price": 5.98
         },
         "7d": null,
@@ -1793,6 +1821,10 @@
         {
           "at": "2026-12-19T14:26:08Z",
           "price": 5.98
+        },
+        {
+          "at": "2026-12-19T19:11:23Z",
+          "price": 5.98
         }
       ]
     },
@@ -1808,14 +1840,14 @@
       "price_kind": "marketplace median ask; offer mix varies",
       "usd_per_gpu_hr": null,
       "quality": "not_listed",
-      "observed_at": "2026-12-19T14:26:08Z",
+      "observed_at": "2026-12-19T19:11:23Z",
       "source_url": "https://akash.network/pricing/gpus/",
       "availability": {
         "status": "unknown",
         "available_gpus": null,
         "total_gpus": null,
         "scope": "advertised marketplace capacity; not utilization",
-        "observed_at": "2026-12-19T14:26:08Z",
+        "observed_at": "2026-12-19T19:11:23Z",
         "source_status": "ok"
       },
       "changes": {
@@ -2009,6 +2041,10 @@
         {
           "at": "2026-12-19T14:26:08Z",
           "price": null
+        },
+        {
+          "at": "2026-12-19T19:11:23Z",
+          "price": null
         }
       ]
     },
@@ -2024,21 +2060,21 @@
       "price_kind": "advertised list",
       "usd_per_gpu_hr": 9.29,
       "quality": "observed",
-      "observed_at": "2026-12-19T14:26:08Z",
+      "observed_at": "2026-12-19T19:11:23Z",
       "source_url": "https://www.runpod.io/pricing",
       "availability": {
         "status": "high",
         "gpu_count_query": 1,
         "available_gpu_counts": null,
         "scope": "best reported stock across locations; not a reservation",
-        "observed_at": "2026-12-19T14:26:08Z",
+        "observed_at": "2026-12-19T19:11:23Z",
         "source_status": "ok"
       },
       "changes": {
         "1d": {
           "pct": 0.0,
-          "from": "2026-12-18T14:07:21Z",
-          "to": "2026-12-19T14:26:08Z",
+          "from": "2026-12-18T19:04:34Z",
+          "to": "2026-12-19T19:11:23Z",
           "from_price": 9.29
         },
         "7d": null,
@@ -2230,6 +2266,10 @@
         {
           "at": "2026-12-19T14:26:08Z",
           "price": 9.29
+        },
+        {
+          "at": "2026-12-19T19:11:23Z",
+          "price": 9.29
         }
       ]
     },
@@ -2245,21 +2285,21 @@
       "price_kind": "advertised list",
       "usd_per_gpu_hr": 6.94,
       "quality": "observed",
-      "observed_at": "2026-12-19T14:26:08Z",
+      "observed_at": "2026-12-19T19:11:23Z",
       "source_url": "https://www.runpod.io/pricing",
       "availability": {
         "status": "unknown",
         "gpu_count_query": 1,
         "available_gpu_counts": null,
         "scope": "best reported stock across locations; not a reservation",
-        "observed_at": "2026-12-19T14:26:08Z",
+        "observed_at": "2026-12-19T19:11:23Z",
         "source_status": "ok"
       },
       "changes": {
         "1d": {
           "pct": 0.0,
-          "from": "2026-12-18T14:07:21Z",
-          "to": "2026-12-19T14:26:08Z",
+          "from": "2026-12-18T19:04:34Z",
+          "to": "2026-12-19T19:11:23Z",
           "from_price": 6.94
         },
         "7d": null,
@@ -2451,6 +2491,10 @@
         {
           "at": "2026-12-19T14:26:08Z",
           "price": 6.94
+        },
+        {
+          "at": "2026-12-19T19:11:23Z",
+          "price": 6.94
         }
       ]
     },
@@ -2466,21 +2510,21 @@
       "price_kind": "marketplace median ask; offer mix varies",
       "usd_per_gpu_hr": 0.2,
       "quality": "observed",
-      "observed_at": "2026-12-19T14:26:08Z",
+      "observed_at": "2026-12-19T19:11:23Z",
       "source_url": "https://akash.network/pricing/gpus/",
       "availability": {
         "status": "none",
         "available_gpus": 0,
         "total_gpus": 8,
         "scope": "advertised marketplace capacity; not utilization",
-        "observed_at": "2026-12-19T14:26:08Z",
+        "observed_at": "2026-12-19T19:11:23Z",
         "source_status": "ok"
       },
       "changes": {
         "1d": {
           "pct": 0.0,
-          "from": "2026-12-18T14:07:21Z",
-          "to": "2026-12-19T14:26:08Z",
+          "from": "2026-12-18T19:04:34Z",
+          "to": "2026-12-19T19:11:23Z",
           "from_price": 0.2
         },
         "7d": null,
@@ -2672,6 +2716,10 @@
         {
           "at": "2026-12-19T14:26:08Z",
           "price": 0.2
+        },
+        {
+          "at": "2026-12-19T19:11:23Z",
+          "price": 0.2
         }
       ]
     }
@@ -2709,7 +2757,7 @@
         "runpod:b300:secure": 0.25
       },
       "latest": {
-        "at": "2026-12-19T14:26:08Z",
+        "at": "2026-12-19T19:11:23Z",
         "price_index": 97.140133,
         "price_stress_pct": 2.859867,
         "coverage": 4
@@ -2990,6 +3038,12 @@
           "price_index": 97.140133,
           "price_stress_pct": 2.859867,
           "coverage": 4
+        },
+        {
+          "at": "2026-12-19T19:11:23Z",
+          "price_index": 97.140133,
+          "price_stress_pct": 2.859867,
+          "coverage": 4
         }
       ]
     },
@@ -3012,7 +3066,7 @@
         "runpod:b300:community": 0.25
       },
       "latest": {
-        "at": "2026-12-19T14:26:08Z",
+        "at": "2026-12-19T19:11:23Z",
         "price_index": 100.0,
         "price_stress_pct": 0.0,
         "coverage": 4
@@ -3290,6 +3344,12 @@
         },
         {
           "at": "2026-12-19T14:26:08Z",
+          "price_index": 100.0,
+          "price_stress_pct": 0.0,
+          "coverage": 4
+        },
+        {
+          "at": "2026-12-19T19:11:23Z",
           "price_index": 100.0,
           "price_stress_pct": 0.0,
           "coverage": 4
